@@ -1,0 +1,139 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Cinzel:wght@700;900&display=swap');
+@import "tailwindcss";
+
+:root {
+  --bg-main: #07070a;
+  --bg-surface: #0f0f15;
+  --bg-surface-elevated: #161622;
+  --accent: #e50938;
+  --accent-hover: #ff1a4a;
+  --accent-soft: rgba(229, 9, 56, 0.15);
+  --accent-glow: rgba(229, 9, 56, 0.35);
+  --gold: #f5a623;
+  --green: #10b981;
+  --text-main: #ffffff;
+  --text-muted: #9aa0a6;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-hover: rgba(229, 9, 56, 0.4);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: 100%;
+  background-color: var(--bg-main);
+  background-image: 
+    radial-gradient(circle at 50% 0%, rgba(229, 9, 56, 0.16), transparent 45%),
+    radial-gradient(circle at 85% 20%, rgba(180, 0, 30, 0.08), transparent 35%),
+    radial-gradient(circle at 15% 70%, rgba(229, 9, 56, 0.05), transparent 40%);
+  background-attachment: fixed;
+  color: var(--text-main);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Dexter title font style */
+.dexter-font {
+  font-family: 'Cinzel', serif;
+  letter-spacing: 0.12em;
+}
+
+/* Custom Sleek Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #07070a;
+}
+::-webkit-scrollbar-thumb {
+  background: #20202e;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #e50938;
+}
+
+/* Standardized Page Container */
+.dexter-container {
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 16px 16px;
+  width: 100%;
+}
+@media (min-width: 640px) {
+  .dexter-container {
+    padding: 24px 24px;
+  }
+}
+@media (min-width: 1024px) {
+  .dexter-container {
+    padding: 28px 36px;
+  }
+}
+
+/* Blood Drop Glow Animation */
+@keyframes pulseBlood {
+  0%, 100% {
+    box-shadow: 0 0 15px rgba(229, 9, 56, 0.3), 0 0 30px rgba(229, 9, 56, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 25px rgba(229, 9, 56, 0.55), 0 0 50px rgba(229, 9, 56, 0.3);
+  }
+}
+
+.blood-glow {
+  animation: pulseBlood 3s infinite ease-in-out;
+}
+
+/* Glassmorphism panel */
+.glass-panel {
+  background: rgba(15, 15, 21, 0.75);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-panel:hover {
+  border-color: rgba(229, 9, 56, 0.25);
+}
+
+/* Blood slide badge */
+.blood-slide-badge {
+  position: relative;
+  border-left: 3px solid #e50938;
+}
+
+/* Dexter Player Animations */
+@keyframes bloodBeat {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(229,9,56,0.6)); }
+  50% { transform: scale(1.18); filter: drop-shadow(0 0 25px rgba(229,9,56,1)); }
+}
+
+@keyframes bloodPulseWave {
+  0% { box-shadow: 0 0 0 0 rgba(229, 9, 56, 0.75); }
+  70% { box-shadow: 0 0 0 24px rgba(229, 9, 56, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(229, 9, 56, 0); }
+}
+
+.cover-active .art-loading {
+  display: none !important;
+}
+
+/* Completely remove Artplayer default white center play button */
+.art-video-player .art-state,
+.art-video-player .art-mask .art-state,
+.art-video-player.art-mask-show .art-state,
+.art-mask-show .art-state,
+.art-state {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}

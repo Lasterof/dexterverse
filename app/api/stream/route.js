@@ -1,0 +1,137 @@
+import { NextResponse } from 'next/server';
+import fs from 'fs';
+import path from 'path';
+
+export const dynamic = 'force-dynamic';
+
+// Simple in-memory cache for extracted streams (1 hour TTL)
+const streamCache = new Map();
+
+export async function GET(request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const imdb = (searchParams.get('imdb') || 'tt0773262').trim();
+    const series = (searchParams.get('series') || 'dexter').toLowerCase().trim();
+    const season = parseInt(searchParams.get('season') || '1', 10);
+    const episode = parseInt(searchParams.get('episode') || '1', 10);
+    const voice = (searchParams.get('voice') || 'tvshows').toLowerCase().trim();
+
+    // 1. Check custom streams JSON first
+    try {
+      const customPath = path.resolve(process.cwd(), 'data', 'dexterCustomStreams.json');
+      if (fs.existsSync(customPath)) {
+        const raw = fs.readFileSync(customPath, 'utf8');
+        const customData = JSON.parse(raw);
+        const epCustom = customData?.[series]?.[String(season)]?.[String(episode)];
+        if (epCustom) {
+          const voiceCustom = epCustom[voice] || epCustom.streams?.[voice];
+          if (voiceCustom && (voiceCustom.hls || voiceCustom.mp4)) {
+            let streamMp4 = voiceCustom.mp4;
+            let fileExists = true;
+
+            if (voiceCustom.mp4 && (voiceCustom.mp4.includes('/api/video?name=') || voiceCustom.mp4.startsWith('/videos/'))) {
+              const fileName = path.basename(voiceCustom.mp4.includes('name=') ? voiceCustom.mp4.split('name=')[1].split('&')[0] : voiceCustom.mp4);
+              const localPath = path.resolve(process.cwd(), 'public', 'videos', fileName);
+              fileExists = fs.existsSync(localPath);
+              if (fileExists) {
+                streamMp4 = `/api/video?name=${encodeURIComponent(fileName)}`;
+              }
+            }
+
+            if (fileExists) {
+              return NextResponse.json({
+                success: true,
+                source: 'custom',
+                voice,
+                hls: voiceCustom.hls || null,
+                mp4: streamMp4 || null,
+                title: voiceCustom.title || `Декстер — ${season} сезон, ${episode} серия`,
+                subtitles: voiceCustom.subtitles || []
+              });
+            }
+          }
+        }
+      }
+    } catch (err) {
+      console.error('Error checking custom streams:', err);
+    }
+
+    // 2. Check in-memory cache for the upstream stream
+    const cacheKey = `${imdb}_s${season}_e${episode}`;
+    const cached = streamCache.get(cacheKey);
+    const now = Date.now();
+    if (cached && now - cached.timestamp < 3600000) {
+      return NextResponse.json({
+        success: true,
+        source: 'cached',
+        voice,
+        ...cached.data
+      });
+    }
+
+    // 3. Extract stream metadata from upstream clean endpoint
+    const url = `https://api.delivembd.ws/embed/imdb/${encodeURIComponent(imdb)}?season=${season}&episode=${episode}`;
+    const res = await fetch(url, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+      },
+      signal: AbortSignal.timeout(6000)
+    });
+
+    if (!res.ok) {
+      return NextResponse.json({ success: false, error: 'Upstream returned ' + res.status }, { status: 502 });
+    }
+
+    const text = await res.text();
+    const idx = text.indexOf('makePlayer({');
+    if (idx === -1) {
+      return NextResponse.json({ success: false, error: 'Player definition not found' }, { status: 404 });
+    }
+
+    const sub = text.substring(idx);
+    const end = sub.indexOf('</script>');
+    const code = sub.substring(0, end);
+
+    let captured = null;
+    const fakeMakePlayer = (opts) => { captured = opts; };
+    try {
+      eval('const makePlayer = ' + fakeMakePlayer.toString() + ';\n' + code);
+    } catch (evalErr) {
+      return NextResponse.json({ success: false, error: 'Failed to parse stream options' }, { status: 500 });
+    }
+
+    if (!captured?.playlist?.seasons) {
+      return NextResponse.json({ success: false, error: 'No playlist seasons found' }, { status: 404 });
+    }
+
+    const s = captured.playlist.seasons.find((item) => Number(item.season) === Number(season));
+    if (!s?.episodes) {
+      return NextResponse.json({ success: false, error: `Season ${season} not found` }, { status: 404 });
+    }
+
+    const ep = s.episodes.find((item) => String(item.episode) === String(episode)) || s.episodes[0];
+    if (!ep || !ep.hls) {
+      return NextResponse.json({ success: false, error: `Episode ${episode} not found` }, { status: 404 });
+    }
+
+    const resultData = {
+      hls: ep.hls,
+      audio: ep.audio || { names: ['NovaFilm', 'Fox', 'Eng.Original'], order: [0, 1, 2] },
+      cc: ep.cc || [],
+      duration: ep.duration || 3200,
+      title: ep.title || `Декстер (${season} сезон) - ${episode} серия`
+    };
+
+    // Cache the result
+    streamCache.set(cacheKey, { timestamp: now, data: resultData });
+
+    return NextResponse.json({
+      success: true,
+      source: 'live',
+      voice,
+      ...resultData
+    });
+  } catch (err) {
+    return NextResponse.json({ success: false, error: err.message }, { status: 500 });
+  }
+}

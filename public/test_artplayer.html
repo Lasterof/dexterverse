@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Test Dexter Artplayer</title>
+  <script src="/vendor/hls.min.js"></script>
+  <script src="/vendor/artplayer.js"></script>
+  <style>
+    body { background: #07070a; color: #fff; font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+    .artplayer-app { width: 900px; height: 506px; }
+  </style>
+</head>
+<body>
+  <div class="artplayer-app"></div>
+  <script>
+    var art = new Artplayer({
+      container: '.artplayer-app',
+      url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+      theme: '#e50938',
+      volume: 0.7,
+      isLive: false,
+      muted: false,
+      autoplay: false,
+      pip: true,
+      autoSize: false,
+      autoMini: true,
+      screenshot: true,
+      setting: true,
+      loop: false,
+      flip: true,
+      playbackRate: true,
+      aspectRatio: true,
+      fullscreen: true,
+      fullscreenWeb: true,
+      miniProgressBar: true,
+      mutex: true,
+      backdrop: true,
+      playsInline: true,
+      autoPlayback: true,
+      airplay: true,
+      customType: {
+        m3u8: function (video, url, art) {
+          if (Hls.isSupported()) {
+            if (art.hls) art.hls.destroy();
+            var hls = new Hls();
+            hls.loadSource(url);
+            hls.attachMedia(video);
+            art.hls = hls;
+            art.on('destroy', function () {
+              hls.destroy();
+            });
+          } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+            video.src = url;
+          } else {
+            art.notice.show = 'Формат HLS не поддерживается вашим браузером';
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
