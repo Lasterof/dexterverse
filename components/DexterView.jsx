@@ -10,7 +10,6 @@ import CastCarousel from '@/components/CastCarousel';
 import ReviewsSection from '@/components/ReviewsSection';
 import Footer from '@/components/Footer';
 import HarrysCodeModal from '@/components/HarrysCodeModal';
-import SoundtracksModal from '@/components/SoundtracksModal';
 import { FRANCHISE_INFO } from '@/data/dexterExtra';
 import dexterData from '@/data/dexterSeries.json';
 
@@ -42,7 +41,6 @@ export default function DexterView() {
   const [selectedSeason, setSelectedSeason] = useState(1);
   const [selectedEpisode, setSelectedEpisode] = useState(1);
   const [isCodeOpen, setIsCodeOpen] = useState(false);
-  const [isSoundtracksOpen, setIsSoundtracksOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -136,7 +134,6 @@ export default function DexterView() {
         currentSlug={currentSlug}
         onSelectSeries={handleSelectSeries}
         onOpenCode={() => setIsCodeOpen(true)}
-        onOpenSoundtracks={() => setIsSoundtracksOpen(true)}
         seriesList={FRANCHISE_INFO}
       />
 
@@ -211,13 +208,6 @@ export default function DexterView() {
         isOpen={isCodeOpen}
         onClose={() => setIsCodeOpen(false)}
       />
-
-      {/* Soundtracks Modal */}
-      <SoundtracksModal
-        isOpen={isSoundtracksOpen}
-        onClose={() => setIsSoundtracksOpen(false)}
-      />
-
     </div>
   );
 }

@@ -6,7 +6,6 @@ import {
   Play, 
   Film, 
   BookOpen, 
-  Music, 
   MessageSquare, 
   ShieldCheck, 
   Sparkles,
@@ -22,7 +21,6 @@ export default function Header({
   currentSlug, 
   onSelectSeries, 
   onOpenCode, 
-  onOpenSoundtracks,
   seriesList = [] 
 }) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -139,15 +137,6 @@ export default function Header({
             <span className="hidden sm:inline">Кодекс Гарри</span>
           </button>
 
-          {/* Soundtracks Button */}
-          <button
-            onClick={onOpenSoundtracks}
-            className="px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all hover:scale-[1.02] cursor-pointer"
-            title="Саундтреки Декстера (Daniel Licht)"
-          >
-            <Music className="w-4 h-4 text-[#f5a623]" />
-            <span className="hidden md:inline">Музыка</span>
-          </button>
 
           {/* Admin Live Analytics Button (only if isAdmin) */}
           {isAdmin && (
