@@ -5,6 +5,7 @@ import AuthModal from '@/components/AuthModal';
 import AnalyticsTracker from '@/components/AnalyticsTracker';
 
 export const metadata = {
+  metadataBase: new URL('https://dexterverse.online'),
   referrer: 'no-referrer',
   title: 'Декстер (Dexter) — Смотреть все сезоны онлайн в Full HD 1080p без рекламы | DEXTER FAN',
   description: 'Официальный фан-портал сериала «Декстер». Смотрите онлайн все 8 сезонов «Декстер», «Новая кровь», «Первородный грех» и «Воскрешение» в Full HD 1080p с озвучкой LostFilm, NovaFilm, HDRezka без рекламы.',

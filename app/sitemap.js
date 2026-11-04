@@ -3,7 +3,7 @@ import dexterData from '@/data/dexterSeries.json';
 export const dynamic = 'force-static';
 
 export default function sitemap() {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://dexterfan.ru';
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://dexterverse.online';
   const currentDate = new Date().toISOString();
 
   const entries = [
