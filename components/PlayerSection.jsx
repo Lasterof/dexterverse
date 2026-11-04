@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { 
   Play, 
   RotateCw, 
@@ -58,6 +58,34 @@ export default function PlayerSection({
   const trailerUrl = trailerKey 
     ? `https://www.youtube-nocookie.com/embed/${trailerKey}?autoplay=1&rel=0`
     : null;
+
+  // Track video play launch for admin analytics
+  useEffect(() => {
+    try {
+      const payload = JSON.stringify({
+        type: 'play',
+        url: typeof window !== 'undefined' ? (window.location.pathname + window.location.search) : '/',
+        title: `${title} (Сезон ${selectedSeason}, Серия ${selectedEpisode})`,
+        mediaId: seriesSlug,
+        mediaType: 'tv',
+        server: activeServer,
+        season: selectedSeason,
+        episode: selectedEpisode
+      });
+
+      if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+        const blob = new Blob([payload], { type: 'application/json' });
+        navigator.sendBeacon('/api/analytics/track', blob);
+      } else {
+        fetch('/api/analytics/track', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+          keepalive: true
+        }).catch(() => {});
+      }
+    } catch {}
+  }, [seriesSlug, selectedSeason, selectedEpisode, activeServer, title]);
 
   const handlePrevEpisode = () => {
     if (selectedEpisode > 1) {

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { 
   Play, 
   Film, 
@@ -10,8 +11,12 @@ import {
   ShieldCheck, 
   Sparkles,
   ChevronDown,
-  Tv
+  Tv,
+  User,
+  BarChart2,
+  LogOut
 } from 'lucide-react';
+import { useAuth } from '@/components/AuthContext';
 
 export default function Header({ 
   currentSlug, 
@@ -21,6 +26,7 @@ export default function Header({
   seriesList = [] 
 }) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const { user, isAdmin, openLoginModal, logout } = useAuth();
   const currentItem = seriesList.find(s => s.slug === currentSlug) || seriesList[0] || { title: 'Декстер (Оригинал)' };
   const currentTitle = currentItem.title;
 
@@ -142,6 +148,46 @@ export default function Header({
             <Music className="w-4 h-4 text-[#f5a623]" />
             <span className="hidden md:inline">Музыка</span>
           </button>
+
+          {/* Admin Live Analytics Button (only if isAdmin) */}
+          {isAdmin && (
+            <Link
+              href="/admin/analytics"
+              className="px-3 py-2 rounded-xl bg-[#e50938]/15 hover:bg-[#e50938]/25 border border-[#e50938]/40 text-[#ff4b72] text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all shadow-sm hover:scale-[1.02]"
+              title="Панель аналитики и посетителей"
+            >
+              <BarChart2 className="w-4 h-4 text-[#ff2a55]" />
+              <span className="hidden sm:inline">Аналитика</span>
+            </Link>
+          )}
+
+          {/* User Account / Login Button */}
+          {user ? (
+            <div className="flex items-center gap-1.5 bg-white/[0.05] border border-white/10 rounded-xl px-2.5 py-1.5">
+              <div className="w-6 h-6 rounded-lg bg-[#e50938]/20 text-[#ff4b72] flex items-center justify-center font-bold text-xs uppercase">
+                {user.name ? user.name[0] : (user.email ? user.email[0] : 'U')}
+              </div>
+              <span className="text-xs font-bold text-white max-w-[90px] truncate hidden sm:inline">
+                {user.name || user.email.split('@')[0]}
+              </span>
+              <button
+                onClick={logout}
+                title="Выйти из аккаунта"
+                className="p-1 text-gray-400 hover:text-red-400 transition-colors ml-1 cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={openLoginModal}
+              className="px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/10 border border-white/10 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all hover:scale-[1.02] cursor-pointer"
+              title="Войти в аккаунт"
+            >
+              <User className="w-4 h-4 text-gray-300" />
+              <span>Войти</span>
+            </button>
+          )}
 
           {/* Ad-Free Player Badge */}
           <div className="hidden sm:flex items-center gap-1.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-1.5 rounded-xl text-xs font-bold">

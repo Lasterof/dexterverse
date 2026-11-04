@@ -1,5 +1,8 @@
 import './globals.css';
 import Script from 'next/script';
+import { AuthProvider } from '@/components/AuthContext';
+import AuthModal from '@/components/AuthModal';
+import AnalyticsTracker from '@/components/AnalyticsTracker';
 
 export const metadata = {
   referrer: 'no-referrer',
@@ -118,7 +121,11 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body suppressHydrationWarning className="bg-[#07070a] text-white">
-        {children}
+        <AuthProvider>
+          <AnalyticsTracker />
+          <AuthModal />
+          {children}
+        </AuthProvider>
       </body>
     </html>
   );
