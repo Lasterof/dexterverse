@@ -14,6 +14,29 @@ import SoundtracksModal from '@/components/SoundtracksModal';
 import { FRANCHISE_INFO } from '@/data/dexterExtra';
 import dexterData from '@/data/dexterSeries.json';
 
+const SERIES_URL_MAP = {
+  'dexter': 'dexter-original',
+  'new-blood': 'new-blood',
+  'original-sin': 'original-sin',
+  'resurrection': 'resurrection'
+};
+
+const REVERSE_URL_MAP = {
+  'dexter': 'dexter',
+  'original': 'dexter',
+  'dexter-original': 'dexter',
+  'new-blood': 'new-blood',
+  'newblood': 'new-blood',
+  'original-sin': 'original-sin',
+  'originalsin': 'original-sin',
+  'resurrection': 'resurrection'
+};
+
+const getSeriesTitle = (slug) => {
+  const item = FRANCHISE_INFO.find(f => f.slug === slug);
+  return item ? item.title : 'Декстер (Оригинал)';
+};
+
 export default function DexterView() {
   const [currentSlug, setCurrentSlug] = useState('dexter');
   const [selectedSeason, setSelectedSeason] = useState(1);
@@ -28,12 +51,29 @@ export default function DexterView() {
     try {
       if (typeof window !== 'undefined') {
         const params = new URLSearchParams(window.location.search);
-        const sParam = params.get('series');
+        const sParam = params.get('series') || params.get('serial');
         const seasonNum = parseInt(params.get('s') || '', 10);
         const episodeNum = parseInt(params.get('e') || '', 10);
-        if (sParam && dexterData[sParam]) setCurrentSlug(sParam);
+        
+        let initialSlug = 'dexter';
+        if (sParam && REVERSE_URL_MAP[sParam]) {
+          initialSlug = REVERSE_URL_MAP[sParam];
+          setCurrentSlug(initialSlug);
+        } else if (sParam && dexterData[sParam]) {
+          initialSlug = sParam;
+          setCurrentSlug(initialSlug);
+        }
+
         if (!isNaN(seasonNum) && seasonNum > 0) setSelectedSeason(seasonNum);
         if (!isNaN(episodeNum) && episodeNum > 0) setSelectedEpisode(episodeNum);
+
+        // Update browser tab title and address bar URL
+        const title = getSeriesTitle(initialSlug);
+        document.title = `Открыто: ${title} — Смотреть онлайн | DEXTER FAN`;
+        const urlParam = SERIES_URL_MAP[initialSlug] || initialSlug;
+        const newUrl = new URL(window.location.href);
+        newUrl.searchParams.set('series', urlParam);
+        window.history.replaceState(null, '', newUrl.pathname + newUrl.search);
       }
     } catch {}
   }, []);
@@ -46,6 +86,19 @@ export default function DexterView() {
     setCurrentSlug(slug);
     setSelectedSeason(1);
     setSelectedEpisode(1);
+
+    if (typeof window !== 'undefined') {
+      try {
+        const title = getSeriesTitle(slug);
+        document.title = `Открыто: ${title} — Смотреть онлайн | DEXTER FAN`;
+        const urlParam = SERIES_URL_MAP[slug] || slug;
+        const newUrl = new URL(window.location.href);
+        newUrl.searchParams.set('series', urlParam);
+        newUrl.searchParams.delete('s');
+        newUrl.searchParams.delete('e');
+        window.history.replaceState(null, '', newUrl.pathname + newUrl.search);
+      } catch {}
+    }
   };
 
   // Handle selecting a season

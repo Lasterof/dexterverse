@@ -8,16 +8,25 @@ export default function FranchiseBanner({
   currentSlug, 
   onSelectSeries 
 }) {
+  const currentItem = seriesList.find(s => s.slug === currentSlug) || seriesList[0];
+  const currentTitle = currentItem?.title || 'Декстер (Оригинал)';
+
   return (
     <div className="w-full mb-8 sm:mb-12">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h2 className="text-lg sm:text-xl font-[900] text-white flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#e50938] animate-pulse" />
-            Вселенная Декстера / Dexter Universe
-          </h2>
-          <p className="text-xs text-[#8a8d98]">
-            Выберите интересующий сериал или спин-офф франшизы
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-lg sm:text-xl font-[900] text-white flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#e50938] animate-pulse" />
+              Вселенная Декстера / Dexter Universe
+            </h2>
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#e50938]/15 border border-[#e50938]/30 text-[11px] font-bold text-white">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#ff2a55] animate-ping" />
+              Открыто: <span className="text-[#ff4b72]">{currentTitle}</span>
+            </span>
+          </div>
+          <p className="text-xs text-[#8a8d98] mt-0.5">
+            Выберите сериал или спин-офф франшизы для мгновенного просмотра
           </p>
         </div>
         <span className="text-xs text-[#e50938] font-bold px-2.5 py-1 rounded-lg bg-[#e50938]/10 border border-[#e50938]/20 hidden sm:block">
@@ -46,10 +55,10 @@ export default function FranchiseBanner({
               <div className="flex items-center justify-between gap-1 mb-2">
                 <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded ${
                   isActive
-                    ? 'bg-[#e50938] text-white'
+                    ? 'bg-[#e50938] text-white shadow-sm shadow-[#e50938]/50'
                     : 'bg-white/10 text-[#9aa0a6]'
                 }`}>
-                  {item.badge}
+                  {isActive ? `✓ Открыто: ${item.badge}` : item.badge}
                 </span>
                 <span className="text-[11px] text-[#8a8d98] font-semibold">
                   {item.period}

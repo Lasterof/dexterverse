@@ -21,6 +21,8 @@ export default function Header({
   seriesList = [] 
 }) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const currentItem = seriesList.find(s => s.slug === currentSlug) || seriesList[0] || { title: 'Декстер (Оригинал)' };
+  const currentTitle = currentItem.title;
 
   return (
     <header className="sticky top-0 z-50 bg-[#07070a]/90 backdrop-blur-xl border-b border-white/[0.08] shadow-2xl">
@@ -47,8 +49,10 @@ export default function Header({
                   FAN
                 </span>
               </div>
-              <p className="text-[10px] text-[#8a8d98] font-medium tracking-wide hidden sm:block">
-                Официальный портал Вселенной Декстера Моргана
+              <p className="text-[11px] font-semibold tracking-wide flex items-center gap-1.5 mt-0.5">
+                <span className="w-2 h-2 rounded-full bg-[#e50938] animate-pulse" />
+                <span className="text-[#8a8d98]">Открыто:</span>
+                <span className="text-white font-bold">{currentTitle}</span>
               </p>
             </div>
           </button>
@@ -92,7 +96,7 @@ export default function Header({
               className="px-3 py-1.5 rounded-xl bg-white/[0.07] border border-white/10 text-white text-xs font-bold flex items-center gap-1.5"
             >
               <Tv className="w-3.5 h-3.5 text-[#e50938]" />
-              <span>Выбрать сериал</span>
+              <span className="truncate max-w-[130px]">{currentTitle}</span>
               <ChevronDown className="w-3 h-3 text-[#8a8d98]" />
             </button>
 
