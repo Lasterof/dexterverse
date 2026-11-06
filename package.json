@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "next dev --webpack -p 3005",
     "build": "next build --webpack",
-    "start": "next start -p 3005"
+    "start": "next start -p 3005",
+    "bot": "node bot/admin-bot.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
