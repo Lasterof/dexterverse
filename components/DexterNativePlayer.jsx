@@ -193,17 +193,11 @@ export default function DexterNativePlayer({
       {
         html: 'Качество',
         width: 200,
-        tooltip: '1080p',
+        tooltip: '1080p Full HD',
         selector: [
-          { default: true, html: '1080p Full HD', value: 0 },
-          { html: '720p HD', value: 1 },
-          { html: '480p SD', value: 2 },
-          { html: 'Авто', value: -1 }
+          { default: true, html: '1080p Full HD', value: 0 }
         ],
         onSelect: function (item) {
-          if (hlsInstanceRef.current) {
-            hlsInstanceRef.current.currentLevel = item.value;
-          }
           return item.html;
         }
       }
