@@ -49,7 +49,8 @@ function formatTimeAgo(dateStr) {
 }
 
 export default function AdminAnalyticsPage() {
-  const { user, isAdmin, loading: authLoading, openLoginModal } = useAuth();
+  const { user, isAdmin, loading: authLoading, openLoginModal, logout } = useAuth();
+  const [authExpired, setAuthExpired] = useState(false);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -69,6 +70,13 @@ export default function AdminAnalyticsPage() {
       const res = await fetch('/api/admin/stats', {
         headers: token ? { 'Authorization': `Bearer ${token}` } : {}
       });
+
+      if (res.status === 401 || res.status === 403) {
+        setAuthExpired(true);
+        setStats(null);
+        return;
+      }
+      setAuthExpired(false);
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -327,6 +335,27 @@ export default function AdminAnalyticsPage() {
         </header>
 
         <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 space-y-6">
+          {authExpired && (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl px-4 py-4 bg-amber-500/10 border border-amber-500/30">
+              <div>
+                <div className="text-sm font-bold text-amber-300">Сессия устарела — войдите заново</div>
+                <div className="text-xs text-[#b5b8c2] mt-0.5">Сервер не принял ваш вход (после обновления безопасности старые входы сброшены). Статистика никуда не делась — она появится сразу после входа.</div>
+              </div>
+              <button
+                onClick={async () => { await logout(); openLoginModal(); }}
+                className="px-4 py-2 rounded-xl bg-[#e50938] hover:bg-[#ff1a4a] text-white text-xs font-bold shrink-0 cursor-pointer"
+              >
+                Войти заново
+              </button>
+            </div>
+          )}
+
+          {error && !authExpired && (
+            <div className="rounded-2xl px-4 py-3 bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">
+              Не удалось загрузить статистику: {error}
+            </div>
+          )}
+
           {/* Subheader Status */}
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#8a8d98] bg-white/[0.02] border border-white/[0.06] rounded-2xl px-4 py-3">
             <div className="flex items-center gap-3">

@@ -38,7 +38,10 @@ export function AuthProvider({ children }) {
                 localStorage.setItem('dexterverse_token', data.token);
               }
             } catch {}
-          } else if (data?.revoked === true) {
+          } else {
+            // Server answered and says there is no valid session: drop the
+            // cached profile, otherwise the UI shows "logged in as admin"
+            // while every admin API call fails with 403.
             setUser(null);
             try {
               localStorage.removeItem('dexterverse_token');
