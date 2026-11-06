@@ -1,17 +1,7 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
-import { 
-  Play, 
-  RotateCw, 
-  ShieldCheck, 
-  Tv, 
-  ChevronLeft, 
-  ChevronRight, 
-  Maximize2,
-  Mic,
-  Volume2
-} from 'lucide-react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { Play, RotateCw, Film, ChevronLeft, ChevronRight, Maximize2, Volume2 } from 'lucide-react';
 import { getPlayerServers } from '@/lib/player';
 import DexterNativePlayer from '@/components/DexterNativePlayer';
 
@@ -24,6 +14,28 @@ const DEXTER_VOICES = [
   { id: 'fox', name: 'Fox', badge: 'ТВ-эфир', desc: 'Официальный перевод телеканала Fox Crime' }
 ];
 
+function sendPlayEvent(payloadObj) {
+  try {
+    const payload = JSON.stringify(payloadObj);
+    if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+      navigator.sendBeacon('/api/analytics/track', new Blob([payload], { type: 'application/json' }));
+    } else {
+      fetch('/api/analytics/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+        keepalive: true
+      }).catch(() => {});
+    }
+  } catch {}
+}
+
+const SERVER_LABELS = {
+  dexter_clean: { short: 'Сервер 1', tag: '1080p' },
+  dexter_mirror: { short: 'Сервер 2', tag: 'Зеркало' },
+  kodik: { short: 'Сервер 3', tag: 'Озвучки' }
+};
+
 export default function PlayerSection({
   title = 'Декстер',
   seriesSlug = 'dexter',
@@ -31,19 +43,21 @@ export default function PlayerSection({
   tmdbId = '1405',
   selectedSeason = 1,
   selectedEpisode = 1,
+  episodeName = '',
   totalSeasons = 8,
   totalEpisodesInSeason = 12,
   onEpisodeChange,
   trailerKey = null,
+  trailerSignal = 0,
   poster = ''
 }) {
-  const isMainDexter = seriesSlug === 'dexter';
   const [selectedVoice, setSelectedVoice] = useState('tvshows');
   const [activeServer, setActiveServer] = useState('dexter_clean');
   const [showTrailer, setShowTrailer] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [theatreMode, setTheatreMode] = useState(false);
   const iframeRef = useRef(null);
+  const trackedPlayKey = useRef('');
 
   const servers = getPlayerServers({
     imdbId,
@@ -55,208 +69,131 @@ export default function PlayerSection({
   const currentServerObj = servers.find((s) => s.id === activeServer) || servers[0];
   const currentVoiceObj = DEXTER_VOICES.find((v) => v.id === selectedVoice) || DEXTER_VOICES[0];
 
-  const trailerUrl = trailerKey 
+  const trailerUrl = trailerKey
     ? `https://www.youtube-nocookie.com/embed/${trailerKey}?autoplay=1&rel=0`
     : null;
 
-  // Track video play launch for admin analytics
+  // Hero "Трейлер" button
   useEffect(() => {
-    try {
-      const payload = JSON.stringify({
-        type: 'play',
-        url: typeof window !== 'undefined' ? (window.location.pathname + window.location.search) : '/',
-        title: `${title} (Сезон ${selectedSeason}, Серия ${selectedEpisode})`,
-        mediaId: seriesSlug,
-        mediaType: 'tv',
-        server: activeServer,
-        season: selectedSeason,
-        episode: selectedEpisode
-      });
+    if (trailerSignal > 0 && trailerKey) setShowTrailer(true);
+  }, [trailerSignal, trailerKey]);
 
-      if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
-        const blob = new Blob([payload], { type: 'application/json' });
-        navigator.sendBeacon('/api/analytics/track', blob);
-      } else {
-        fetch('/api/analytics/track', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: payload,
-          keepalive: true
-        }).catch(() => {});
-      }
-    } catch {}
+  // Count a "play" only when playback really starts (once per episode/server),
+  // not on every page load as before.
+  const reportPlay = useCallback(() => {
+    const key = `${seriesSlug}_${selectedSeason}_${selectedEpisode}_${activeServer}`;
+    if (trackedPlayKey.current === key) return;
+    trackedPlayKey.current = key;
+    sendPlayEvent({
+      type: 'play',
+      url: typeof window !== 'undefined' ? (window.location.pathname + window.location.search) : '/',
+      title: `${title} (Сезон ${selectedSeason}, Серия ${selectedEpisode})`,
+      mediaId: seriesSlug,
+      mediaType: 'tv',
+      server: activeServer,
+      season: selectedSeason,
+      episode: selectedEpisode
+    });
   }, [seriesSlug, selectedSeason, selectedEpisode, activeServer, title]);
 
-  const handlePrevEpisode = () => {
-    if (selectedEpisode > 1) {
-      onEpisodeChange(selectedSeason, selectedEpisode - 1);
-    }
-  };
+  // Iframe servers: the clean-player shield posts {event:'play'} to the parent
+  useEffect(() => {
+    const onMessage = (ev) => {
+      if (!iframeRef.current || ev.source !== iframeRef.current.contentWindow) return;
+      const d = ev.data;
+      const isPlay = d && typeof d === 'object'
+        ? (d.event === 'play' || d.type === 'play' || d.key === 'kodik_player_play')
+        : (typeof d === 'string' && /play/i.test(d));
+      if (isPlay) reportPlay();
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [reportPlay]);
 
-  const handleNextEpisode = () => {
-    if (selectedEpisode < totalEpisodesInSeason) {
-      onEpisodeChange(selectedSeason, selectedEpisode + 1);
-    }
-  };
+  useEffect(() => {
+    if (!theatreMode) return;
+    const onKey = (e) => { if (e.key === 'Escape') setTheatreMode(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [theatreMode]);
+
+  const hasPrev = selectedEpisode > 1;
+  const hasNext = selectedEpisode < totalEpisodesInSeason;
+
+  const iconBtn = 'w-9 h-9 rounded-full grid place-items-center border transition-all';
+  const iconBtnOn = 'bg-[#1a1a24] hover:bg-[#232331] border-white/[0.08] text-white cursor-pointer';
+  const iconBtnOff = 'bg-transparent border-white/[0.04] text-white/25 cursor-not-allowed';
 
   return (
-    <div 
-      id="player" 
-      className={`scroll-mt-24 w-full mb-12 transition-all ${
-        theatreMode ? 'fixed inset-0 z-50 bg-black/95 p-4 sm:p-8 overflow-y-auto' : 'relative'
+    <section
+      id="player"
+      className={`scroll-mt-28 w-full mb-12 ${
+        theatreMode ? 'fixed inset-0 z-[60] bg-black/95 p-3 sm:p-8 overflow-y-auto' : 'relative'
       }`}
     >
-      <div className={`${theatreMode ? 'max-w-6xl mx-auto' : 'w-full'}`}>
-        
-        {/* Player Top Bar: Episode status and episode controls */}
-        <div className="bg-[#0f0f15] rounded-t-3xl p-4 sm:p-5 border border-white/[0.08] border-b-0 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          
-          {/* Left: Active Episode Status */}
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#e50938] to-[#990022] flex items-center justify-center text-white shadow-lg shadow-[#e50938]/30 shrink-0">
-              <Tv className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-sm sm:text-base font-[900] text-white">
-                  {title} — {selectedSeason} сезон, {selectedEpisode} серия
-                </h3>
-                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0">
-                  Без рекламы
-                </span>
-                {isMainDexter && (
-                  <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-[#e50938]/20 text-[#ff4d6d] border border-[#e50938]/30 shrink-0 flex items-center gap-1">
-                    <Volume2 className="w-3 h-3 inline" />
-                    {currentVoiceObj.name}
-                  </span>
-                )}
+      <div className={`${theatreMode ? 'max-w-6xl mx-auto' : 'w-full'} kn-surface rounded-3xl overflow-hidden`}>
+
+        {/* Header: title + server tabs */}
+        <div className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="kn-section-icon"><Play className="w-4 h-4 fill-current" /></span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h2 className="text-base sm:text-lg font-bold text-white">Плеер</h2>
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/10 text-[#d1d5db]">Full HD</span>
               </div>
-              <p className="text-xs text-[#8a8d98]">
-                {isMainDexter 
-                  ? `Собственный плеер Dexter PRO • Озвучка: ${currentVoiceObj.desc}`
-                  : currentServerObj.desc
-                }
+              <p className="text-xs text-[#8a8d98] truncate">
+                {selectedSeason} сезон, {selectedEpisode} серия{episodeName ? ` · ${episodeName}` : ''}
               </p>
             </div>
           </div>
 
-          {/* Right: Quick episode jumpers & tools */}
-          <div className="flex items-center gap-2 self-end md:self-auto">
-            {/* Prev Episode */}
-            <button
-              onClick={handlePrevEpisode}
-              disabled={selectedEpisode <= 1}
-              className={`p-2 rounded-xl border text-xs font-bold flex items-center gap-1 transition-all ${
-                selectedEpisode <= 1
-                  ? 'opacity-40 cursor-not-allowed bg-white/[0.02] border-white/5 text-[#8a8d98]'
-                  : 'bg-white/[0.06] hover:bg-white/[0.12] border-white/10 text-white cursor-pointer active:scale-95'
-              }`}
-              title="Предыдущая серия"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">Пред.</span>
-            </button>
-
-            {/* Next Episode */}
-            <button
-              onClick={handleNextEpisode}
-              disabled={selectedEpisode >= totalEpisodesInSeason}
-              className={`p-2 rounded-xl border text-xs font-bold flex items-center gap-1 transition-all ${
-                selectedEpisode >= totalEpisodesInSeason
-                  ? 'opacity-40 cursor-not-allowed bg-white/[0.02] border-white/5 text-[#8a8d98]'
-                  : 'bg-white/[0.06] hover:bg-white/[0.12] border-white/10 text-white cursor-pointer active:scale-95'
-              }`}
-              title="Следующая серия"
-            >
-              <span className="hidden sm:inline">След.</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
-
-            {/* Refresh Player */}
-            <button
-              onClick={() => setReloadKey((k) => k + 1)}
-              className="p-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[#d1d5db] hover:text-white transition-all cursor-pointer"
-              title="Обновить плеер"
-            >
-              <RotateCw className="w-4 h-4" />
-            </button>
-
-            {/* Theatre Mode */}
-            <button
-              onClick={() => setTheatreMode(!theatreMode)}
-              className={`p-2 rounded-xl border transition-all cursor-pointer ${
-                theatreMode
-                  ? 'bg-[#e50938] text-white border-[#e50938]'
-                  : 'bg-white/[0.06] hover:bg-white/[0.12] border-white/10 text-[#d1d5db] hover:text-white'
-              }`}
-              title={theatreMode ? 'Выйти из кинотеатра' : 'Режим кинотеатра'}
-            >
-              <Maximize2 className="w-4 h-4" />
-            </button>
-          </div>
-
-        </div>
-
-        {/* Sub-bar: Server Selector (All titles) */}
-        <div className="bg-[#12121c] px-4 py-2.5 border-x border-white/[0.08] flex items-center gap-2 overflow-x-auto no-scrollbar">
-          <span className="text-[11px] font-bold text-[#8a8d98] shrink-0 uppercase tracking-wider mr-1">
-            Плееры:
-          </span>
-
-          {servers.map((s) => {
-            const isCurrent = activeServer === s.id && !showTrailer;
-            return (
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-1 px-1">
+            <div className="flex items-center gap-1 p-1 rounded-xl bg-[#0c0c11] border border-white/[0.06] shrink-0">
+              {servers.map((s) => {
+                const isCurrent = activeServer === s.id && !showTrailer;
+                const label = SERVER_LABELS[s.id] || { short: s.name, tag: s.badge };
+                return (
+                  <button
+                    key={s.id}
+                    onClick={() => { setShowTrailer(false); setActiveServer(s.id); }}
+                    title={s.desc}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                      isCurrent ? 'bg-[#e50938] text-white shadow-md shadow-[#e50938]/30' : 'text-[#8a8d98] hover:text-white'
+                    }`}
+                  >
+                    {label.short} <span className={isCurrent ? 'text-white/70' : 'text-[#5d606b]'}>• {label.tag}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {trailerKey && (
               <button
-                key={s.id}
-                onClick={() => {
-                  setShowTrailer(false);
-                  setActiveServer(s.id);
-                }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ${
-                  isCurrent
-                    ? 'bg-[#e50938] text-white shadow-md shadow-[#e50938]/30 scale-[1.02]'
-                    : 'bg-white/[0.05] hover:bg-white/[0.1] text-[#9aa0a6] hover:text-white border border-white/5'
+                onClick={() => setShowTrailer((v) => !v)}
+                className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap border transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
+                  showTrailer ? 'bg-white text-black border-white' : 'bg-[#0c0c11] border-white/[0.06] text-[#d1d5db] hover:text-white'
                 }`}
               >
-                <span>{s.name}</span>
-                <span className={`text-[10px] px-1.5 py-0.2 rounded font-black ${
-                  isCurrent ? 'bg-black/30 text-white' : 'bg-white/10 text-[#8a8d98]'
-                }`}>
-                  {s.badge}
-                </span>
+                <Film className="w-3.5 h-3.5" />
+                {showTrailer ? 'К серии' : 'Трейлер'}
               </button>
-            );
-          })}
-
-          {/* Official Trailer Button if available */}
-          {trailerKey && (
-            <button
-              onClick={() => setShowTrailer(!showTrailer)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ml-auto ${
-                showTrailer
-                  ? 'bg-rose-600 text-white shadow-md'
-                  : 'bg-white/[0.05] hover:bg-white/[0.1] text-rose-400'
-              }`}
-            >
-              <Play className="w-3 h-3 fill-rose-400" />
-              <span>{showTrailer ? 'Вернуться к серии' : 'Трейлер'}</span>
-            </button>
-          )}
+            )}
+          </div>
         </div>
 
-        {/* Video Player Display (Reliable multi-server player) */}
-        <div className="relative aspect-video w-full bg-[#050507] border-x border-white/[0.08] overflow-hidden shadow-2xl">
+        {/* Video */}
+        <div className="relative aspect-video w-full bg-black">
           {showTrailer && trailerUrl ? (
             <iframe
               src={trailerUrl}
-              title={`${title} - Официальный трейлер`}
+              title={`${title} — трейлер`}
               className="w-full h-full border-0 absolute inset-0"
               allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
               allowFullScreen
             />
           ) : activeServer === 'dexter_clean' ? (
             <DexterNativePlayer
-              key={`native-${selectedSeason}-${selectedEpisode}-${selectedVoice}-${reloadKey}`}
+              key={`native-${seriesSlug}-${selectedSeason}-${selectedEpisode}-${selectedVoice}-${reloadKey}`}
               title={title}
               seriesSlug={seriesSlug}
               imdbId={imdbId}
@@ -265,13 +202,14 @@ export default function PlayerSection({
               voice={selectedVoice}
               poster={poster}
               onVoiceChange={setSelectedVoice}
+              onPlay={reportPlay}
             />
           ) : (
             <iframe
               key={`${activeServer}-${selectedSeason}-${selectedEpisode}-${reloadKey}`}
               ref={iframeRef}
               src={currentServerObj.url}
-              title={`${title} - Сезон ${selectedSeason}, Серия ${selectedEpisode}`}
+              title={`${title} — сезон ${selectedSeason}, серия ${selectedEpisode}`}
               className="w-full h-full border-0 absolute inset-0"
               allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
               allowFullScreen
@@ -279,27 +217,59 @@ export default function PlayerSection({
           )}
         </div>
 
-        {/* Player Bottom Info Bar */}
-        <div className="bg-[#0f0f15] rounded-b-3xl p-4 sm:p-5 border border-white/[0.08] border-t-0 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#8a8d98]">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>
-              В плеере доступны звуковые дорожки и субтитры: выбор озвучки в настройках плеера (шестеренка ⚙️ / звук), а субтитры переключаются по значку <b>[CC]</b>.
+        {/* Footer: episode navigation + tools */}
+        <div className="p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-[11px] sm:text-xs text-[#8a8d98] min-w-0">
+            <Volume2 className="w-3.5 h-3.5 text-[#e50938] shrink-0" />
+            <span className="sm:truncate">
+              {activeServer === 'dexter_clean'
+                ? <>Озвучка: <b className="text-[#d1d5db]">{currentVoiceObj.name}</b> — меняется в настройках плеера ⚙, субтитры — кнопка CC</>
+                : currentServerObj.desc}
             </span>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
-            <span className="text-[#d1d5db]">
-              Сезон <b>{selectedSeason}</b> из {totalSeasons}
+          <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
+            <button
+              onClick={() => hasPrev && onEpisodeChange(selectedSeason, selectedEpisode - 1)}
+              disabled={!hasPrev}
+              className={`${iconBtn} ${hasPrev ? iconBtnOn : iconBtnOff}`}
+              title="Предыдущая серия"
+              aria-label="Предыдущая серия"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <span className="text-xs text-[#d1d5db] font-semibold tabular-nums px-1">
+              {selectedEpisode} / {totalEpisodesInSeason}
             </span>
-            <span>•</span>
-            <span className="text-[#d1d5db]">
-              Серия <b>{selectedEpisode}</b> из {totalEpisodesInSeason}
-            </span>
+            <button
+              onClick={() => hasNext && onEpisodeChange(selectedSeason, selectedEpisode + 1)}
+              disabled={!hasNext}
+              className={`${iconBtn} ${hasNext ? iconBtnOn : iconBtnOff}`}
+              title="Следующая серия"
+              aria-label="Следующая серия"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+            <span className="w-px h-5 bg-white/10 mx-1" />
+            <button
+              onClick={() => setReloadKey((k) => k + 1)}
+              className={`${iconBtn} ${iconBtnOn}`}
+              title="Перезагрузить плеер"
+              aria-label="Перезагрузить плеер"
+            >
+              <RotateCw className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => setTheatreMode((v) => !v)}
+              className={`${iconBtn} ${theatreMode ? 'bg-[#e50938] border-[#e50938] text-white cursor-pointer' : iconBtnOn}`}
+              title={theatreMode ? 'Выйти из кинотеатра (Esc)' : 'Режим кинотеатра'}
+              aria-label="Режим кинотеатра"
+            >
+              <Maximize2 className="w-4 h-4" />
+            </button>
           </div>
         </div>
-
       </div>
-    </div>
+    </section>
   );
 }

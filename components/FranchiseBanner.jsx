@@ -1,96 +1,85 @@
 'use client';
 
 import React from 'react';
-import { Sparkles, Calendar, Layers, Play } from 'lucide-react';
+import { Layers, Star, Play } from 'lucide-react';
+import { img } from '@/lib/img';
 
-export default function FranchiseBanner({ 
-  seriesList = [], 
-  currentSlug, 
-  onSelectSeries 
-}) {
-  const currentItem = seriesList.find(s => s.slug === currentSlug) || seriesList[0];
-  const currentTitle = currentItem?.title || 'Декстер (Оригинал)';
-
+// "Вселенная Декстера" — KinoNova-style poster cards
+export default function FranchiseBanner({ seriesList = [], seriesData = {}, currentSlug, onSelectSeries }) {
   return (
-    <div className="w-full mb-8 sm:mb-12">
+    <section className="w-full mb-12">
       <div className="flex items-center justify-between mb-4">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h2 className="text-lg sm:text-xl font-[900] text-white flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#e50938] animate-pulse" />
-              Вселенная Декстера / Dexter Universe
-            </h2>
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#e50938]/15 border border-[#e50938]/30 text-[11px] font-bold text-white">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#ff2a55] animate-ping" />
-              Открыто: <span className="text-[#ff4b72]">{currentTitle}</span>
-            </span>
+        <div className="flex items-center gap-3">
+          <span className="kn-section-icon"><Layers className="w-4 h-4" /></span>
+          <div>
+            <h2 className="text-lg sm:text-xl font-bold text-white">Вселенная Декстера</h2>
+            <p className="text-xs text-[#8a8d98]">Оригинал, сиквелы и приквел — выберите сериал</p>
           </div>
-          <p className="text-xs text-[#8a8d98] mt-0.5">
-            Выберите сериал или спин-офф франшизы для мгновенного просмотра
-          </p>
         </div>
-        <span className="text-xs text-[#e50938] font-bold px-2.5 py-1 rounded-lg bg-[#e50938]/10 border border-[#e50938]/20 hidden sm:block">
-          4 проекта
-        </span>
+        <span className="hidden sm:inline text-xs text-[#8a8d98]">{seriesList.length} проекта</span>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+      <div className="flex gap-3 sm:gap-5 overflow-x-auto no-scrollbar swipe-track -mx-4 px-4 sm:mx-0 sm:px-0 pb-1">
         {seriesList.map((item) => {
+          const data = seriesData[item.slug] || {};
           const isActive = currentSlug === item.slug;
           return (
             <button
               key={item.slug}
               onClick={() => onSelectSeries(item.slug)}
-              className={`text-left p-3.5 sm:p-4 rounded-2xl transition-all relative overflow-hidden group cursor-pointer border ${
-                isActive
-                  ? 'bg-gradient-to-b from-[#1c1216] to-[#120f12] border-[#e50938] shadow-xl shadow-[#e50938]/20 scale-[1.02]'
-                  : 'bg-[#0f0f15]/80 hover:bg-[#14141d] border-white/[0.08] hover:border-white/20'
-              }`}
+              className="group text-left shrink-0 w-[40vw] max-w-[190px] sm:w-[190px] lg:w-[210px] sm:max-w-none cursor-pointer snap-start"
             >
-              {/* Active top glow indicator */}
-              {isActive && (
-                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#ff2a55] via-[#e50938] to-[#ff2a55]" />
-              )}
+              <div className={`relative aspect-[2/3] rounded-2xl overflow-hidden bg-[#121218] border transition-all duration-300 ${
+                isActive
+                  ? 'border-[#e50938] ring-2 ring-[#e50938]/40 shadow-xl shadow-[#e50938]/20'
+                  : 'border-white/[0.07] group-hover:border-white/25 group-hover:-translate-y-1'
+              }`}>
+                {data.posterPath && (
+                  <img
+                    src={img(data.posterPath, 400)}
+                    alt={item.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
 
-              <div className="flex items-center justify-between gap-1 mb-2">
-                <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded ${
-                  isActive
-                    ? 'bg-[#e50938] text-white shadow-sm shadow-[#e50938]/50'
-                    : 'bg-white/10 text-[#9aa0a6]'
-                }`}>
-                  {isActive ? `✓ Открыто: ${item.badge}` : item.badge}
-                </span>
-                <span className="text-[11px] text-[#8a8d98] font-semibold">
-                  {item.period}
-                </span>
+                {data.rating && (
+                  <span className="absolute bottom-2.5 left-2.5 flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/70 backdrop-blur-sm text-[11px] font-bold text-white">
+                    <Star className="w-3 h-3 fill-[#f5c518] text-[#f5c518]" />
+                    {data.rating}
+                  </span>
+                )}
+
+                {isActive ? (
+                  <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-[#e50938] text-white text-[10px] font-bold uppercase tracking-wide">
+                    Смотрите сейчас
+                  </span>
+                ) : item.slug === 'resurrection' ? (
+                  <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-white text-black text-[10px] font-bold uppercase tracking-wide">
+                    Новый сезон
+                  </span>
+                ) : null}
+
+                <div className="absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100 transition-opacity">
+                  <span className="w-12 h-12 rounded-full bg-[#e50938] grid place-items-center shadow-lg shadow-[#e50938]/40">
+                    <Play className="w-5 h-5 fill-white text-white ml-0.5" />
+                  </span>
+                </div>
               </div>
 
-              <h3 className={`text-sm sm:text-base font-bold line-clamp-1 transition-colors ${
+              <h3 className={`mt-2.5 text-sm font-semibold leading-snug line-clamp-2 transition-colors ${
                 isActive ? 'text-white' : 'text-[#d1d5db] group-hover:text-white'
               }`}>
                 {item.title}
               </h3>
-
-              <div className="flex items-center gap-2 mt-1 text-[11px] text-[#8a8d98]">
-                <span>{item.seasons}</span>
-                <span>•</span>
-                <span>{item.episodes}</span>
-              </div>
-
-              <div className="mt-3 flex items-center justify-between text-xs font-bold pt-2 border-t border-white/[0.06]">
-                <span className={`text-[11px] ${isActive ? 'text-[#ff4b72]' : 'text-[#8a8d98]'}`}>
-                  {item.status}
-                </span>
-                <div className={`w-6 h-6 rounded-full flex items-center justify-center transition-transform group-hover:scale-110 ${
-                  isActive ? 'bg-[#e50938] text-white' : 'bg-white/10 text-white'
-                }`}>
-                  <Play className="w-3 h-3 fill-white ml-0.5" />
-                </div>
-              </div>
+              <p className="text-[12px] text-[#8a8d98] mt-0.5">
+                {item.period} • {item.seasons}
+              </p>
             </button>
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }

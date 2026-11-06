@@ -155,7 +155,7 @@ export default function AdminUsersPage() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#07070a] text-white flex items-center justify-center">
+      <div className="min-h-screen bg-[#09090d] text-white flex items-center justify-center">
         <div className="w-10 h-10 border-4 border-[#e50938]/30 border-t-[#e50938] rounded-full animate-spin" />
       </div>
     );
@@ -163,7 +163,7 @@ export default function AdminUsersPage() {
 
   if (!isAdmin) {
     return (
-      <div className="min-h-screen bg-[#07070a] text-white flex flex-col items-center justify-center p-4">
+      <div className="min-h-screen bg-[#09090d] text-white flex flex-col items-center justify-center p-4">
         <div className="max-w-md w-full bg-[#101018] border border-white/10 rounded-3xl p-8 text-center shadow-2xl">
           <div className="w-16 h-16 rounded-2xl bg-[#e50938]/10 border border-[#e50938]/30 flex items-center justify-center mx-auto mb-4">
             <ShieldCheck className="w-8 h-8 text-[#e50938]" />
@@ -192,9 +192,9 @@ export default function AdminUsersPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#07070a] text-white pb-20">
+    <div className="min-h-screen bg-[#09090d] text-white pb-20">
       {/* Top Header */}
-      <header className="sticky top-0 z-40 bg-[#07070a]/90 backdrop-blur-xl border-b border-white/[0.08] shadow-2xl">
+      <header className="sticky top-0 z-40 bg-[#09090d]/90 backdrop-blur-xl border-b border-white/[0.08] shadow-2xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#e50938] to-[#600015] flex items-center justify-center shadow-lg shadow-[#e50938]/30 border border-[#e50938]/50">

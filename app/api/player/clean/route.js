@@ -55,8 +55,8 @@ export async function GET(request) {
   <title>Dexter Player PRO</title>
   <style>
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #07070a; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    #loader { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #07070a; color: #fff; z-index: 100; transition: opacity 0.3s; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #09090d; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    #loader { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #09090d; color: #fff; z-index: 100; transition: opacity 0.3s; }
     .spinner { width: 44px; height: 44px; border: 3px solid rgba(229, 9, 56, 0.2); border-top-color: #e50938; border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 12px; }
     @keyframes spin { to { transform: rotate(360deg); } }
   </style>
@@ -125,9 +125,9 @@ export async function GET(request) {
             '  Object.defineProperty(window, "adsConfig", { get: function() { return null; }, set: function(){}, configurable: false });' +
             '  var adHosts = ["suprion", "mail.ru/vast", "vpaid", "vast", "adbetnet", "trvid1", "cdn4ads", "ailtuvhxtaxbc", "maobtqwrqrzxm", "crwdcntrl", "lotame", "histats"];' +
             '  var origF = window.fetch;' +
-            '  if (origF) { window.fetch = function(url) { try { var s = String(url).toLowerCase(); for (var i=0;i<adHosts.length;i++) { if (s.indexOf(adHosts[i]) !== -1) return Promise.resolve(new Response("<VAST version=\\"3.0\\"></VAST>", { headers: {"Content-Type": "application/xml"} })); } } catch(e){} return origF.apply(this, arguments); }; }' +
+            '  if (origF) { window.fetch = function(url) { try { var s = String(url).toLowerCase(); for (var i=0;i<adHosts.length;i++) { if (s.indexOf(adHosts[i]) !== -1) return Promise.resolve(new Response("<VAST version=\\\\"3.0\\\\"></VAST>", { headers: {"Content-Type": "application/xml"} })); } } catch(e){} return origF.apply(this, arguments); }; }' +
             '  var origX = window.XMLHttpRequest && window.XMLHttpRequest.prototype && window.XMLHttpRequest.prototype.open;' +
-            '  if (origX) { window.XMLHttpRequest.prototype.open = function(m, u) { try { var su = String(u).toLowerCase(); for (var j=0;j<adHosts.length;j++) { if (su.indexOf(adHosts[j]) !== -1) { u = "data:text/xml;charset=utf-8,<VAST version=\\"3.0\\"></VAST>"; break; } } } catch(e){} return origX.apply(this, arguments); }; }' +
+            '  if (origX) { window.XMLHttpRequest.prototype.open = function(m, u) { try { var su = String(u).toLowerCase(); for (var j=0;j<adHosts.length;j++) { if (su.indexOf(adHosts[j]) !== -1) { u = "data:text/xml;charset=utf-8,<VAST version=\\\\"3.0\\\\"></VAST>"; break; } } } catch(e){} return origX.apply(this, arguments); }; }' +
             '  var blockT = function(e) { try { var el = e.target; var a = el && el.closest ? el.closest("a") : null; if (a && a.href) { var h = String(a.href).toLowerCase(); if (h.indexOf("casino") !== -1 || h.indexOf("1x") !== -1 || h.indexOf("adbetnet") !== -1 || h.indexOf("cdn4ads") !== -1 || h.indexOf("vavada") !== -1) { e.preventDefault(); e.stopPropagation(); return false; } } } catch(err){} };' +
             '  document.addEventListener("touchstart", blockT, true);' +
             '  document.addEventListener("touchend", blockT, true);' +
@@ -169,7 +169,7 @@ export async function GET(request) {
     });
   } catch (err) {
     return new Response(
-      '<!DOCTYPE html><html><body style="background:#07070a;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center;"><div style="padding:20px;"><h3 style="color:#e50938;">Ошибка загрузки видео</h3></div></body></html>',
+      '<!DOCTYPE html><html><body style="background:#09090d;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center;"><div style="padding:20px;"><h3 style="color:#e50938;">Ошибка загрузки видео</h3></div></body></html>',
       { status: 500, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
     );
   }

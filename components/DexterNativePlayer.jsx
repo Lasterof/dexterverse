@@ -12,11 +12,14 @@ export default function DexterNativePlayer({
   episode = 1,
   voice = 'tvshows',
   poster = '',
-  onVoiceChange
+  onVoiceChange,
+  onPlay
 }) {
   const containerRef = useRef(null);
   const artInstanceRef = useRef(null);
   const hlsInstanceRef = useRef(null);
+  const onPlayRef = useRef(onPlay);
+  onPlayRef.current = onPlay;
 
   const [loading, setLoading] = useState(true);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -348,7 +351,10 @@ export default function DexterNativePlayer({
         );
       });
 
-      art.on('play', () => setIsPlaying(true));
+      art.on('play', () => {
+        setIsPlaying(true);
+        if (onPlayRef.current) onPlayRef.current();
+      });
       art.on('pause', () => {
         if (art.template?.$state) {
           art.template.$state.remove();
@@ -436,7 +442,7 @@ export default function DexterNativePlayer({
 
       {/* Loading Overlay before video stream connects */}
       {loading && (
-        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#07070a]/95 backdrop-blur-md">
+        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#09090d]/95 backdrop-blur-md">
           <div className="w-14 h-14 relative mb-3" style={{ animation: 'bloodBeat 1.2s ease-in-out infinite' }}>
             <svg viewBox="0 0 24 24" fill="#e50938" className="w-full h-full drop-shadow-[0_0_15px_#e50938]">
               <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
@@ -454,7 +460,7 @@ export default function DexterNativePlayer({
 
       {/* Error Overlay */}
       {error && !loading && (
-        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#07070a] p-6 text-center">
+        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#09090d] p-6 text-center">
           <AlertCircle className="w-12 h-12 text-[#e50938] mb-3 drop-shadow-[0_0_12px_#e50938]" />
           <h4 className="text-sm font-bold text-white mb-1">Ошибка подключения к видеопотоку</h4>
           <p className="text-xs text-[#8a8d98] max-w-md mb-4">{error}</p>

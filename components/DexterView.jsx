@@ -6,7 +6,7 @@ import FranchiseBanner from '@/components/FranchiseBanner';
 import HeroSection from '@/components/HeroSection';
 import SeasonEpisodeSelector from '@/components/SeasonEpisodeSelector';
 import PlayerSection from '@/components/PlayerSection';
-import CastCarousel from '@/components/CastCarousel';
+import SeriesDetails from '@/components/SeriesDetails';
 import ReviewsSection from '@/components/ReviewsSection';
 import Footer from '@/components/Footer';
 import HarrysCodeModal from '@/components/HarrysCodeModal';
@@ -42,6 +42,7 @@ export default function DexterView() {
   const [selectedEpisode, setSelectedEpisode] = useState(1);
   const [isCodeOpen, setIsCodeOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [trailerSignal, setTrailerSignal] = useState(0);
 
   useEffect(() => {
     setMounted(true);
@@ -67,7 +68,7 @@ export default function DexterView() {
 
         // Update browser tab title and address bar URL
         const title = getSeriesTitle(initialSlug);
-        document.title = `Открыто: ${title} — Смотреть онлайн | DEXTER FAN`;
+        document.title = `${title} — смотреть онлайн | DexterVerse`;
         const urlParam = SERIES_URL_MAP[initialSlug] || initialSlug;
         const newUrl = new URL(window.location.href);
         newUrl.searchParams.set('series', urlParam);
@@ -85,10 +86,12 @@ export default function DexterView() {
     setSelectedSeason(1);
     setSelectedEpisode(1);
 
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+
     if (typeof window !== 'undefined') {
       try {
         const title = getSeriesTitle(slug);
-        document.title = `Открыто: ${title} — Смотреть онлайн | DEXTER FAN`;
+        document.title = `${title} — смотреть онлайн | DexterVerse`;
         const urlParam = SERIES_URL_MAP[slug] || slug;
         const newUrl = new URL(window.location.href);
         newUrl.searchParams.set('series', urlParam);
@@ -164,11 +167,16 @@ export default function DexterView() {
   };
 
   const totalEpisodesInCurrentSeason = (currentSeries.seasons?.[selectedSeason] || []).length || 12;
+  const currentEpisode = (currentSeries.seasons?.[selectedSeason] || []).find((e) => e.episode_number === selectedEpisode);
+  const franchiseItem = FRANCHISE_INFO.find((f) => f.slug === currentSlug);
+
+  const handleTrailerClick = () => {
+    setTrailerSignal((n) => n + 1);
+    handleWatchClick();
+  };
 
   return (
-    <div suppressHydrationWarning className="min-h-screen flex flex-col bg-[#07070a] text-white">
-      
-      {/* Top Header */}
+    <div suppressHydrationWarning className="min-h-screen flex flex-col bg-[#09090d] text-white">
       <Header
         currentSlug={currentSlug}
         onSelectSeries={handleSelectSeries}
@@ -176,29 +184,26 @@ export default function DexterView() {
         seriesList={FRANCHISE_INFO}
       />
 
-      {/* Main Container */}
-      <main className="flex-1 dexter-container pt-4 sm:pt-6">
-        
-        {/* Franchise 4-Show Selector Banner */}
+      {/* Full-bleed cinematic hero (KinoNova style) */}
+      <HeroSection
+        series={currentSeries}
+        franchiseItem={franchiseItem}
+        onWatchClick={handleWatchClick}
+        onTrailerClick={handleTrailerClick}
+        onContinueWatching={(targetSlug, seasonNum, episodeNum) => {
+          if (targetSlug && targetSlug !== currentSlug) handleSelectSeries(targetSlug);
+          handleSelectEpisode(seasonNum, episodeNum);
+        }}
+      />
+
+      <main className="flex-1 dexter-container pt-2 sm:pt-4">
         <FranchiseBanner
           seriesList={FRANCHISE_INFO}
+          seriesData={dexterData}
           currentSlug={currentSlug}
           onSelectSeries={handleSelectSeries}
         />
 
-        {/* Hero Section: Poster, Specs Card, Synopsis */}
-        <HeroSection
-          series={currentSeries}
-          onWatchClick={handleWatchClick}
-          onContinueWatching={(targetSlug, seasonNum, episodeNum) => {
-            if (targetSlug && targetSlug !== currentSlug) {
-              handleSelectSeries(targetSlug);
-            }
-            handleSelectEpisode(seasonNum, episodeNum);
-          }}
-        />
-
-        {/* Interactive Video Player Section (Clean / Ad-free) */}
         <PlayerSection
           title={currentSeries.name}
           seriesSlug={currentSlug}
@@ -206,14 +211,15 @@ export default function DexterView() {
           tmdbId={currentSeries.tmdbId}
           selectedSeason={selectedSeason}
           selectedEpisode={selectedEpisode}
+          episodeName={currentEpisode?.name || ''}
           totalSeasons={currentSeries.numberOfSeasons || 1}
           totalEpisodesInSeason={totalEpisodesInCurrentSeason}
           onEpisodeChange={handleSelectEpisode}
           trailerKey={currentSeries.trailerKey}
+          trailerSignal={trailerSignal}
           poster={currentSeries.backdropPath || currentSeries.posterPath}
         />
 
-        {/* Seasons & Episodes Selector */}
         <SeasonEpisodeSelector
           seriesSlug={currentSlug}
           seasons={currentSeries.seasons || {}}
@@ -225,28 +231,14 @@ export default function DexterView() {
           backdropFallback={currentSeries.backdropPath}
         />
 
-        {/* Cast & Characters Carousel */}
-        <CastCarousel
-          cast={currentSeries.cast || []}
-          title={`Актёрский состав сериала «${currentSeries.name}»`}
-        />
+        <SeriesDetails series={currentSeries} franchiseItem={franchiseItem} />
 
-        {/* Authentic Reviews & Comments Section */}
-        <ReviewsSection
-          seriesTitle={currentSeries.name}
-          seriesSlug={currentSlug}
-        />
-
+        <ReviewsSection seriesTitle={currentSeries.name} seriesSlug={currentSlug} />
       </main>
 
-      {/* Footer */}
       <Footer onSelectSeries={handleSelectSeries} />
 
-      {/* Harry's Code Modal */}
-      <HarrysCodeModal
-        isOpen={isCodeOpen}
-        onClose={() => setIsCodeOpen(false)}
-      />
+      <HarrysCodeModal isOpen={isCodeOpen} onClose={() => setIsCodeOpen(false)} />
     </div>
   );
 }

@@ -2,9 +2,10 @@
 @import "tailwindcss";
 
 :root {
-  --bg-main: #07070a;
-  --bg-surface: #0f0f15;
-  --bg-surface-elevated: #161622;
+  /* KinoNova design tokens */
+  --bg-main: #09090d;
+  --bg-surface: #121218;
+  --bg-surface-elevated: #1a1a24;
   --accent: #e50938;
   --accent-hover: #ff1a4a;
   --accent-soft: rgba(229, 9, 56, 0.15);
@@ -12,13 +13,21 @@
   --gold: #f5a623;
   --green: #10b981;
   --text-main: #ffffff;
-  --text-muted: #9aa0a6;
-  --border: rgba(255, 255, 255, 0.08);
+  --text-muted: #8a8d98;
+  --border: rgba(255, 255, 255, 0.07);
   --border-hover: rgba(229, 9, 56, 0.4);
 }
 
 * {
   box-sizing: border-box;
+}
+
+/* Desktop sleek scaling (KinoNova) */
+@media (min-width: 1025px) {
+  html { zoom: 0.9; }
+  @supports not (zoom: 0.9) {
+    html { font-size: 90%; }
+  }
 }
 
 html, body {
@@ -27,17 +36,60 @@ html, body {
   width: 100%;
   max-width: 100%;
   background-color: var(--bg-main);
-  background-image: 
-    radial-gradient(circle at 50% 0%, rgba(229, 9, 56, 0.16), transparent 45%),
-    radial-gradient(circle at 85% 20%, rgba(180, 0, 30, 0.08), transparent 35%),
-    radial-gradient(circle at 15% 70%, rgba(229, 9, 56, 0.05), transparent 40%);
-  background-attachment: fixed;
   color: var(--text-main);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip; /* not "hidden": that makes body a scroll container and breaks the sticky header */
   -webkit-font-smoothing: antialiased;
 }
+
+/* Prevent iOS zoom on input focus */
+@media (max-width: 768px) {
+  input, select, textarea { font-size: 16px !important; }
+}
+
+/* Surfaces */
+.kn-surface {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+}
+.kn-surface-hover {
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.kn-surface-hover:hover {
+  background: var(--bg-surface-elevated);
+  border-color: var(--border-hover);
+  box-shadow: 0 10px 30px rgba(229, 9, 56, 0.15);
+}
+
+/* Section heading (icon chip + title) */
+.kn-section-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: rgba(229, 9, 56, 0.12);
+  border: 1px solid rgba(229, 9, 56, 0.25);
+  color: #ff4b72;
+  flex-shrink: 0;
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+.swipe-track {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in { animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
 /* Dexter title font style */
 .dexter-font {
@@ -51,31 +103,31 @@ html, body {
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #07070a;
+  background: #09090d;
 }
 ::-webkit-scrollbar-thumb {
-  background: #20202e;
+  background: #1c1c28;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #e50938;
+  background: #2c2c3d;
 }
 
 /* Standardized Page Container */
 .dexter-container {
-  max-width: 1680px;
+  max-width: 1750px;
   margin: 0 auto;
-  padding: 16px 16px;
+  padding: 16px 14px;
   width: 100%;
 }
 @media (min-width: 640px) {
   .dexter-container {
-    padding: 24px 24px;
+    padding: 24px 20px;
   }
 }
 @media (min-width: 1024px) {
   .dexter-container {
-    padding: 28px 36px;
+    padding: 28px 32px;
   }
 }
 

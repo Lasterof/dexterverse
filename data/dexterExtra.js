@@ -81,6 +81,7 @@ export const SOUNDTRACKS = [
 export const FRANCHISE_INFO = [
   {
     slug: 'dexter',
+    short: 'Декстер',
     title: 'Декстер (Оригинал)',
     period: '2006–2013',
     seasons: '8 сезонов',
@@ -91,6 +92,7 @@ export const FRANCHISE_INFO = [
   },
   {
     slug: 'new-blood',
+    short: 'Новая кровь',
     title: 'Декстер: Новая кровь',
     period: '2021–2022',
     seasons: '1 сезон',
@@ -101,6 +103,7 @@ export const FRANCHISE_INFO = [
   },
   {
     slug: 'original-sin',
+    short: 'Первородный грех',
     title: 'Декстер: Первородный грех',
     period: '2024–2025',
     seasons: '1 сезон',
@@ -111,6 +114,7 @@ export const FRANCHISE_INFO = [
   },
   {
     slug: 'resurrection',
+    short: 'Воскрешение',
     title: 'Декстер: Воскрешение',
     period: '2025–...',
     seasons: '2 сезона',

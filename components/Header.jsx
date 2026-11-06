@@ -1,192 +1,168 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { 
-  Play, 
-  Film, 
-  BookOpen, 
-  MessageSquare, 
-  ShieldCheck, 
-  Sparkles,
-  ChevronDown,
-  Tv,
-  User,
-  BarChart2,
-  LogOut
-} from 'lucide-react';
+import { BookOpen, BarChart2, LogOut, Users, ChevronDown } from 'lucide-react';
 import { useAuth } from '@/components/AuthContext';
 
-export default function Header({ 
-  currentSlug, 
-  onSelectSeries, 
-  onOpenCode, 
-  seriesList = [] 
+export default function Header({
+  currentSlug,
+  onSelectSeries,
+  onOpenCode,
+  seriesList = []
 }) {
-  const [dropdownOpen, setDropdownOpen] = useState(false);
   const { user, isAdmin, openLoginModal, logout } = useAuth();
-  const currentItem = seriesList.find(s => s.slug === currentSlug) || seriesList[0] || { title: 'Декстер (Оригинал)' };
-  const currentTitle = currentItem.title;
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false);
+    };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, [menuOpen]);
+
+  const displayName = user ? (user.name || user.email?.split('@')[0] || 'Профиль') : '';
 
   return (
-    <header className="sticky top-0 z-50 bg-[#07070a]/90 backdrop-blur-xl border-b border-white/[0.08] shadow-2xl">
-      <div className="dexter-container flex items-center justify-between h-16 sm:h-20">
-        
-        {/* Brand / Logo */}
-        <div className="flex items-center gap-4">
-          <button 
-            onClick={() => onSelectSeries('dexter')}
-            className="flex items-center gap-2.5 text-left group transition-transform active:scale-95"
-          >
-            {/* Blood Droplet Icon */}
-            <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#e50938] via-[#a80024] to-[#40000d] flex items-center justify-center shadow-lg shadow-[#e50938]/30 border border-[#e50938]/50 group-hover:scale-105 transition-transform">
-              <span className="text-white font-black text-lg sm:text-xl dexter-font">D</span>
-              <div className="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-[#e50938] animate-ping opacity-75" />
-            </div>
+    <header className="sticky top-0 z-50 w-full bg-[#09090d]/90 backdrop-blur-[14px] border-b border-white/[0.07]">
+      <div className="max-w-[1800px] h-[64px] sm:h-[70px] mx-auto px-3 sm:px-7 flex items-center justify-between gap-3 sm:gap-6">
 
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-xl sm:text-2xl font-[900] tracking-wider text-white dexter-font group-hover:text-[#ff2a55] transition-colors">
-                  DEXTER
-                </span>
-                <span className="text-xs sm:text-sm font-black text-[#e50938] tracking-widest px-1.5 py-0.5 rounded bg-[#e50938]/15 border border-[#e50938]/30">
-                  FAN
-                </span>
-              </div>
-              <p className="text-[11px] font-semibold tracking-wide flex items-center gap-1.5 mt-0.5">
-                <span className="w-2 h-2 rounded-full bg-[#e50938] animate-pulse" />
-                <span className="text-[#8a8d98]">Открыто:</span>
-                <span className="text-white font-bold">{currentTitle}</span>
-              </p>
+        {/* Logo + desktop nav */}
+        <div className="flex items-center gap-4 sm:gap-10 min-w-0">
+          <button
+            onClick={() => onSelectSeries('dexter')}
+            className="flex items-center gap-2 sm:gap-2.5 select-none group cursor-pointer shrink-0"
+            aria-label="На главную"
+          >
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-gradient-to-br from-[#e50938] to-[#7a0019] border border-white/10 grid place-items-center shadow-md shadow-[#e50938]/20 group-hover:border-[#e50938]/50 transition-all">
+              <span className="text-white font-black text-sm sm:text-base dexter-font leading-none">D</span>
             </div>
+            <span className="text-[19px] sm:text-[22px] font-[800] tracking-[-0.5px] text-white">
+              Dexter<span className="text-[#e50938]">Verse</span>
+            </span>
+            <span className="hidden sm:inline text-[10px] font-[700] text-[#e50938] border border-[#e50938] px-1.5 py-0.5 rounded tracking-wide leading-none uppercase">
+              Fan
+            </span>
           </button>
+
+          <nav className="hidden xl:flex items-center gap-7">
+            {seriesList.map((item) => {
+              const isActive = currentSlug === item.slug;
+              return (
+                <button
+                  key={item.slug}
+                  onClick={() => onSelectSeries(item.slug)}
+                  className={`relative whitespace-nowrap text-[14px] font-[500] transition-colors cursor-pointer py-1 ${
+                    isActive ? 'text-white' : 'text-[#8a8d98] hover:text-white'
+                  }`}
+                >
+                  {item.short || item.title}
+                  {isActive && (
+                    <span className="absolute left-1/2 -translate-x-1/2 -bottom-1.5 w-1 h-1 rounded-full bg-white" />
+                  )}
+                  {item.slug === 'resurrection' && !isActive && (
+                    <span className="absolute -top-1.5 -right-3 w-1.5 h-1.5 rounded-full bg-[#e50938] shadow-[0_0_8px_#e50938]" />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
         </div>
 
-        {/* Desktop Navigation Links */}
-        <nav className="hidden lg:flex items-center gap-2">
+        {/* Actions */}
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <button
+            onClick={onOpenCode}
+            className="flex items-center gap-1.5 h-[34px] sm:h-[38px] px-2.5 sm:px-3.5 rounded-full text-xs font-bold bg-[#121218] hover:bg-[#1a1a24] text-[#d1d5db] hover:text-white border border-white/[0.07] hover:border-[#e50938]/40 transition-all cursor-pointer"
+            title="Кодекс Гарри Моргана"
+          >
+            <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#e50938]" />
+            <span className="hidden md:inline">Кодекс Гарри</span>
+          </button>
+
+          {isAdmin && (
+            <Link
+              href="/admin/analytics"
+              className="w-[34px] h-[34px] sm:w-[38px] sm:h-[38px] rounded-full bg-[#121218] hover:bg-[#1a1a24] border border-white/[0.07] grid place-items-center text-white transition-colors"
+              title="Аналитика"
+            >
+              <BarChart2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            </Link>
+          )}
+
+          {user ? (
+            <div className="relative" ref={menuRef}>
+              <button
+                onClick={() => setMenuOpen((v) => !v)}
+                className="flex items-center gap-1.5 h-[34px] sm:h-[38px] pl-1 pr-2 sm:pr-3 rounded-full bg-[#121218] hover:bg-[#1a1a24] border border-white/[0.07] transition-colors cursor-pointer"
+              >
+                <span className="w-[26px] h-[26px] sm:w-[30px] sm:h-[30px] rounded-full bg-[#e50938] text-white grid place-items-center text-xs font-bold uppercase">
+                  {displayName[0]}
+                </span>
+                <span className="hidden sm:inline text-xs font-semibold text-white max-w-[110px] truncate">{displayName}</span>
+                <ChevronDown className="w-3 h-3 text-[#8a8d98]" />
+              </button>
+
+              {menuOpen && (
+                <div className="absolute right-0 top-full mt-2 w-56 bg-[#121218] border border-white/[0.09] rounded-2xl shadow-2xl p-2 z-50 animate-fade-in">
+                  <div className="px-3 py-2 border-b border-white/[0.06] mb-1">
+                    <div className="text-sm font-bold text-white truncate">{displayName}</div>
+                    <div className="text-[11px] text-[#8a8d98] truncate">{user.email}</div>
+                  </div>
+                  {isAdmin && (
+                    <>
+                      <Link href="/admin/analytics" className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-[#d1d5db] hover:text-white hover:bg-white/[0.05]">
+                        <BarChart2 className="w-3.5 h-3.5 text-[#e50938]" /> Аналитика
+                      </Link>
+                      <Link href="/admin" className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-[#d1d5db] hover:text-white hover:bg-white/[0.05]">
+                        <Users className="w-3.5 h-3.5 text-[#e50938]" /> Пользователи
+                      </Link>
+                    </>
+                  )}
+                  <button
+                    onClick={() => { setMenuOpen(false); logout(); }}
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-[#d1d5db] hover:text-rose-400 hover:bg-white/[0.05] cursor-pointer"
+                  >
+                    <LogOut className="w-3.5 h-3.5" /> Выйти
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <button
+              onClick={openLoginModal}
+              className="h-[34px] sm:h-[38px] px-4 sm:px-5 rounded-full bg-[#e50938] hover:bg-[#ff1a4a] text-white text-xs sm:text-sm font-bold shadow-lg shadow-[#e50938]/25 transition-all cursor-pointer"
+            >
+              Войти
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Mobile / tablet: all four series always visible, no truncated dropdown */}
+      <nav className="xl:hidden border-t border-white/[0.05]">
+        <div className="flex gap-1.5 overflow-x-auto no-scrollbar px-3 py-2">
           {seriesList.map((item) => {
             const isActive = currentSlug === item.slug;
             return (
               <button
                 key={item.slug}
                 onClick={() => onSelectSeries(item.slug)}
-                className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
+                className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                   isActive
-                    ? 'bg-[#e50938] text-white shadow-lg shadow-[#e50938]/30 scale-[1.02]'
-                    : 'text-[#9aa0a6] hover:text-white hover:bg-white/[0.05]'
+                    ? 'bg-white text-black'
+                    : 'bg-[#121218] text-[#8a8d98] border border-white/[0.07] hover:text-white'
                 }`}
               >
-                <Tv className="w-4 h-4" />
-                <span>{item.title}</span>
-                {item.badge && (
-                  <span className={`text-[10px] px-1.5 py-0.5 rounded font-black tracking-tight ${
-                    isActive ? 'bg-black/30 text-white' : 'bg-white/10 text-[#d1d5db]'
-                  }`}>
-                    {item.badge}
-                  </span>
-                )}
+                {item.short || item.title}
               </button>
             );
           })}
-        </nav>
-
-        {/* Action Buttons: Harry's Code, Soundtracks, Player Status */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          
-          {/* Mobile Series Dropdown */}
-          <div className="relative lg:hidden">
-            <button
-              onClick={() => setDropdownOpen(!dropdownOpen)}
-              className="px-3 py-1.5 rounded-xl bg-white/[0.07] border border-white/10 text-white text-xs font-bold flex items-center gap-1.5"
-            >
-              <Tv className="w-3.5 h-3.5 text-[#e50938]" />
-              <span className="truncate max-w-[130px]">{currentTitle}</span>
-              <ChevronDown className="w-3 h-3 text-[#8a8d98]" />
-            </button>
-
-            {dropdownOpen && (
-              <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-[#0f0f15] border border-white/10 shadow-2xl p-2 z-50">
-                {seriesList.map((item) => (
-                  <button
-                    key={item.slug}
-                    onClick={() => {
-                      onSelectSeries(item.slug);
-                      setDropdownOpen(false);
-                    }}
-                    className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between mb-1 ${
-                      currentSlug === item.slug
-                        ? 'bg-[#e50938] text-white'
-                        : 'text-[#9aa0a6] hover:text-white hover:bg-white/[0.05]'
-                    }`}
-                  >
-                    <span>{item.title}</span>
-                    <span className="text-[10px] opacity-75">{item.period}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Harry's Code Button */}
-          <button
-            onClick={onOpenCode}
-            className="px-3 py-2 rounded-xl bg-[#1a1416] hover:bg-[#251b1f] border border-[#e50938]/30 hover:border-[#e50938]/60 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all shadow-sm hover:scale-[1.02] cursor-pointer"
-            title="Открыть Кодекс Гарри Моргана"
-          >
-            <BookOpen className="w-4 h-4 text-[#e50938]" />
-            <span className="hidden sm:inline">Кодекс Гарри</span>
-          </button>
-
-
-          {/* Admin Live Analytics Button (only if isAdmin) */}
-          {isAdmin && (
-            <Link
-              href="/admin/analytics"
-              className="px-3 py-2 rounded-xl bg-[#e50938]/15 hover:bg-[#e50938]/25 border border-[#e50938]/40 text-[#ff4b72] text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all shadow-sm hover:scale-[1.02]"
-              title="Панель аналитики и посетителей"
-            >
-              <BarChart2 className="w-4 h-4 text-[#ff2a55]" />
-              <span className="hidden sm:inline">Аналитика</span>
-            </Link>
-          )}
-
-          {/* User Account / Login Button */}
-          {user ? (
-            <div className="flex items-center gap-1.5 bg-white/[0.05] border border-white/10 rounded-xl px-2.5 py-1.5">
-              <div className="w-6 h-6 rounded-lg bg-[#e50938]/20 text-[#ff4b72] flex items-center justify-center font-bold text-xs uppercase">
-                {user.name ? user.name[0] : (user.email ? user.email[0] : 'U')}
-              </div>
-              <span className="text-xs font-bold text-white max-w-[90px] truncate hidden sm:inline">
-                {user.name || user.email.split('@')[0]}
-              </span>
-              <button
-                onClick={logout}
-                title="Выйти из аккаунта"
-                className="p-1 text-gray-400 hover:text-red-400 transition-colors ml-1 cursor-pointer"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          ) : (
-            <button
-              onClick={openLoginModal}
-              className="px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/10 border border-white/10 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all hover:scale-[1.02] cursor-pointer"
-              title="Войти в аккаунт"
-            >
-              <User className="w-4 h-4 text-gray-300" />
-              <span>Войти</span>
-            </button>
-          )}
-
-          {/* Ad-Free Player Badge */}
-          <div className="hidden sm:flex items-center gap-1.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-1.5 rounded-xl text-xs font-bold">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Без рекламы</span>
-          </div>
-
         </div>
-
-      </div>
+      </nav>
     </header>
   );
 }

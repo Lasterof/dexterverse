@@ -5,18 +5,18 @@ import { Heart, ShieldCheck, Tv, Film } from 'lucide-react';
 
 export default function Footer({ onSelectSeries }) {
   return (
-    <footer className="w-full bg-[#07070a] border-t border-white/[0.08] py-12 text-xs text-[#8a8d98]">
+    <footer className="w-full bg-[#09090d] border-t border-white/[0.07] py-12 text-xs text-[#8a8d98]">
       <div className="dexter-container">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
           
           {/* Col 1: About */}
           <div className="space-y-3 md:col-span-2">
             <div className="flex items-center gap-2">
-              <span className="text-xl font-[900] text-white dexter-font tracking-wider">
-                DEXTER
+              <span className="text-[22px] font-[800] tracking-[-0.5px] text-white">
+                Dexter<span className="text-[#e50938]">Verse</span>
               </span>
-              <span className="text-xs font-black text-[#e50938] px-1.5 py-0.5 rounded bg-[#e50938]/15 border border-[#e50938]/30">
-                FAN
+              <span className="text-[10px] font-[700] text-[#e50938] border border-[#e50938] px-1.5 py-0.5 rounded tracking-wide leading-none uppercase">
+                Fan
               </span>
             </div>
             <p className="text-xs text-[#8a8d98] leading-relaxed max-w-md">
@@ -75,12 +75,12 @@ export default function Footer({ onSelectSeries }) {
               Доступные озвучки
             </h4>
             <ul className="space-y-1.5 text-[11px]">
-              <li className="text-white">🎙 LostFilm (Андрей Кравец)</li>
-              <li>🎙 NovaFilm / NewStudio</li>
-              <li>🎙 HDRezka Studio</li>
-              <li>🎙 Кубик в кубе</li>
-              <li>🎙 ТВ3 (Официальный дубляж)</li>
-              <li>🇬🇧 Английская дорожка + Русские субтитры [CC]</li>
+              <li className="text-white">TVShows (дубляж)</li>
+              <li>LostFilm</li>
+              <li>NovaFilm</li>
+              <li>Fox Crime</li>
+              <li>Многоголосый закадровый</li>
+              <li>Оригинал + русские и английские субтитры</li>
             </ul>
           </div>
 
@@ -88,7 +88,7 @@ export default function Footer({ onSelectSeries }) {
 
         {/* Bottom copyright */}
         <div className="pt-6 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px]">
-          <p>© {new Date().getFullYear()} DEXTER FAN — Портал для истинных поклонников Тёмного попутчика.</p>
+          <p>© {new Date().getFullYear()} DexterVerse — Портал для истинных поклонников Тёмного попутчика.</p>
           <p className="flex items-center gap-1.5">
             Сделано с <Heart className="w-3.5 h-3.5 text-[#e50938] fill-[#e50938]" /> для фанатов сериала
           </p>

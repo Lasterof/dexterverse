@@ -73,7 +73,10 @@ export async function GET(request) {
       path.join(process.env.USERPROFILE || 'C:\\Users\\sultr', 'Downloads', 'Dexter_TVShows')
     ];
 
-    for (const dir of candidateDirs) {
+    // Local files are original-series TVShows rips only: never serve them for
+    // spin-offs (same SxxExx numbering) or when another voice was chosen.
+    const localAllowed = series === 'dexter' && voice === 'tvshows';
+    for (const dir of localAllowed ? candidateDirs : []) {
       for (const name of possibleNames) {
         if (fs.existsSync(path.resolve(dir, name))) {
           return NextResponse.json({

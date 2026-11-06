@@ -25,7 +25,7 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: '#07070a',
+  themeColor: '#09090d',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
@@ -51,12 +51,6 @@ export default function RootLayout({ children }) {
               'numberOfSeasons': 8,
               'numberOfEpisodes': 96,
               'genre': ['Криминал', 'Драма', 'Детектив', 'Триллер'],
-              'aggregateRating': {
-                '@type': 'AggregateRating',
-                'ratingValue': '8.6',
-                'bestRating': '10',
-                'ratingCount': '770000'
-              },
               'actor': [
                 { '@type': 'Person', 'name': 'Майкл Си. Холл' },
                 { '@type': 'Person', 'name': 'Дженнифер Карпентер' },
@@ -121,7 +115,7 @@ export default function RootLayout({ children }) {
           }}
         />
       </head>
-      <body suppressHydrationWarning className="bg-[#07070a] text-white">
+      <body suppressHydrationWarning className="bg-[#09090d] text-white">
         <AuthProvider>
           <AnalyticsTracker />
           <AuthModal />
