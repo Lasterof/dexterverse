@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { usePathname } from 'next/navigation';
+import React, { useEffect, useRef } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
 
-export default function AnalyticsTracker() {
+function AnalyticsTrackerContent() {
   const pathname = usePathname();
-  const lastTrackedPath = useRef('');
+  const searchParams = useSearchParams();
+  const lastTrackedKey = useRef('');
 
   useEffect(() => {
     if (!pathname) return;
@@ -21,12 +22,13 @@ export default function AnalyticsTracker() {
       return;
     }
 
-    const currentFull = pathname + (typeof window !== 'undefined' ? window.location.search : '');
+    const currentQuery = searchParams ? searchParams.toString() : '';
+    const currentFull = pathname + (currentQuery ? `?${currentQuery}` : '');
 
-    if (lastTrackedPath.current === currentFull) {
+    if (lastTrackedKey.current === currentFull) {
       return;
     }
-    lastTrackedPath.current = currentFull;
+    lastTrackedKey.current = currentFull;
 
     const sendTrack = () => {
       try {
@@ -58,7 +60,15 @@ export default function AnalyticsTracker() {
 
     const timer = setTimeout(sendTrack, 150);
     return () => clearTimeout(timer);
-  }, [pathname]);
+  }, [pathname, searchParams]);
 
   return null;
+}
+
+export default function AnalyticsTracker() {
+  return (
+    <React.Suspense fallback={null}>
+      <AnalyticsTrackerContent />
+    </React.Suspense>
+  );
 }

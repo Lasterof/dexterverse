@@ -95,6 +95,23 @@ export default function DexterView() {
         newUrl.searchParams.delete('s');
         newUrl.searchParams.delete('e');
         window.history.replaceState(null, '', newUrl.pathname + newUrl.search);
+
+        // Immediate real-time tracking for series switch
+        const payload = JSON.stringify({
+          type: 'view',
+          url: `/?series=${urlParam}`,
+          title: title
+        });
+        if (typeof navigator !== 'undefined' && navigator.sendBeacon) {
+          navigator.sendBeacon('/api/analytics/track', new Blob([payload], { type: 'application/json' }));
+        } else {
+          fetch('/api/analytics/track', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: payload,
+            keepalive: true
+          }).catch(() => {});
+        }
       } catch {}
     }
   };
@@ -109,6 +126,28 @@ export default function DexterView() {
   const handleSelectEpisode = (seasonNum, episodeNum) => {
     setSelectedSeason(seasonNum);
     setSelectedEpisode(episodeNum);
+
+    if (typeof window !== 'undefined') {
+      try {
+        const payload = JSON.stringify({
+          type: 'view',
+          url: `/?series=${currentSlug}&s=${seasonNum}&e=${episodeNum}`,
+          title: `${currentSeries.name} (Сезон ${seasonNum}, Серия ${episodeNum})`,
+          season: seasonNum,
+          episode: episodeNum
+        });
+        if (typeof navigator !== 'undefined' && navigator.sendBeacon) {
+          navigator.sendBeacon('/api/analytics/track', new Blob([payload], { type: 'application/json' }));
+        } else {
+          fetch('/api/analytics/track', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: payload,
+            keepalive: true
+          }).catch(() => {});
+        }
+      } catch {}
+    }
 
     // Smooth scroll to player
     if (typeof window !== 'undefined') {
