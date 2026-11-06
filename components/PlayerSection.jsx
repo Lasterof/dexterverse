@@ -7,6 +7,7 @@ import DexterNativePlayer from '@/components/DexterNativePlayer';
 
 const DEXTER_VOICES = [
   { id: 'tvshows', name: 'TVShows', badge: '1080p', desc: 'Студийный дубляж TVShows' },
+  { id: 'hdrezka', name: 'HDRezka Studio', badge: '1080p', desc: 'Студийный дубляж HDRezka Studio' },
   { id: 'lostfilm', name: 'LostFilm', badge: '1080p', desc: 'Студия LostFilm' },
   { id: 'original', name: 'Оригинал с субтитрами', badge: 'ENG / CC', desc: 'Оригинальная английская дорожка и субтитры' },
   { id: 'novafilm', name: 'NovaFilm', badge: 'Классика', desc: 'Классический перевод NovaFilm (голос С. Бурунова)' },
@@ -72,6 +73,19 @@ export default function PlayerSection({
   const trailerUrl = trailerKey
     ? `https://www.youtube-nocookie.com/embed/${trailerKey}?autoplay=1&rel=0`
     : null;
+
+  // Sync voice from URL if provided (?voice=hdrezka or ?v=hdrezka)
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const p = new URLSearchParams(window.location.search);
+        const v = (p.get('voice') || p.get('v') || '').toLowerCase().trim();
+        if (v && DEXTER_VOICES.some(item => item.id === v)) {
+          setSelectedVoice(v);
+        }
+      } catch {}
+    }
+  }, []);
 
   // Hero "Трейлер" button
   useEffect(() => {

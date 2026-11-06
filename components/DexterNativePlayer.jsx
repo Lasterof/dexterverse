@@ -413,6 +413,7 @@ export default function DexterNativePlayer({
 
   const voiceLabels = {
     tvshows: 'TVShows (1080p Дубляж)',
+    hdrezka: 'HDRezka Studio (1080p)',
     lostfilm: 'LostFilm (1080p)',
     original: 'Оригинал + Субтитры (ENG)',
     novafilm: 'NovaFilm (Голос С. Бурунова)',

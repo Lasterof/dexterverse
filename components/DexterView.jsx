@@ -51,8 +51,8 @@ export default function DexterView() {
       if (typeof window !== 'undefined') {
         const params = new URLSearchParams(window.location.search);
         const sParam = params.get('series') || params.get('serial');
-        const seasonNum = parseInt(params.get('s') || '', 10);
-        const episodeNum = parseInt(params.get('e') || '', 10);
+        const seasonNum = parseInt(params.get('s') || params.get('season') || '', 10);
+        const episodeNum = parseInt(params.get('e') || params.get('episode') || '', 10);
         
         let initialSlug = 'dexter';
         if (sParam && REVERSE_URL_MAP[sParam]) {

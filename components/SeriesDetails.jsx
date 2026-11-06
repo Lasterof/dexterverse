@@ -74,7 +74,7 @@ export default function SeriesDetails({ series, franchiseItem }) {
             </div>
             <div>
               <Row label="В главных ролях">{castNames || '—'}</Row>
-              <Row label="Озвучка">TVShows, LostFilm, NovaFilm, Fox, оригинал</Row>
+              <Row label="Озвучка">TVShows, HDRezka Studio, LostFilm, NovaFilm, Fox, оригинал</Row>
               <Row label="Субтитры">Русские, английские</Row>
               <Row label="Статус">{franchiseItem?.status || series.status}</Row>
             </div>
