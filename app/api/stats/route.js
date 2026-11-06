@@ -1,33 +1,32 @@
 import { NextResponse } from 'next/server';
-import { 
-  verifySessionToken, 
-  getTokenFromRequest, 
-  isAdminUser 
+import {
+  verifySessionToken,
+  getTokenFromRequest,
+  isAdminUser
 } from '@/lib/db';
 import { getAnalyticsStats } from '@/lib/analytics';
 
 export const dynamic = 'force-dynamic';
 
+// Analytics contain visitor IPs and viewing history: admins only.
 export async function GET(request) {
   try {
     const token = getTokenFromRequest(request);
-    let isAdmin = false;
-    if (token) {
-      const user = verifySessionToken(token);
-      if (user && isAdminUser(user)) {
-        isAdmin = true;
-      }
+    const user = token ? verifySessionToken(token) : null;
+    if (!user || !isAdminUser(user)) {
+      return NextResponse.json(
+        { error: 'Доступ запрещён: требуются права администратора' },
+        { status: 403 }
+      );
     }
-
-    const stats = getAnalyticsStats();
 
     return NextResponse.json({
       success: true,
-      stats,
-      isAdmin
+      stats: getAnalyticsStats(),
+      isAdmin: true
     });
   } catch (error) {
     console.error('Stats API error:', error);
-    return NextResponse.json({ error: error.message || 'Ошибка сервера' }, { status: 500 });
+    return NextResponse.json({ error: 'Ошибка сервера' }, { status: 500 });
   }
 }

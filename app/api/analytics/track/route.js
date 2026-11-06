@@ -48,7 +48,8 @@ export async function POST(request) {
       userAgent
     });
 
-    return NextResponse.json({ success: true, ...result });
+    // Never echo the stored record back: it contains the visitor's IP
+    return NextResponse.json({ success: true, recorded: !!result?.recorded });
   } catch (err) {
     console.error('Analytics track error:', err);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { verifyUser, createSessionToken, generateNewVerificationCode } from '@/lib/db';
 import { sendVerificationEmail } from '@/lib/email';
+import { rateLimit, getClientIp } from '@/lib/rateLimit';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,6 +12,12 @@ export async function POST(request) {
 
     if (!email || !password) {
       return NextResponse.json({ error: 'Введите email и пароль' }, { status: 400 });
+    }
+
+    const ip = getClientIp(request);
+    const emailKey = String(email).trim().toLowerCase();
+    if (!rateLimit(`login-ip:${ip}`, 20, 15 * 60 * 1000) || !rateLimit(`login-email:${emailKey}`, 10, 15 * 60 * 1000)) {
+      return NextResponse.json({ error: 'Слишком много попыток входа. Подождите 15 минут.' }, { status: 429 });
     }
 
     const user = verifyUser(email, password);

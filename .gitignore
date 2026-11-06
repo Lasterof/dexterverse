@@ -35,3 +35,6 @@ next-env.d.ts
 # large video test files
 public/videos/*
 !public/videos/.gitkeep
+
+# generated session-signing secret
+.auth_secret

@@ -1,11 +1,16 @@
 import { NextResponse } from 'next/server';
-import { createUser, ADMIN_EMAILS, createSessionToken } from '@/lib/db';
+import { createUser } from '@/lib/db';
+import { rateLimit, getClientIp } from '@/lib/rateLimit';
 import { sendVerificationEmail } from '@/lib/email';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request) {
   try {
+    if (!rateLimit(`register:${getClientIp(request)}`, 5, 60 * 60 * 1000)) {
+      return NextResponse.json({ error: 'Слишком много регистраций. Попробуйте позже.' }, { status: 429 });
+    }
+
     const body = await request.json();
     const { email, password, name } = body;
 
@@ -23,27 +28,7 @@ export async function POST(request) {
       name: name?.trim() || ''
     });
 
-    const isPredefinedAdmin = ADMIN_EMAILS.some(e => e.toLowerCase() === email.toLowerCase());
-
-    if (isPredefinedAdmin || user.isVerified) {
-      const token = createSessionToken(user.id);
-      const response = NextResponse.json({ 
-        success: true, 
-        user, 
-        token, 
-        message: 'Добро пожаловать в админ-панель Dexter Fan!' 
-      });
-      response.cookies.set('dexterverse_session', token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        path: '/',
-        maxAge: 60 * 60 * 24 * 365 * 10
-      });
-      return response;
-    }
-
-    // Send verification email for regular users
+    // Everyone (admins included) confirms their email before the first session
     try {
       if (user.verificationCode) {
         await sendVerificationEmail({

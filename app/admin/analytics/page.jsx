@@ -71,12 +71,8 @@ export default function AdminAnalyticsPage() {
       });
 
       if (!res.ok) {
-        const fallbackRes = await fetch('/api/stats');
-        if (!fallbackRes.ok) {
-          throw new Error('Ошибка загрузки статистики');
-        }
-        const fallbackData = await fallbackRes.json();
-        setStats(fallbackData.stats || null);
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || 'Ошибка загрузки статистики');
       } else {
         const data = await res.json();
         setStats(data.stats || null);

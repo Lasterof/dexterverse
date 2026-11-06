@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
+import vm from 'vm';
 
 export const dynamic = 'force-dynamic';
 
@@ -92,10 +93,18 @@ export async function GET(request) {
     const end = sub.indexOf('</script>');
     const code = sub.substring(0, end);
 
+    // The upstream page is untrusted. Run its makePlayer({...}) call in an
+    // isolated VM context (null-prototype global, no host functions, timeout)
+    // and only take back a JSON string; never eval it in the server scope.
     let captured = null;
-    const fakeMakePlayer = (opts) => { captured = opts; };
     try {
-      eval('const makePlayer = ' + fakeMakePlayer.toString() + ';\n' + code);
+      const sandbox = vm.createContext(Object.create(null));
+      const prelude = 'var __out = null; function makePlayer(o) { __out = JSON.stringify(o); }\n';
+      vm.runInContext(prelude + code, sandbox, { timeout: 500 });
+      const out = vm.runInContext('__out', sandbox, { timeout: 50 });
+      if (typeof out === 'string' && out.length < 5_000_000) {
+        captured = JSON.parse(out);
+      }
     } catch (evalErr) {
       return NextResponse.json({ success: false, error: 'Failed to parse stream options' }, { status: 500 });
     }
