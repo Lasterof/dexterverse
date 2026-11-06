@@ -15,9 +15,24 @@ export async function GET(request) {
 
     // Sanitize filename to prevent directory traversal
     const safeName = path.basename(filename);
-    const filePath = path.resolve(process.cwd(), 'public', 'videos', safeName);
+    
+    // Check candidate directories (public folder, VPS data directory, local downloads)
+    const candidateDirs = [
+      path.resolve(process.cwd(), 'public', 'videos'),
+      '/var/www/dexterverse_data/videos',
+      path.join(process.env.USERPROFILE || 'C:\\Users\\sultr', 'Downloads', 'Dexter_TVShows')
+    ];
 
-    if (!fs.existsSync(filePath)) {
+    let filePath = null;
+    for (const dir of candidateDirs) {
+      const p = path.resolve(dir, safeName);
+      if (fs.existsSync(p)) {
+        filePath = p;
+        break;
+      }
+    }
+
+    if (!filePath) {
       return new Response('Video file not found: ' + safeName, { status: 404 });
     }
 

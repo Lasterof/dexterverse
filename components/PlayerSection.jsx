@@ -254,6 +254,18 @@ export default function PlayerSection({
               allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
               allowFullScreen
             />
+          ) : activeServer === 'dexter_clean' ? (
+            <DexterNativePlayer
+              key={`native-${selectedSeason}-${selectedEpisode}-${selectedVoice}-${reloadKey}`}
+              title={title}
+              seriesSlug={seriesSlug}
+              imdbId={imdbId}
+              season={selectedSeason}
+              episode={selectedEpisode}
+              voice={selectedVoice}
+              poster={poster}
+              onVoiceChange={setSelectedVoice}
+            />
           ) : (
             <iframe
               key={`${activeServer}-${selectedSeason}-${selectedEpisode}-${reloadKey}`}

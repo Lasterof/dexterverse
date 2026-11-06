@@ -57,7 +57,38 @@ export async function GET(request) {
       console.error('Error checking custom streams:', err);
     }
 
-    // 2. Check in-memory cache for the upstream stream
+    // 2. Check if local video file exists for this episode & season
+    const sPadded = String(season).padStart(2, '0');
+    const ePadded = String(episode).padStart(2, '0');
+    const possibleNames = [
+      `Dexter_S${sPadded}E${ePadded}_TVShows.mp4`,
+      `Dexter_S${sPadded}E${ePadded}.mp4`,
+      `dexter_s${sPadded}e${ePadded}.mp4`,
+      `S${sPadded}E${ePadded}.mp4`
+    ];
+
+    const candidateDirs = [
+      path.resolve(process.cwd(), 'public', 'videos'),
+      '/var/www/dexterverse_data/videos',
+      path.join(process.env.USERPROFILE || 'C:\\Users\\sultr', 'Downloads', 'Dexter_TVShows')
+    ];
+
+    for (const dir of candidateDirs) {
+      for (const name of possibleNames) {
+        if (fs.existsSync(path.resolve(dir, name))) {
+          return NextResponse.json({
+            success: true,
+            source: 'local',
+            voice,
+            mp4: `/api/video?name=${encodeURIComponent(name)}`,
+            title: `Декстер — ${season} сезон, ${episode} серия [TVShows 1080p]`,
+            subtitles: []
+          });
+        }
+      }
+    }
+
+    // 3. Check in-memory cache for the upstream stream
     const cacheKey = `${imdb}_s${season}_e${episode}`;
     const cached = streamCache.get(cacheKey);
     const now = Date.now();
