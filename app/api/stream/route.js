@@ -31,13 +31,34 @@ export async function GET(request) {
           if (epData) {
             const voiceData = epData[voice] || Object.values(epData)[0];
             if (voiceData) {
+              const epSubtitles = epData.subtitles || {};
+              const ccList = [];
+              if (Array.isArray(epSubtitles)) {
+                ccList.push(...epSubtitles);
+              } else if (typeof epSubtitles === 'object') {
+                for (const [sKey, sVal] of Object.entries(epSubtitles)) {
+                  if (typeof sVal === 'string') {
+                    ccList.push({
+                      lang: sKey.toLowerCase().includes('en') ? 'English Subtitles' : 'Русские субтитры',
+                      url: sVal
+                    });
+                  } else if (sVal && sVal.url) {
+                    ccList.push({
+                      lang: sVal.title || (sKey === 'en' ? 'English Subtitles' : 'Русские субтитры'),
+                      url: sVal.url
+                    });
+                  }
+                }
+              }
+
               return NextResponse.json({
                 success: true,
                 source: 'telegram',
                 voice,
                 mp4: `/tgstream/${series}/${season}/${episode}/${voice}`,
                 title: `Декстер — ${season} сезон, ${episode} серия [Telegram 1080p]`,
-                subtitles: []
+                subtitles: ccList,
+                cc: ccList
               });
             }
           }

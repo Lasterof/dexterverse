@@ -113,7 +113,10 @@ export default function DexterNativePlayer({
 
     const videoSource = streamInfo.hls || streamInfo.mp4;
     const isHls = !streamInfo.mp4 && (streamInfo.hls || videoSource.includes('.m3u8'));
-    const subtitleUrl = streamInfo.cc?.[0]?.url || null;
+    const allCc = streamInfo.cc || streamInfo.subtitles || [];
+    const hasCc = Array.isArray(allCc) && allCc.length > 0;
+    const defaultSub = hasCc ? allCc[0] : null;
+    const subtitleUrl = defaultSub?.url || null;
 
     // Custom Dexter Blood Spinner
     const customLoadingHtml = `
@@ -138,11 +141,12 @@ export default function DexterNativePlayer({
       {
         html: 'Субтитры',
         width: 250,
-        tooltip: subtitleUrl ? 'Русские' : 'Выкл',
+        tooltip: hasCc ? (defaultSub?.lang || 'Русские') : 'Выкл',
         selector: [
-          { default: !subtitleUrl, html: 'Выключено', url: '' },
-          ...(subtitleUrl ? [{ default: true, html: 'Русские субтитры', url: subtitleUrl }] : []),
-          { html: 'English Subtitles (AI)', url: `/api/subtitles?imdb=${encodeURIComponent(imdbId)}&season=${season}&episode=${episode}` }
+          { default: true, html: 'Выключено', url: '' },
+          ...(hasCc ? allCc.map(c => ({ default: false, html: c.lang || c.title || 'Субтитры', url: c.url })) : [
+            { default: false, html: 'English Subtitles (AI)', url: `/api/subtitles?imdb=${encodeURIComponent(imdbId)}&season=${season}&episode=${episode}` }
+          ])
         ],
         onSelect: function (item) {
           if (item.url && artInstanceRef.current?.subtitle) {
