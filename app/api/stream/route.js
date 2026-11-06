@@ -17,7 +17,37 @@ export async function GET(request) {
     const episode = parseInt(searchParams.get('episode') || '1', 10);
     const voice = (searchParams.get('voice') || 'tvshows').toLowerCase().trim();
 
-    // 1. Check custom streams JSON first
+    // 1. Check Telegram Streams (TG-Streamer) first
+    try {
+      const tgStreamsPaths = [
+        '/var/www/dexterverse_data/telegram_streams.json',
+        path.resolve(process.cwd(), 'data', 'telegram_streams.json')
+      ];
+      for (const p of tgStreamsPaths) {
+        if (fs.existsSync(p)) {
+          const raw = fs.readFileSync(p, 'utf8');
+          const tgData = JSON.parse(raw);
+          const epData = tgData?.[series]?.[String(season)]?.[String(episode)];
+          if (epData) {
+            const voiceData = epData[voice] || Object.values(epData)[0];
+            if (voiceData) {
+              return NextResponse.json({
+                success: true,
+                source: 'telegram',
+                voice,
+                mp4: `/tgstream/${series}/${season}/${episode}/${voice}`,
+                title: `Декстер — ${season} сезон, ${episode} серия [Telegram 1080p]`,
+                subtitles: []
+              });
+            }
+          }
+        }
+      }
+    } catch (err) {
+      console.error('Error checking telegram streams:', err);
+    }
+
+    // 2. Check custom streams JSON
     try {
       const customPath = path.resolve(process.cwd(), 'data', 'dexterCustomStreams.json');
       if (fs.existsSync(customPath)) {
