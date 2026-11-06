@@ -139,7 +139,7 @@ async function handleUpdate(u) {
 
   if (cb) {
     if (!isAdmin) {
-      await tg('answerCallbackQuery', { callback_query_id: cb.id, text: 'Нет доступа' }).catch(() => {});
+      await tg('answerCallbackQuery', { callback_query_id: cb.id, text: '⛔ Доступ запрещён!', show_alert: true }).catch(() => {});
       return;
     }
     await tg('answerCallbackQuery', { callback_query_id: cb.id }).catch(() => {});
@@ -151,11 +151,10 @@ async function handleUpdate(u) {
   const cmd = msg.text.trim().split(/\s+/)[0].replace(/@.*$/, '').toLowerCase();
 
   if (!isAdmin) {
-    // Only private chats get an answer, and only the user's own id (to add it to the config)
-    if (msg.chat.type === 'private' && cmd === '/start') {
-      await send(chatId, `Этот бот закрытый.\nВаш Telegram ID: <code>${from.id}</code>`, false);
+    if (msg.chat.type === 'private') {
+      await send(chatId, '⛔ <b>Доступ запрещён.</b> Этот бот является закрытым инструментом аналитики только для владельца DexterVerse.', false);
     }
-    log(`ignored message from non-admin ${from.id}`);
+    log(`blocked unauthorized user ${from.id} (${from.username || 'no username'})`);
     return;
   }
 
