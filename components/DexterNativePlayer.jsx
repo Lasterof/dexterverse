@@ -152,15 +152,21 @@ export default function DexterNativePlayer({
     // 3. Скорость
     // 4. Качество
     const isOrigVoice = voice === 'original';
+    const defaultCcIdx = hasCc 
+      ? (allCc.findIndex(c => (c.lang || '').toLowerCase().includes('рус')) !== -1 
+          ? allCc.findIndex(c => (c.lang || '').toLowerCase().includes('рус')) 
+          : 0)
+      : -1;
+
     const settingsList = [
       {
         html: 'Субтитры',
         width: 250,
         tooltip: isOrigVoice && hasCc ? 'Русские' : (hasCc ? 'Выкл' : 'Выкл'),
         selector: [
-          { default: !isOrigVoice, html: 'Выключено', url: '' },
+          { default: !isOrigVoice || defaultCcIdx === -1, html: 'Выключено', url: '' },
           ...(hasCc ? allCc.map((c, idx) => ({ 
-            default: isOrigVoice && (idx === 0 || c.lang.toLowerCase().includes('рус')), 
+            default: isOrigVoice && (idx === defaultCcIdx), 
             html: c.lang || c.title || 'Субтитры', 
             url: c.url 
           })) : [
@@ -183,8 +189,20 @@ export default function DexterNativePlayer({
               }
             });
             artInstanceRef.current.subtitle.show = true;
+            const ccBtn = containerRef.current?.querySelector('.art-control-cc-subtitles .art-cc-btn');
+            if (ccBtn) {
+              ccBtn.style.border = '1px solid #e50938';
+              ccBtn.style.background = 'rgba(229,9,56,0.25)';
+              ccBtn.style.color = '#ff4d6d';
+            }
           } else if (artInstanceRef.current?.subtitle) {
             artInstanceRef.current.subtitle.show = false;
+            const ccBtn = containerRef.current?.querySelector('.art-control-cc-subtitles .art-cc-btn');
+            if (ccBtn) {
+              ccBtn.style.border = '1px solid rgba(255,255,255,0.4)';
+              ccBtn.style.background = 'transparent';
+              ccBtn.style.color = '#ffffff';
+            }
           }
           return item.html;
         }
@@ -259,13 +277,66 @@ export default function DexterNativePlayer({
       settings: settingsList,
       controls: [
         {
+          name: 'cc-subtitles',
           position: 'right',
-          html: `<span style="font-weight:900;font-size:10px;padding:2px 6px;border-radius:4px;border:1px solid rgba(255,255,255,0.4);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;line-height:1.2;">CC</span>`,
-          tooltip: 'Субтитры (вкл/выкл)',
-          click: function () {
-            if (artInstanceRef.current?.subtitle) {
-              artInstanceRef.current.subtitle.show = !artInstanceRef.current.subtitle.show;
-              artInstanceRef.current.notice.show = artInstanceRef.current.subtitle.show ? 'Субтитры включены' : 'Субтитры выключены';
+          html: `<span class="art-cc-btn" style="font-weight:900;font-size:10px;padding:2px 6px;border-radius:4px;border:1px solid ${isOrigVoice && hasCc ? '#e50938' : 'rgba(255,255,255,0.4)'};background:${isOrigVoice && hasCc ? 'rgba(229,9,56,0.25)' : 'transparent'};color:${isOrigVoice && hasCc ? '#ff4d6d' : '#fff'};display:inline-flex;align-items:center;justify-content:center;cursor:pointer;line-height:1.2;transition:all 0.2s ease;">CC</span>`,
+          selector: [
+            { default: !isOrigVoice || defaultCcIdx === -1, html: 'Выключено', url: '' },
+            ...(hasCc ? allCc.map((c, idx) => ({ 
+              default: isOrigVoice && (idx === defaultCcIdx), 
+              html: c.lang || c.title || 'Субтитры', 
+              url: c.url 
+            })) : [
+              { default: false, html: 'English Subtitles', url: `/api/subtitles?imdb=${encodeURIComponent(imdbId)}&season=${season}&episode=${episode}` }
+            ])
+          ],
+          onSelect: function (item) {
+            const art = artInstanceRef.current || this;
+            if (item.url && art?.subtitle) {
+              art.subtitle.switch(item.url, { 
+                name: item.html,
+                escape: false,
+                onVttLoad: function (vtt) {
+                  return (vtt || '').replace(/<\/?(?:i|b|u|em|strong|font)(?:\s+[^>]*)?>/gi, '');
+                },
+                style: {
+                  color: '#ffffff',
+                  fontSize: '33px',
+                  fontWeight: '600',
+                  textShadow: '0 2px 4px rgba(0,0,0,1), 0 0 10px rgba(0,0,0,0.95), -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000'
+                }
+              });
+              art.subtitle.show = true;
+              if (art.notice) {
+                art.notice.show = `Субтитры: ${item.html}`;
+              }
+            } else if (art?.subtitle) {
+              art.subtitle.show = false;
+              if (art.notice) {
+                art.notice.show = 'Субтитры выключены';
+              }
+            }
+            return `<span class="art-cc-btn" style="font-weight:900;font-size:10px;padding:2px 6px;border-radius:4px;border:1px solid ${item.url ? '#e50938' : 'rgba(255,255,255,0.4)'};background:${item.url ? 'rgba(229,9,56,0.25)' : 'transparent'};color:${item.url ? '#ff4d6d' : '#fff'};display:inline-flex;align-items:center;justify-content:center;cursor:pointer;line-height:1.2;transition:all 0.2s ease;">CC</span>`;
+          },
+          mounted: function ($control) {
+            const onDocClick = (e) => {
+              if (!$control.contains(e.target)) {
+                $control.classList.remove('art-selector-open');
+              }
+            };
+            $control._onDocClick = onDocClick;
+            document.addEventListener('click', onDocClick);
+            $control.addEventListener('click', (e) => {
+              if (!e.target.closest('.art-selector-item')) {
+                $control.classList.toggle('art-selector-open');
+              } else {
+                $control.classList.remove('art-selector-open');
+              }
+            });
+          },
+          beforeUnmount: function ($control) {
+            if ($control._onDocClick) {
+              document.removeEventListener('click', $control._onDocClick);
             }
           }
         }
@@ -519,6 +590,78 @@ export default function DexterNativePlayer({
           background-color: rgba(0, 0, 0, 0.65) !important;
           color: #ffffff !important;
           text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9) !important;
+        }
+
+        /* CC Subtitle Selector Popup Menu */
+        .art-control-selector {
+          position: relative !important;
+          display: flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+        }
+
+        .art-control-selector .art-selector-list {
+          display: flex !important;
+          flex-direction: column !important;
+          position: absolute !important;
+          bottom: calc(var(--art-control-height, 46px) + 6px) !important;
+          right: -15px !important;
+          left: auto !important;
+          background: rgba(14, 14, 20, 0.96) !important;
+          backdrop-filter: blur(16px) !important;
+          border: 1px solid rgba(255, 255, 255, 0.12) !important;
+          border-radius: 10px !important;
+          box-shadow: 0 12px 36px rgba(0, 0, 0, 0.85), 0 0 20px rgba(229, 9, 56, 0.25) !important;
+          padding: 6px !important;
+          min-width: 175px !important;
+          z-index: 100 !important;
+          opacity: 0 !important;
+          transform: translateY(8px) scale(0.96) !important;
+          pointer-events: none !important;
+          transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        }
+
+        /* Hover bridge to keep dropdown open during mouse travel */
+        .art-control-selector .art-selector-list::after {
+          content: '' !important;
+          position: absolute !important;
+          bottom: -10px !important;
+          left: 0 !important;
+          right: 0 !important;
+          height: 10px !important;
+          background: transparent !important;
+        }
+
+        .art-control-selector:hover .art-selector-list,
+        .art-control-selector.art-selector-open .art-selector-list {
+          opacity: 1 !important;
+          transform: translateY(0) scale(1) !important;
+          pointer-events: auto !important;
+        }
+
+        .art-control-selector .art-selector-list .art-selector-item {
+          display: flex !important;
+          align-items: center !important;
+          padding: 8px 14px !important;
+          border-radius: 6px !important;
+          font-size: 13px !important;
+          font-weight: 500 !important;
+          color: #d1d5db !important;
+          cursor: pointer !important;
+          white-space: nowrap !important;
+          transition: all 0.15s ease !important;
+        }
+
+        .art-control-selector .art-selector-list .art-selector-item:hover {
+          background: rgba(229, 9, 56, 0.18) !important;
+          color: #ffffff !important;
+        }
+
+        .art-control-selector .art-selector-list .art-selector-item.art-current {
+          background: rgba(229, 9, 56, 0.25) !important;
+          color: #ff335c !important;
+          font-weight: 700 !important;
+          border-left: 3px solid #e50938 !important;
         }
       `}} />
 
