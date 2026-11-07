@@ -15,7 +15,41 @@ export async function GET(request) {
     const series = (searchParams.get('series') || 'dexter').toLowerCase().trim();
     const season = parseInt(searchParams.get('season') || '1', 10);
     const episode = parseInt(searchParams.get('episode') || '1', 10);
-    const voice = (searchParams.get('voice') || 'tvshows').toLowerCase().trim();
+    const defaultVoiceParam = series === 'resurrection' ? 'hdrezka' : 'tvshows';
+    const voice = (searchParams.get('voice') || defaultVoiceParam).toLowerCase().trim();
+
+    // Action: return uploaded voices for series and season
+    const action = searchParams.get('action');
+    if (action === 'voices') {
+      const voicesSet = new Set();
+      try {
+        const tgStreamsPaths = [
+          '/var/www/dexterverse_data/telegram_streams.json',
+          path.resolve(process.cwd(), 'data', 'telegram_streams.json')
+        ];
+        for (const p of tgStreamsPaths) {
+          if (fs.existsSync(p)) {
+            const tgData = JSON.parse(fs.readFileSync(p, 'utf8'));
+            const seasonData = tgData?.[series]?.[String(season)];
+            if (seasonData) {
+              for (const ep of Object.values(seasonData)) {
+                if (typeof ep === 'object' && ep !== null) {
+                  for (const k of Object.keys(ep)) {
+                    if (k !== 'subtitles') voicesSet.add(k);
+                  }
+                }
+              }
+            }
+          }
+        }
+      } catch {}
+      return NextResponse.json({
+        success: true,
+        series,
+        season,
+        voices: Array.from(voicesSet)
+      });
+    }
 
     // 1. Check Telegram Streams (TG-Streamer) first
     try {
@@ -86,6 +120,7 @@ export async function GET(request) {
                 success: true,
                 source: 'telegram',
                 voice: matchedVoice,
+                availableVoices: Object.keys(epData).filter(k => k !== 'subtitles'),
                 mp4: `/tgstream/${series}/${season}/${episode}/${matchedVoice}`,
                 title: `Декстер — ${season} сезон, ${episode} серия [Telegram 1080p]`,
                 subtitles: ccList,

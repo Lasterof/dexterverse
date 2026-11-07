@@ -186,13 +186,13 @@ function EpisodePicker({ episodes, totalEpisodes, selectedSeason, selectedEpisod
 }
 
 // ---------------- Voice ----------------
-function VoicePicker({ seriesSlug, selectedSeason, selectedVoice, onSelect, disabled }) {
+function VoicePicker({ seriesSlug, selectedSeason, selectedVoice, onSelect, disabled, uploadedVoices }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   useDismiss(open, setOpen, ref);
 
   const isReleased = isSeasonReleased(seriesSlug, selectedSeason);
-  const availableVoices = getAvailableVoices(seriesSlug, selectedSeason);
+  const availableVoices = getAvailableVoices(seriesSlug, selectedSeason, uploadedVoices);
 
   if (disabled) {
     return (
@@ -308,7 +308,8 @@ export default function PlayerControls({
   onEpisodeSelect,
   selectedVoice,
   onVoiceSelect,
-  voiceDisabled
+  voiceDisabled,
+  uploadedVoices
 }) {
   const hasSeasons = totalSeasons > 1;
   return (
@@ -336,7 +337,8 @@ export default function PlayerControls({
         selectedSeason={selectedSeason}
         selectedVoice={selectedVoice} 
         onSelect={onVoiceSelect} 
-        disabled={voiceDisabled} 
+        disabled={voiceDisabled}
+        uploadedVoices={uploadedVoices}
       />
     </div>
   );

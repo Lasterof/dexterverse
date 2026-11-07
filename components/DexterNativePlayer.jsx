@@ -92,6 +92,9 @@ export default function DexterNativePlayer({
         if (isMounted) {
           setStreamInfo(data);
           setLoading(false);
+          if (data.voice && onVoiceChange && data.voice !== voice) {
+            onVoiceChange(data.voice);
+          }
         }
       } catch (err) {
         if (isMounted) {

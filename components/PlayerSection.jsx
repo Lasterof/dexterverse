@@ -46,7 +46,8 @@ export default function PlayerSection({
   trailerSignal = 0,
   poster = ''
 }) {
-  const [selectedVoice, setSelectedVoice] = useState('tvshows');
+  const [selectedVoice, setSelectedVoice] = useState(() => getDefaultVoice(seriesSlug, selectedSeason));
+  const [uploadedVoices, setUploadedVoices] = useState(null);
   const [activeServer, setActiveServer] = useState('dexter_clean');
   const [showTrailer, setShowTrailer] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
@@ -86,13 +87,35 @@ export default function PlayerSection({
     if (trailerSignal > 0 && trailerKey) setShowTrailer(true);
   }, [trailerSignal, trailerKey]);
 
+  // Fetch actually uploaded voices for this series & season
+  useEffect(() => {
+    let active = true;
+    async function loadVoices() {
+      try {
+        const res = await fetch(`/api/stream?action=voices&series=${encodeURIComponent(seriesSlug)}&season=${selectedSeason}`);
+        const data = await res.json();
+        if (active && data.success && Array.isArray(data.voices) && data.voices.length > 0) {
+          setUploadedVoices(data.voices);
+          // If current voice is not among uploaded voices, switch to the first uploaded voice
+          if (!data.voices.includes(selectedVoice)) {
+            setSelectedVoice(data.voices[0]);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load uploaded voices:', err);
+      }
+    }
+    loadVoices();
+    return () => { active = false; };
+  }, [seriesSlug, selectedSeason]);
+
   // Ensure selectedVoice matches one of the available voices for this series & season
   useEffect(() => {
-    const available = getAvailableVoices(seriesSlug, selectedSeason);
+    const available = getAvailableVoices(seriesSlug, selectedSeason, uploadedVoices);
     if (available.length > 0 && !available.some((v) => v.id === selectedVoice)) {
       setSelectedVoice(available[0].id);
     }
-  }, [seriesSlug, selectedSeason, selectedVoice]);
+  }, [seriesSlug, selectedSeason, uploadedVoices, selectedVoice]);
 
   // Count a "play" only when playback really starts (once per episode/server),
   // not on every page load as before.
@@ -212,6 +235,7 @@ export default function PlayerSection({
             selectedVoice={selectedVoice}
             onVoiceSelect={setSelectedVoice}
             voiceDisabled={activeServer !== 'dexter_clean' || showTrailer}
+            uploadedVoices={uploadedVoices}
           />
         </div>
 
