@@ -9,7 +9,7 @@ const base = seriesMeta('dexter');
 // Home = the original series. Every "/?series=…&s=…&e=…" variant points here.
 export const metadata = {
   ...base,
-  title: 'Декстер (Dexter) — смотреть все сезоны онлайн в Full HD | DexterVerse',
+  title: 'Dexter смотреть без рекламы в озвучке TVShows',
   alternates: { canonical: '/' }
 };
 
