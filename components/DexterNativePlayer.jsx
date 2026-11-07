@@ -392,7 +392,8 @@ export default function DexterNativePlayer({
             // The upstream CDN refuses direct segment URLs (410) for some episodes;
             // its own player (Server 2) still plays them, so hand over instead of hanging.
             hls.on(window.Hls.Events.ERROR, (_, data) => {
-              if (data.fatal && onUnplayableRef.current) onUnplayableRef.current();
+              // 410 is final: don't wait ~20 s for hls.js retries to turn it fatal
+              if ((data.fatal || data.response?.code === 410) && onUnplayableRef.current) onUnplayableRef.current();
             });
 
             hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
