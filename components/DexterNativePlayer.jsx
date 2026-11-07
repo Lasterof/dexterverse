@@ -169,7 +169,15 @@ export default function DexterNativePlayer({
         ],
         onSelect: function (item) {
           if (item.url && artInstanceRef.current?.subtitle) {
-            artInstanceRef.current.subtitle.switch(item.url, { name: item.html });
+            artInstanceRef.current.subtitle.switch(item.url, { 
+              name: item.html,
+              style: {
+                color: '#ffffff',
+                fontSize: '33px',
+                fontWeight: '600',
+                textShadow: '0 2px 4px rgba(0,0,0,1), 0 0 10px rgba(0,0,0,0.95), -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000'
+              }
+            });
             artInstanceRef.current.subtitle.show = true;
           } else if (artInstanceRef.current?.subtitle) {
             artInstanceRef.current.subtitle.show = false;
@@ -273,8 +281,9 @@ export default function DexterNativePlayer({
       type: 'vtt',
       style: {
         color: '#ffffff',
-        fontSize: '22px',
-        textShadow: '0 2px 6px rgba(0,0,0,0.95), 0 0 2px rgba(0,0,0,1)'
+        fontSize: '33px',
+        fontWeight: '600',
+        textShadow: '0 2px 4px rgba(0,0,0,1), 0 0 10px rgba(0,0,0,0.95), -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000'
       },
       encoding: 'utf-8'
     };
@@ -457,7 +466,7 @@ export default function DexterNativePlayer({
 
   return (
     <div className={`relative aspect-video w-full bg-[#050507] overflow-hidden select-none group ${!isPlaying ? 'cover-active' : ''}`}>
-      {/* Suppress Artplayer default center white play button */}
+      {/* Suppress Artplayer default center white play button & Subtitle styling (1.5x larger, bold) */}
       <style dangerouslySetInnerHTML={{ __html: `
         .art-video-player .art-state,
         .art-video-player .art-mask .art-state,
@@ -470,6 +479,38 @@ export default function DexterNativePlayer({
           visibility: hidden !important;
           width: 0 !important;
           height: 0 !important;
+        }
+
+        .art-video-player .art-subtitle,
+        .art-subtitle {
+          font-size: clamp(24px, 2.5vw, 36px) !important;
+          font-weight: 600 !important;
+          line-height: 1.35 !important;
+          letter-spacing: 0.015em !important;
+          text-shadow: 
+            0 2px 4px rgba(0, 0, 0, 1),
+            0 0 10px rgba(0, 0, 0, 0.95),
+            -1px -1px 0 #000,
+            1px -1px 0 #000,
+            -1px 1px 0 #000,
+            1px 1px 0 #000 !important;
+          padding: 0 5% !important;
+          bottom: calc(var(--art-control-height, 50px) + 20px) !important;
+        }
+
+        .art-video-player.art-fullscreen .art-subtitle,
+        .art-video-player.art-fullscreen-web .art-subtitle {
+          font-size: clamp(32px, 3.2vw, 48px) !important;
+          bottom: 75px !important;
+        }
+
+        video::cue {
+          font-size: 1.5em !important;
+          font-weight: 600 !important;
+          line-height: 1.35 !important;
+          background-color: rgba(0, 0, 0, 0.65) !important;
+          color: #ffffff !important;
+          text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9) !important;
         }
       `}} />
 

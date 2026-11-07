@@ -189,4 +189,39 @@ html, body {
   opacity: 0 !important;
   pointer-events: none !important;
   visibility: hidden !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Subtitles 1.5x larger, bold & readable */
+.art-video-player .art-subtitle,
+.art-subtitle {
+  font-size: clamp(24px, 2.5vw, 36px) !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  letter-spacing: 0.015em !important;
+  text-shadow: 
+    0 2px 4px rgba(0, 0, 0, 1),
+    0 0 10px rgba(0, 0, 0, 0.95),
+    -1px -1px 0 #000,
+    1px -1px 0 #000,
+    -1px 1px 0 #000,
+    1px 1px 0 #000 !important;
+  padding: 0 5% !important;
+  bottom: calc(var(--art-control-height, 50px) + 20px) !important;
+}
+
+.art-video-player.art-fullscreen .art-subtitle,
+.art-video-player.art-fullscreen-web .art-subtitle {
+  font-size: clamp(32px, 3.2vw, 48px) !important;
+  bottom: 75px !important;
+}
+
+video::cue {
+  font-size: 1.5em !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  background-color: rgba(0, 0, 0, 0.65) !important;
+  color: #ffffff !important;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9) !important;
 }
