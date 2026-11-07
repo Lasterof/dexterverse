@@ -68,6 +68,8 @@ export default function HeroSection({ series, franchiseItem, onWatchClick, onTra
           <img
             key={series.backdropPath}
             src={img(series.backdropPath, 1920)}
+            srcSet={[828, 1280, 1920].map((w) => `${img(series.backdropPath, w)} ${w}w`).join(', ')}
+            sizes="100vw"
             alt=""
             className="w-full h-full object-cover object-[center_20%] animate-fade-in"
             fetchPriority="high"

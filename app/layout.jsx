@@ -1,8 +1,13 @@
 import './globals.css';
 import Script from 'next/script';
+import { Inter, Cinzel } from 'next/font/google';
 import { AuthProvider } from '@/components/AuthContext';
 import AuthModal from '@/components/AuthModal';
 import AnalyticsTracker from '@/components/AnalyticsTracker';
+
+// Self-hosted by next/font: no render-blocking request chain to Google Fonts.
+const inter = Inter({ subsets: ['latin', 'cyrillic'], weight: ['300', '400', '500', '600', '700', '800', '900'], variable: '--font-inter', display: 'swap' });
+const cinzel = Cinzel({ subsets: ['latin'], weight: ['700', '900'], variable: '--font-cinzel', display: 'swap', preload: false });
 
 export const metadata = {
   metadataBase: new URL('https://dexterverse.online'),
@@ -59,7 +64,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="ru" suppressHydrationWarning>
+    <html lang="ru" className={`${inter.variable} ${cinzel.variable}`} suppressHydrationWarning>
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
