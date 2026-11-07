@@ -79,11 +79,6 @@ export default function SeasonEpisodeSelector({
                   }`}
                 >
                   <span>Сезон {s}</span>
-                  {seriesSlug === 'resurrection' && s === 1 && (
-                    <span className={`text-[9px] px-1 py-0.2 rounded font-bold uppercase ${isSelected ? 'bg-amber-500/20 text-amber-900' : 'bg-white/[0.08] text-amber-400/90'}`}>
-                      Скоро
-                    </span>
-                  )}
                   {seriesSlug === 'resurrection' && s === 2 && !isSelected && (
                     <span className="w-1.5 h-1.5 rounded-full bg-[#e50938]" />
                   )}

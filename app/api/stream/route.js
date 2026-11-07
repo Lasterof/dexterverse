@@ -17,15 +17,6 @@ export async function GET(request) {
     const episode = parseInt(searchParams.get('episode') || '1', 10);
     const voice = (searchParams.get('voice') || 'tvshows').toLowerCase().trim();
 
-    // 0. Handle known unreleased seasons cleanly
-    if (series === 'resurrection' && season === 1) {
-      return NextResponse.json({
-        success: false,
-        notReleased: true,
-        error: '1 сезон сериала «Декстер: Воскрешение» ещё не вышел в онлайн-прокат'
-      }, { status: 404 });
-    }
-
     // 1. Check Telegram Streams (TG-Streamer) first
     try {
       const tgStreamsPaths = [

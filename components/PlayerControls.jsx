@@ -51,7 +51,6 @@ function SeasonPicker({ totalSeasons, selectedSeason, onSelect, seriesSlug }) {
         {Array.from({ length: totalSeasons }, (_, i) => i + 1).map((s) => {
           const active = s === selectedSeason;
           const isRes = seriesSlug === 'resurrection';
-          const isUnreleased = isRes && s === 1;
           const isLatest = isRes && s === 2;
 
           return (
@@ -61,21 +60,14 @@ function SeasonPicker({ totalSeasons, selectedSeason, onSelect, seriesSlug }) {
               data-active={active}
               onClick={() => onSelect(s)}
               aria-pressed={active}
-              title={isUnreleased ? `${s} сезон (Ещё не вышел)` : isLatest ? `${s} сезон (Доступен онлайн)` : `${s} сезон`}
+              title={isLatest ? `${s} сезон (Новый сезон)` : `${s} сезон`}
               className={`shrink-0 h-9 min-w-9 px-2.5 rounded-lg text-[13px] font-bold tabular-nums transition-all cursor-pointer flex items-center gap-1.5 ${
                 active 
                   ? 'bg-white text-black shadow-sm' 
-                  : isUnreleased 
-                    ? 'text-[#6b6e7b] hover:text-white hover:bg-white/[0.06]' 
-                    : 'text-[#8a8d98] hover:text-white hover:bg-white/[0.06]'
+                  : 'text-[#8a8d98] hover:text-white hover:bg-white/[0.06]'
               }`}
             >
               <span>{s}</span>
-              {isUnreleased && (
-                <span className={`text-[9px] uppercase px-1 py-0.2 rounded font-semibold ${active ? 'bg-amber-500/20 text-amber-900' : 'bg-white/[0.06] text-amber-400/80'}`}>
-                  Скоро
-                </span>
-              )}
               {isLatest && !active && (
                 <span className="w-1.5 h-1.5 rounded-full bg-[#e50938]" />
               )}

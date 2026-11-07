@@ -32,7 +32,7 @@ const getSeriesTitle = (slug) => {
 
 export default function DexterView({ initialSlug = 'dexter' }) {
   const [currentSlug, setCurrentSlug] = useState(initialSlug);
-  const [selectedSeason, setSelectedSeason] = useState(initialSlug === 'resurrection' ? 2 : 1);
+  const [selectedSeason, setSelectedSeason] = useState(1);
   const [selectedEpisode, setSelectedEpisode] = useState(1);
   const [isCodeOpen, setIsCodeOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -59,8 +59,6 @@ export default function DexterView({ initialSlug = 'dexter' }) {
 
         if (!isNaN(seasonNum) && seasonNum > 0) {
           setSelectedSeason(seasonNum);
-        } else if (startSlug === 'resurrection') {
-          setSelectedSeason(2);
         }
         if (!isNaN(episodeNum) && episodeNum > 0) setSelectedEpisode(episodeNum);
 
@@ -85,7 +83,7 @@ export default function DexterView({ initialSlug = 'dexter' }) {
   const handleSelectSeries = (slug) => {
     if (!dexterData[slug]) return;
     setCurrentSlug(slug);
-    const targetSeason = slug === 'resurrection' ? 2 : 1;
+    const targetSeason = 1;
     setSelectedSeason(targetSeason);
     setSelectedEpisode(1);
 
