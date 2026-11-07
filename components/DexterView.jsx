@@ -215,6 +215,8 @@ export default function DexterView() {
           totalSeasons={currentSeries.numberOfSeasons || 1}
           totalEpisodesInSeason={totalEpisodesInCurrentSeason}
           onEpisodeChange={handleSelectEpisode}
+          onSeasonChange={handleSelectSeason}
+          seasons={currentSeries.seasons || {}}
           trailerKey={currentSeries.trailerKey}
           trailerSignal={trailerSignal}
           poster={currentSeries.backdropPath || currentSeries.posterPath}

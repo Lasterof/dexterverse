@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { RotateCw, AlertCircle, Play, Volume2, Clock } from 'lucide-react';
+import { RotateCw, AlertCircle, Play, Volume2, Clock, ChevronDown, Check, Mic } from 'lucide-react';
 import { getEpisodeProgress, saveEpisodeProgress, formatTime } from '@/lib/watchHistory';
 
 export default function DexterNativePlayer({
@@ -10,9 +10,14 @@ export default function DexterNativePlayer({
   imdbId = 'tt0773262',
   season = 1,
   episode = 1,
+  totalSeasons = 1,
+  totalEpisodesInSeason = 12,
+  seasons = {},
   voice = 'tvshows',
   poster = '',
   onVoiceChange,
+  onEpisodeChange,
+  onSeasonChange,
   onPlay
 }) {
   const containerRef = useRef(null);
@@ -26,6 +31,24 @@ export default function DexterNativePlayer({
   const [error, setError] = useState(null);
   const [streamInfo, setStreamInfo] = useState(null);
   const [savedProgress, setSavedProgress] = useState(null);
+
+  const [inPlayerVoiceOpen, setInPlayerVoiceOpen] = useState(false);
+  const [inPlayerSeasonOpen, setInPlayerSeasonOpen] = useState(false);
+  const inPlayerVoiceRef = useRef(null);
+  const inPlayerSeasonRef = useRef(null);
+
+  useEffect(() => {
+    const handleInPlayerOutside = (e) => {
+      if (inPlayerVoiceRef.current && !inPlayerVoiceRef.current.contains(e.target)) {
+        setInPlayerVoiceOpen(false);
+      }
+      if (inPlayerSeasonRef.current && !inPlayerSeasonRef.current.contains(e.target)) {
+        setInPlayerSeasonOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleInPlayerOutside);
+    return () => document.removeEventListener('mousedown', handleInPlayerOutside);
+  }, []);
 
   // Check saved watch progress
   useEffect(() => {
@@ -423,6 +446,139 @@ export default function DexterNativePlayer({
 
   return (
     <div className={`relative aspect-video w-full bg-[#050507] overflow-hidden select-none group ${!isPlaying ? 'cover-active' : ''}`}>
+      {/* Top-Left In-Player Floating Overlay (Озвучка и Серии слева сверху прямо на плеере) */}
+      <div className="absolute top-3 left-3 z-30 flex items-center gap-2 pointer-events-auto transition-opacity duration-300 opacity-90 hover:opacity-100">
+        {/* Voice Selector */}
+        <div className="relative" ref={inPlayerVoiceRef}>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setInPlayerVoiceOpen(!inPlayerVoiceOpen);
+              setInPlayerSeasonOpen(false);
+            }}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#0c0c11]/85 hover:bg-[#151520] text-white border border-white/10 backdrop-blur-md shadow-xl cursor-pointer transition-all hover:border-[#e50938]"
+            title="Сменить озвучку"
+          >
+            <Mic className="w-3.5 h-3.5 text-[#e50938]" />
+            <span>{voiceLabels[voice] || voice.toUpperCase()}</span>
+            <ChevronDown className={`w-3.5 h-3.5 text-white/60 transition-transform ${inPlayerVoiceOpen ? 'rotate-180' : ''}`} />
+          </button>
+
+          {inPlayerVoiceOpen && (
+            <div 
+              onClick={(e) => e.stopPropagation()}
+              className="absolute left-0 top-full mt-2 w-64 bg-[#12121c]/95 border border-white/10 rounded-2xl shadow-2xl p-1.5 z-40 backdrop-blur-xl"
+            >
+              <div className="px-3 py-1.5 text-[10px] font-bold text-[#8a8d98] uppercase tracking-wider border-b border-white/[0.06] mb-1">
+                Выбор озвучки
+              </div>
+              <div className="space-y-0.5 max-h-60 overflow-y-auto no-scrollbar">
+                {Object.entries(voiceLabels).map(([vKey, vTitle]) => {
+                  const isSel = voice === vKey;
+                  return (
+                    <button
+                      key={vKey}
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (onVoiceChange) onVoiceChange(vKey);
+                        setInPlayerVoiceOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs text-left transition-all cursor-pointer ${
+                        isSel
+                          ? 'bg-[#e50938] text-white font-bold shadow-md shadow-[#e50938]/30'
+                          : 'text-[#d1d5db] hover:bg-white/[0.08] hover:text-white'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        {isSel && <Check className="w-3.5 h-3.5 text-white shrink-0" />}
+                        <span>{vTitle}</span>
+                      </div>
+                      {isSel && <span className="text-[9px] bg-black/40 px-1.5 py-0.5 rounded font-black">АКТИВНА</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Quick Season & Episode Switcher */}
+        {totalSeasons > 0 && (
+          <div className="relative" ref={inPlayerSeasonRef}>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setInPlayerSeasonOpen(!inPlayerSeasonOpen);
+                setInPlayerVoiceOpen(false);
+              }}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#0c0c11]/85 hover:bg-[#151520] text-white border border-white/10 backdrop-blur-md shadow-xl cursor-pointer transition-all hover:border-white/20"
+              title="Выбрать сезон и серию"
+            >
+              <span>{season} сезон, {episode} серия</span>
+              <ChevronDown className={`w-3.5 h-3.5 text-white/60 transition-transform ${inPlayerSeasonOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {inPlayerSeasonOpen && (
+              <div 
+                onClick={(e) => e.stopPropagation()}
+                className="absolute left-0 top-full mt-2 w-64 bg-[#12121c]/95 border border-white/10 rounded-2xl shadow-2xl p-2 z-40 backdrop-blur-xl max-h-72 overflow-y-auto no-scrollbar"
+              >
+                {totalSeasons > 1 && (
+                  <>
+                    <div className="px-2 py-1 text-[10px] font-bold text-[#8a8d98] uppercase tracking-wider border-b border-white/[0.06] mb-1.5">
+                      Сезоны
+                    </div>
+                    <div className="flex flex-wrap gap-1 mb-2">
+                      {Array.from({ length: totalSeasons }, (_, i) => i + 1).map((s) => (
+                        <button
+                          key={s}
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (onSeasonChange) onSeasonChange(s);
+                            else if (onEpisodeChange) onEpisodeChange(s, 1);
+                            setInPlayerSeasonOpen(false);
+                          }}
+                          className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                            season === s ? 'bg-[#e50938] text-white shadow' : 'bg-white/5 text-[#8a8d98] hover:text-white'
+                          }`}
+                        >
+                          {s} сезон
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+
+                <div className="px-2 py-1 text-[10px] font-bold text-[#8a8d98] uppercase tracking-wider border-b border-white/[0.06] mb-1.5">
+                  Серии ({season} сезон)
+                </div>
+                <div className="grid grid-cols-5 gap-1">
+                  {Array.from({ length: totalEpisodesInSeason }, (_, i) => i + 1).map((ep) => (
+                    <button
+                      key={ep}
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (onEpisodeChange) onEpisodeChange(season, ep);
+                        setInPlayerSeasonOpen(false);
+                      }}
+                      className={`py-1.5 rounded-lg text-xs font-bold transition-all text-center cursor-pointer ${
+                        episode === ep ? 'bg-[#e50938] text-white shadow' : 'bg-white/5 text-[#d1d5db] hover:bg-white/10 hover:text-white'
+                      }`}
+                    >
+                      {ep}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
       {/* Suppress Artplayer default center white play button */}
       <style dangerouslySetInnerHTML={{ __html: `
         .art-video-player .art-state,

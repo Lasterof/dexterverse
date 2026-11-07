@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Play, RotateCw, Film, ChevronLeft, ChevronRight, Maximize2, Volume2 } from 'lucide-react';
+import { Play, RotateCw, Film, ChevronLeft, ChevronRight, Maximize2, Volume2, Mic, Check, ChevronDown } from 'lucide-react';
 import { getPlayerServers } from '@/lib/player';
 import DexterNativePlayer from '@/components/DexterNativePlayer';
 
@@ -48,17 +48,31 @@ export default function PlayerSection({
   totalSeasons = 8,
   totalEpisodesInSeason = 12,
   onEpisodeChange,
+  onSeasonChange,
+  seasons = {},
   trailerKey = null,
   trailerSignal = 0,
   poster = ''
 }) {
   const [selectedVoice, setSelectedVoice] = useState('tvshows');
+  const [voiceMenuOpen, setVoiceMenuOpen] = useState(false);
+  const voiceMenuRef = useRef(null);
   const [activeServer, setActiveServer] = useState('dexter_clean');
   const [showTrailer, setShowTrailer] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [theatreMode, setTheatreMode] = useState(false);
   const iframeRef = useRef(null);
   const trackedPlayKey = useRef('');
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (voiceMenuRef.current && !voiceMenuRef.current.contains(e.target)) {
+        setVoiceMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const servers = getPlayerServers({
     imdbId,
@@ -147,18 +161,134 @@ export default function PlayerSection({
     >
       <div className={`${theatreMode ? 'max-w-6xl mx-auto' : 'w-full'} kn-surface rounded-3xl overflow-hidden`}>
 
-        {/* Header: title + server tabs */}
-        <div className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+        {/* Header: title + season/episode + voice + server tabs */}
+        <div className="p-4 sm:p-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-white/[0.04]">
+          <div className="flex flex-wrap items-center gap-3 min-w-0">
             <span className="kn-section-icon"><Play className="w-4 h-4 fill-current" /></span>
-            <div className="min-w-0">
+            <div className="min-w-0 mr-1">
               <div className="flex items-center gap-2">
                 <h2 className="text-base sm:text-lg font-bold text-white">Плеер</h2>
                 <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/10 text-[#d1d5db]">Full HD</span>
               </div>
-              <p className="text-xs text-[#8a8d98] truncate">
-                {selectedSeason} сезон, {selectedEpisode} серия{episodeName ? ` · ${episodeName}` : ''}
-              </p>
+            </div>
+
+            {/* Quick Season Switcher */}
+            {totalSeasons > 1 && (
+              <div className="flex items-center gap-1 bg-[#0c0c11] p-1 rounded-xl border border-white/[0.06] shrink-0">
+                {totalSeasons <= 4 ? (
+                  Array.from({ length: totalSeasons }, (_, i) => i + 1).map((s) => (
+                    <button
+                      key={s}
+                      onClick={() => {
+                        if (onSeasonChange) onSeasonChange(s);
+                        else if (onEpisodeChange) onEpisodeChange(s, 1);
+                      }}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                        selectedSeason === s
+                          ? 'bg-[#e50938] text-white shadow-md shadow-[#e50938]/30'
+                          : 'text-[#8a8d98] hover:text-white hover:bg-white/[0.05]'
+                      }`}
+                    >
+                      {s} сезон
+                    </button>
+                  ))
+                ) : (
+                  <select
+                    value={selectedSeason}
+                    onChange={(e) => {
+                      const s = Number(e.target.value);
+                      if (onSeasonChange) onSeasonChange(s);
+                      else if (onEpisodeChange) onEpisodeChange(s, 1);
+                    }}
+                    className="bg-transparent text-white text-xs font-bold px-2 py-1 outline-none cursor-pointer"
+                  >
+                    {Array.from({ length: totalSeasons }, (_, i) => i + 1).map((s) => (
+                      <option key={s} value={s} className="bg-[#12121c] text-white">
+                        {s} сезон
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            )}
+
+            {/* Episode Selector Dropdown */}
+            <div className="relative shrink-0">
+              <select
+                value={selectedEpisode}
+                onChange={(e) => onEpisodeChange && onEpisodeChange(selectedSeason, Number(e.target.value))}
+                className="bg-[#0c0c11] text-[#d1d5db] hover:text-white border border-white/[0.08] rounded-xl px-2.5 py-1.5 text-xs font-semibold outline-none cursor-pointer transition-all hover:border-white/20"
+              >
+                {Array.from({ length: totalEpisodesInSeason }, (_, i) => i + 1).map((ep) => {
+                  const epData = (seasons[String(selectedSeason)] || [])[ep - 1];
+                  const epTitle = epData?.name ? ` · ${epData.name}` : '';
+                  return (
+                    <option key={ep} value={ep} className="bg-[#12121c] text-white">
+                      {ep} серия{epTitle}
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
+
+            {/* Voice Dropdown (Слева сверху прямо над плеером) */}
+            <div className="relative shrink-0" ref={voiceMenuRef}>
+              <button
+                type="button"
+                onClick={() => setVoiceMenuOpen(!voiceMenuOpen)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                  voiceMenuOpen 
+                    ? 'bg-[#1e1e2d] text-white border-[#e50938]' 
+                    : 'bg-[#0c0c11] text-white border-white/[0.08] hover:border-white/20 hover:bg-[#151520]'
+                }`}
+                title="Сменить озвучку"
+              >
+                <Mic className="w-3.5 h-3.5 text-[#e50938]" />
+                <span>{currentVoiceObj.name}</span>
+                <span className="text-[10px] px-1.5 py-0.2 rounded bg-white/10 text-[#d1d5db] font-semibold">
+                  {currentVoiceObj.badge}
+                </span>
+                <ChevronDown className={`w-3.5 h-3.5 text-[#8a8d98] transition-transform ${voiceMenuOpen ? 'rotate-180' : ''}`} />
+              </button>
+
+              {/* Popover Dropdown Menu */}
+              {voiceMenuOpen && (
+                <div className="absolute left-0 top-full mt-2 w-64 bg-[#12121c] border border-white/10 rounded-2xl shadow-2xl p-1.5 z-50 backdrop-blur-xl">
+                  <div className="px-3 py-1.5 text-[11px] font-bold text-[#8a8d98] uppercase tracking-wider border-b border-white/[0.06] mb-1">
+                    Выбор озвучки
+                  </div>
+                  <div className="space-y-0.5">
+                    {DEXTER_VOICES.map((v) => {
+                      const isSelected = selectedVoice === v.id;
+                      return (
+                        <button
+                          key={v.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedVoice(v.id);
+                            setVoiceMenuOpen(false);
+                          }}
+                          className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs text-left transition-all cursor-pointer ${
+                            isSelected
+                              ? 'bg-[#e50938] text-white font-bold shadow-md shadow-[#e50938]/30'
+                              : 'text-[#d1d5db] hover:bg-white/[0.06] hover:text-white'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2">
+                            {isSelected && <Check className="w-3.5 h-3.5 text-white shrink-0" />}
+                            <span>{v.name}</span>
+                          </div>
+                          <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${
+                            isSelected ? 'bg-black/30 text-white' : 'bg-white/10 text-[#8a8d98]'
+                          }`}>
+                            {v.badge}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
@@ -213,9 +343,14 @@ export default function PlayerSection({
               imdbId={imdbId}
               season={selectedSeason}
               episode={selectedEpisode}
+              totalSeasons={totalSeasons}
+              totalEpisodesInSeason={totalEpisodesInSeason}
+              seasons={seasons}
               voice={selectedVoice}
               poster={poster}
               onVoiceChange={setSelectedVoice}
+              onEpisodeChange={onEpisodeChange}
+              onSeasonChange={onSeasonChange}
               onPlay={reportPlay}
             />
           ) : (
