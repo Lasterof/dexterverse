@@ -423,12 +423,93 @@ export default function DexterNativePlayer({
         art.template.$state.remove();
       }
 
+      // Seeking state lock & rollback prevention
+      let isSeeking = false;
+      let targetSeekPercent = null;
+      let seekTimeout = null;
+
+      // Lock played bar and indicator during seeking to prevent premature rollbacks from asynchronous timeupdate
+      art.on('setBar', (type, percentage) => {
+        if (type === 'played' && isSeeking && targetSeekPercent !== null) {
+          const h = art.template?.query?.('.art-progress-played');
+          const v = art.template?.query?.('.art-progress-indicator');
+          if (h) h.style.width = `${targetSeekPercent * 100}%`;
+          if (v) v.style.left = `${targetSeekPercent * 100}%`;
+        }
+      });
+
+      art.on('seek', (currentTime, targetTime) => {
+        isSeeking = true;
+        if (art.duration) {
+          targetSeekPercent = Math.max(0, Math.min(1, targetTime / art.duration));
+          const h = art.template?.query?.('.art-progress-played');
+          const v = art.template?.query?.('.art-progress-indicator');
+          if (h) h.style.width = `${targetSeekPercent * 100}%`;
+          if (v) v.style.left = `${targetSeekPercent * 100}%`;
+        }
+        clearTimeout(seekTimeout);
+        seekTimeout = setTimeout(() => {
+          isSeeking = false;
+          targetSeekPercent = null;
+        }, 3500);
+      });
+
+      art.on('video:seeking', () => {
+        isSeeking = true;
+        if (targetSeekPercent !== null) {
+          const h = art.template?.query?.('.art-progress-played');
+          const v = art.template?.query?.('.art-progress-indicator');
+          if (h) h.style.width = `${targetSeekPercent * 100}%`;
+          if (v) v.style.left = `${targetSeekPercent * 100}%`;
+        }
+      });
+
+      art.on('video:seeked', () => {
+        clearTimeout(seekTimeout);
+        isSeeking = false;
+        targetSeekPercent = null;
+        if (art.duration) {
+          art.emit('setBar', 'played', art.currentTime / art.duration);
+        }
+      });
+
       art.on('ready', () => {
         if (art.template?.$state) {
           art.template.$state.remove();
         }
         if (art.subtitle) {
           art.subtitle.show = Boolean(isOrigVoice && hasCc);
+        }
+
+        // Direct pixel-accurate click handler on the progress bar
+        const $progress = art.template?.$progress;
+        if ($progress) {
+          const handleProgressClick = (e) => {
+            if (e.target?.closest?.('.art-controls') || !art.duration) return;
+            const rect = $progress.getBoundingClientRect();
+            if (rect.width <= 0) return;
+            const clickX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+            const percent = clickX / rect.width;
+            const targetTime = percent * art.duration;
+
+            isSeeking = true;
+            targetSeekPercent = percent;
+
+            // Instant visual feedback at exact click point
+            const h = art.template?.query?.('.art-progress-played');
+            const v = art.template?.query?.('.art-progress-indicator');
+            if (h) h.style.width = `${percent * 100}%`;
+            if (v) v.style.left = `${percent * 100}%`;
+
+            // Seek video
+            art.currentTime = targetTime;
+            if (art.video) {
+              art.video.currentTime = targetTime;
+            }
+          };
+
+          $progress.addEventListener('click', handleProgressClick, true);
+          $progress._handleProgressClick = handleProgressClick;
         }
       });
 
@@ -437,11 +518,13 @@ export default function DexterNativePlayer({
       const initialProgress = getEpisodeProgress(seriesSlug, season, episode);
 
       art.on('video:canplay', () => {
-        if (!hasResumed && initialProgress && initialProgress.currentTime > 10 && !initialProgress.isCompleted) {
+        if (!hasResumed) {
           hasResumed = true;
-          art.currentTime = initialProgress.currentTime;
-          if (art.notice) {
-            art.notice.show = `Возобновлено с ${formatTime(initialProgress.currentTime)}`;
+          if (initialProgress && initialProgress.currentTime > 10 && !initialProgress.isCompleted) {
+            art.currentTime = initialProgress.currentTime;
+            if (art.notice) {
+              art.notice.show = `Возобновлено с ${formatTime(initialProgress.currentTime)}`;
+            }
           }
         }
       });
@@ -491,8 +574,17 @@ export default function DexterNativePlayer({
     }
 
     return () => {
-      if (artInstanceRef.current && artInstanceRef.current.destroy) {
-        artInstanceRef.current.destroy(false);
+      if (artInstanceRef.current) {
+        if (artInstanceRef.current.template?.$progress?._handleProgressClick) {
+          artInstanceRef.current.template.$progress.removeEventListener(
+            'click',
+            artInstanceRef.current.template.$progress._handleProgressClick,
+            true
+          );
+        }
+        if (artInstanceRef.current.destroy) {
+          artInstanceRef.current.destroy(false);
+        }
         artInstanceRef.current = null;
       }
       if (hlsInstanceRef.current && hlsInstanceRef.current.destroy) {
