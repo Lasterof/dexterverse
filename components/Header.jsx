@@ -37,14 +37,14 @@ export default function Header({
             className="flex items-center gap-2 sm:gap-2.5 select-none group cursor-pointer shrink-0"
             aria-label="На главную"
           >
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-gradient-to-br from-[#e50938] to-[#7a0019] border border-white/10 grid place-items-center shadow-md shadow-[#e50938]/20 group-hover:border-[#e50938]/50 transition-all">
-              <span className="text-white font-black text-sm sm:text-base dexter-font leading-none">D</span>
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden border border-[#e50938]/40 shadow-md shadow-[#e50938]/20 group-hover:border-[#e50938] transition-all shrink-0 bg-[#09090d]">
+              <img src="/dexter-avatar.png" alt="Dexter" className="w-full h-full object-cover" />
             </div>
             <span className="text-[19px] sm:text-[22px] font-[800] tracking-[-0.5px] text-white">
               Dexter<span className="text-[#e50938]">Verse</span>
             </span>
             <span className="hidden sm:inline text-[10px] font-[700] text-[#e50938] border border-[#e50938] px-1.5 py-0.5 rounded tracking-wide leading-none uppercase">
-              Fan
+              TVShows
             </span>
           </button>
 

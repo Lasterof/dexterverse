@@ -7,10 +7,27 @@ import AnalyticsTracker from '@/components/AnalyticsTracker';
 export const metadata = {
   metadataBase: new URL('https://dexterverse.online'),
   referrer: 'no-referrer',
-  title: 'Декстер (Dexter) — Смотреть все сезоны онлайн в Full HD 1080p без рекламы | DEXTER FAN',
-  description: 'Неофициальный фан-портал сериала «Декстер». Смотрите онлайн все 8 сезонов «Декстер», «Новая кровь», «Первородный грех» и «Воскрешение» в Full HD 1080p с озвучкой LostFilm, NovaFilm, HDRezka без рекламы.',
-
-  applicationName: 'DexterVerse',
+  title: {
+    default: 'Dexter смотреть без рекламы в озвучке TVShows',
+    template: '%s | Dexter смотреть без рекламы'
+  },
+  description: 'Смотрите все сезоны и серии сериала «Декстер» онлайн без рекламы в озвучке TVShows и высоком качестве Full HD 1080p. Все 8 сезонов, «Новая кровь», «Первородный грех» и «Воскрешение».',
+  keywords: 'Dexter смотреть без рекламы, Декстер смотреть онлайн, озвучка TVShows, Dexter TVShows, Декстер без рекламы, сериал Декстер все сезоны, Декстер Новая кровь, Первородный грех, Воскрешение',
+  applicationName: 'Dexter смотреть без рекламы в озвучке TVShows',
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/favicon-48x48.png', sizes: '48x48', type: 'image/png' },
+      { url: '/favicon-96x96.png', sizes: '96x96', type: 'image/png' },
+      { url: '/favicon-144x144.png', sizes: '144x144', type: 'image/png' },
+      { url: '/favicon-192x192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/favicon-512x512.png', sizes: '512x512', type: 'image/png' }
+    ],
+    apple: [
+      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }
+    ],
+    shortcut: '/favicon.ico'
+  },
   // Search engine ownership tags: set in the server env, then rebuild.
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
@@ -18,18 +35,18 @@ export const metadata = {
     other: process.env.NEXT_PUBLIC_BING_VERIFICATION ? { 'msvalidate.01': process.env.NEXT_PUBLIC_BING_VERIFICATION } : undefined,
   },
   openGraph: {
-    siteName: 'DexterVerse',
+    siteName: 'Dexter смотреть без рекламы в озвучке TVShows',
     locale: 'ru_RU',
-    title: 'Декстер — Вселенная Декстера Моргана онлайн',
-    description: 'Все сезоны и серии культового сериала «Декстер» в Full HD качестве без рекламы.',
-    images: [{ url: 'https://image.tmdb.org/t/p/original/nS5ZSmrX92lu1GYAlXZye1mkDfd.jpg' }],
+    title: 'Dexter смотреть без рекламы в озвучке TVShows',
+    description: 'Все сезоны и серии культового сериала «Декстер» в Full HD качестве без рекламы в озвучке TVShows.',
+    images: [{ url: '/dexter-avatar-og.jpg', width: 1200, height: 630, alt: 'Dexter смотреть без рекламы' }],
     type: 'video.tv_show',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Декстер — Все сезоны онлайн | DEXTER FAN',
-    description: 'Смотреть сериал Декстер онлайн без рекламы в Full HD 1080p',
-    images: ['https://image.tmdb.org/t/p/original/nS5ZSmrX92lu1GYAlXZye1mkDfd.jpg'],
+    title: 'Dexter смотреть без рекламы в озвучке TVShows',
+    description: 'Смотреть сериал Декстер онлайн без рекламы в Full HD 1080p и озвучке TVShows',
+    images: ['/dexter-avatar-og.jpg'],
   }
 };
 
@@ -44,7 +61,29 @@ export default function RootLayout({ children }) {
   return (
     <html lang="ru" suppressHydrationWarning>
       <head>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🩸</text></svg>" />
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+        <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+        <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+        <link rel="icon" type="image/png" sizes="512x512" href="/favicon-512x512.png" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'WebSite',
+              'name': 'Dexter смотреть без рекламы в озвучке TVShows',
+              'alternateName': [
+                'Декстер смотреть без рекламы в озвучке TVShows',
+                'Dexter TVShows',
+                'DexterVerse'
+              ],
+              'url': 'https://dexterverse.online',
+              'description': 'Культовый сериал Декстер (все сезоны) смотреть онлайн без рекламы в озвучке TVShows.'
+            })
+          }}
+        />
         <Script
           id="extension-cleaner"
           strategy="beforeInteractive"

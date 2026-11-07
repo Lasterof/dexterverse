@@ -65,6 +65,11 @@ export default function DexterView({ initialSlug = 'dexter' }) {
         if (!isNaN(episodeNum) && episodeNum > 0) setSelectedEpisode(episodeNum);
 
         // Normalise the address bar to the series' clean URL (keeps ?s=&e=)
+        const title = getSeriesTitle(startSlug);
+        document.title = startSlug === 'dexter'
+          ? 'Dexter смотреть без рекламы в озвучке TVShows'
+          : `${title} — смотреть без рекламы в озвучке TVShows | DexterVerse`;
+
         const newUrl = new URL(window.location.href);
         newUrl.pathname = pathForSeries(startSlug);
         newUrl.searchParams.delete('series');
@@ -89,7 +94,9 @@ export default function DexterView({ initialSlug = 'dexter' }) {
     if (typeof window !== 'undefined') {
       try {
         const title = getSeriesTitle(slug);
-        document.title = `${title} — смотреть онлайн | DexterVerse`;
+        document.title = slug === 'dexter'
+          ? 'Dexter смотреть без рекламы в озвучке TVShows'
+          : `${title} — смотреть без рекламы в озвучке TVShows | DexterVerse`;
         const newUrl = new URL(window.location.href);
         newUrl.pathname = pathForSeries(slug);
         newUrl.searchParams.delete('series');

@@ -14,11 +14,14 @@ export default function Footer({ onSelectSeries }) {
           {/* Col 1: About */}
           <div className="space-y-3 md:col-span-2">
             <div className="flex items-center gap-2">
+              <div className="w-6 h-6 rounded-full overflow-hidden border border-[#e50938]/40 shrink-0">
+                <img src="/dexter-avatar.png" alt="Dexter" className="w-full h-full object-cover" />
+              </div>
               <span className="text-[22px] font-[800] tracking-[-0.5px] text-white">
                 Dexter<span className="text-[#e50938]">Verse</span>
               </span>
               <span className="text-[10px] font-[700] text-[#e50938] border border-[#e50938] px-1.5 py-0.5 rounded tracking-wide leading-none uppercase">
-                Fan
+                TVShows
               </span>
             </div>
             <p className="text-xs text-[#8a8d98] leading-relaxed max-w-md">
