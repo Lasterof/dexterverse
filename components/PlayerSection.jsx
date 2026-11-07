@@ -5,6 +5,7 @@ import { Play, RotateCw, Film, ChevronLeft, ChevronRight, Maximize2, Volume2 } f
 import { getPlayerServers } from '@/lib/player';
 import DexterNativePlayer from '@/components/DexterNativePlayer';
 import PlayerControls, { DEXTER_VOICES } from '@/components/PlayerControls';
+import { getAvailableVoices, isSeasonReleased, getDefaultVoice } from '@/lib/voices';
 
 function sendPlayEvent(payloadObj) {
   try {
@@ -84,6 +85,14 @@ export default function PlayerSection({
   useEffect(() => {
     if (trailerSignal > 0 && trailerKey) setShowTrailer(true);
   }, [trailerSignal, trailerKey]);
+
+  // Ensure selectedVoice matches one of the available voices for this series & season
+  useEffect(() => {
+    const available = getAvailableVoices(seriesSlug, selectedSeason);
+    if (available.length > 0 && !available.some((v) => v.id === selectedVoice)) {
+      setSelectedVoice(available[0].id);
+    }
+  }, [seriesSlug, selectedSeason, selectedVoice]);
 
   // Count a "play" only when playback really starts (once per episode/server),
   // not on every page load as before.
@@ -191,6 +200,7 @@ export default function PlayerSection({
         {/* Season / episode / voice */}
         <div className="relative z-[80] p-4 sm:p-5">
           <PlayerControls
+            seriesSlug={seriesSlug}
             totalSeasons={totalSeasons}
             selectedSeason={selectedSeason}
             onSeasonSelect={(s) => (onSeasonChange ? onSeasonChange(s) : onEpisodeChange?.(s, 1))}
@@ -250,9 +260,11 @@ export default function PlayerSection({
           <div className="flex items-center gap-2 text-[11px] sm:text-xs text-[#8a8d98] min-w-0">
             <Volume2 className="w-3.5 h-3.5 text-[#e50938] shrink-0" />
             <span className="sm:truncate">
-              {activeServer === 'dexter_clean'
-                ? <>Озвучка: <b className="text-[#d1d5db]">{currentVoiceObj.name}</b> · субтитры — кнопка CC в плеере</>
-                : currentServerObj.desc}
+              {!isSeasonReleased(seriesSlug, selectedSeason)
+                ? <span className="text-amber-400/90 font-medium">Серии {selectedSeason} сезона ещё не вышли · Ожидаются скоро</span>
+                : activeServer === 'dexter_clean'
+                  ? <>Озвучка: <b className="text-[#d1d5db]">{currentVoiceObj.name}</b> · субтитры — кнопка CC в плеере</>
+                  : currentServerObj.desc}
             </span>
           </div>
 

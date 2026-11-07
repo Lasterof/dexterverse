@@ -63,7 +63,11 @@ export default function DexterView() {
           setCurrentSlug(initialSlug);
         }
 
-        if (!isNaN(seasonNum) && seasonNum > 0) setSelectedSeason(seasonNum);
+        if (!isNaN(seasonNum) && seasonNum > 0) {
+          setSelectedSeason(seasonNum);
+        } else if (initialSlug === 'resurrection') {
+          setSelectedSeason(2);
+        }
         if (!isNaN(episodeNum) && episodeNum > 0) setSelectedEpisode(episodeNum);
 
         // Update browser tab title and address bar URL
@@ -83,7 +87,8 @@ export default function DexterView() {
   const handleSelectSeries = (slug) => {
     if (!dexterData[slug]) return;
     setCurrentSlug(slug);
-    setSelectedSeason(1);
+    const targetSeason = slug === 'resurrection' ? 2 : 1;
+    setSelectedSeason(targetSeason);
     setSelectedEpisode(1);
 
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });

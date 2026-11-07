@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Play, Clock, Star, Check, ListVideo } from 'lucide-react';
 import { getAllProgress } from '@/lib/watchHistory';
 import { img } from '@/lib/img';
+import { isSeasonReleased } from '@/lib/voices';
 
 function EpisodeThumb({ src, fallback, alt }) {
   const [current, setCurrent] = useState(src || fallback);
@@ -73,17 +74,46 @@ export default function SeasonEpisodeSelector({
                   key={s}
                   data-active={isSelected}
                   onClick={() => onSelectSeason(s)}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
                     isSelected ? 'bg-white text-black' : 'text-[#8a8d98] hover:text-white'
                   }`}
                 >
-                  Сезон {s}
+                  <span>Сезон {s}</span>
+                  {seriesSlug === 'resurrection' && s === 1 && (
+                    <span className={`text-[9px] px-1 py-0.2 rounded font-bold uppercase ${isSelected ? 'bg-amber-500/20 text-amber-900' : 'bg-white/[0.08] text-amber-400/90'}`}>
+                      Скоро
+                    </span>
+                  )}
+                  {seriesSlug === 'resurrection' && s === 2 && !isSelected && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#e50938]" />
+                  )}
                 </button>
               );
             })}
           </div>
         )}
       </div>
+
+      {!isSeasonReleased(seriesSlug, selectedSeason) && (
+        <div className="mb-5 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 grid place-items-center shrink-0">
+              <Clock className="w-4 h-4" />
+            </span>
+            <div>
+              <div className="text-xs font-bold text-amber-300">1 сезон ещё не вышел в онлайн-прокат</div>
+              <div className="text-[11px] text-[#8a8d98]">Серии находятся в производстве. Вы можете посмотреть доступный 2 сезон прямо сейчас.</div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => onSelectSeason(2)}
+            className="px-3.5 py-1.5 rounded-lg bg-[#e50938] text-white text-xs font-bold self-start sm:self-auto hover:bg-[#ff1e4d] transition-all cursor-pointer whitespace-nowrap shadow-md shadow-[#e50938]/30"
+          >
+            Смотреть 2 сезон ▶
+          </button>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
         {currentEpisodes.map((ep) => {

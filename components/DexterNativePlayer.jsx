@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { RotateCw, AlertCircle, Play, Volume2, Clock } from 'lucide-react';
 import { getEpisodeProgress, saveEpisodeProgress, formatTime } from '@/lib/watchHistory';
+import { isSeasonReleased } from '@/lib/voices';
 
 export default function DexterNativePlayer({
   title = 'Декстер',
@@ -66,6 +67,14 @@ export default function DexterNativePlayer({
 
     async function initStream() {
       try {
+        if (!isSeasonReleased(seriesSlug, season)) {
+          if (isMounted) {
+            setLoading(false);
+            setError(null);
+          }
+          return;
+        }
+
         if (typeof window !== 'undefined') {
           if (!window.Hls) await loadScript('/vendor/hls.min.js');
           if (!window.Artplayer) await loadScript('/vendor/artplayer.js');
@@ -501,8 +510,50 @@ export default function DexterNativePlayer({
         </div>
       )}
 
+      {/* Unreleased Season Notice */}
+      {!isSeasonReleased(seriesSlug, season) && (
+        <div 
+          className="absolute inset-0 z-[65] flex flex-col items-center justify-center p-6 text-center overflow-hidden"
+          style={{
+            backgroundImage: poster ? `url(${poster})` : 'none',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center'
+          }}
+        >
+          <div className="absolute inset-0 bg-[#07070a]/92 backdrop-blur-md" />
+          <div className="relative z-10 max-w-lg mx-auto flex flex-col items-center">
+            <div className="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-4 shadow-xl shadow-amber-500/10">
+              <Clock className="w-8 h-8" />
+            </div>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/25 text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">
+              {season} сезон • В производстве
+            </div>
+            <h3 className="text-xl sm:text-2xl font-black text-white mb-2">
+              {title} — {season} сезон
+            </h3>
+            <p className="text-xs sm:text-sm text-[#8a8d98] mb-6 leading-relaxed">
+              Серии {season} сезона ещё не загружены и находятся в производстве. Озвучки и видеопотоки появятся сразу после релиза.
+            </p>
+            {seriesSlug === 'resurrection' && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (onSeasonChange) onSeasonChange(2);
+                  else if (onEpisodeChange) onEpisodeChange(2, 1);
+                  if (onVoiceChange) onVoiceChange('hdrezka');
+                }}
+                className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#e50938] to-[#ff2a55] text-white text-sm font-bold flex items-center gap-2.5 hover:brightness-110 transition-all cursor-pointer shadow-xl shadow-[#e50938]/40"
+              >
+                <Play className="w-4 h-4 fill-white" />
+                <span>Смотреть вышедший 2 сезон (серия 1)</span>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Original Dexter Crime Scene / Blood Specimen Cover (Visible before user clicks Play) */}
-      {!isPlaying && !loading && !error && (
+      {!isPlaying && !loading && !error && isSeasonReleased(seriesSlug, season) && (
         <div 
           onClick={handleStartPlay}
           className="absolute inset-0 z-[60] cursor-pointer overflow-hidden transition-all duration-500"

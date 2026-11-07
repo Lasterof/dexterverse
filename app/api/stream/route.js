@@ -17,6 +17,15 @@ export async function GET(request) {
     const episode = parseInt(searchParams.get('episode') || '1', 10);
     const voice = (searchParams.get('voice') || 'tvshows').toLowerCase().trim();
 
+    // 0. Handle known unreleased seasons cleanly
+    if (series === 'resurrection' && season === 1) {
+      return NextResponse.json({
+        success: false,
+        notReleased: true,
+        error: '1 сезон сериала «Декстер: Воскрешение» ещё не вышел в онлайн-прокат'
+      }, { status: 404 });
+    }
+
     // 1. Check Telegram Streams (TG-Streamer) first
     try {
       const tgStreamsPaths = [
@@ -29,7 +38,25 @@ export async function GET(request) {
           const tgData = JSON.parse(raw);
           const epData = tgData?.[series]?.[String(season)]?.[String(episode)];
           if (epData) {
-            const voiceData = epData[voice] || Object.values(epData)[0];
+            // Pick requested voice or find closest available video stream (excluding subtitles)
+            let matchedVoice = voice;
+            let voiceData = epData[voice];
+            if (!voiceData) {
+              if (voice === 'original' && epData['original']) {
+                matchedVoice = 'original';
+                voiceData = epData['original'];
+              } else if (epData['hdrezka']) {
+                matchedVoice = 'hdrezka';
+                voiceData = epData['hdrezka'];
+              } else if (epData['tvshows']) {
+                matchedVoice = 'tvshows';
+                voiceData = epData['tvshows'];
+              } else {
+                matchedVoice = Object.keys(epData).find(k => k !== 'subtitles');
+                voiceData = matchedVoice ? epData[matchedVoice] : null;
+              }
+            }
+
             if (voiceData) {
               const epSubtitles = epData.subtitles || {};
               const ccList = [];
@@ -67,8 +94,8 @@ export async function GET(request) {
               return NextResponse.json({
                 success: true,
                 source: 'telegram',
-                voice,
-                mp4: `/tgstream/${series}/${season}/${episode}/${voice}`,
+                voice: matchedVoice,
+                mp4: `/tgstream/${series}/${season}/${episode}/${matchedVoice}`,
                 title: `Декстер — ${season} сезон, ${episode} серия [Telegram 1080p]`,
                 subtitles: ccList,
                 cc: ccList

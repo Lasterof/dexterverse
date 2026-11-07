@@ -3,16 +3,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Mic, ChevronDown, Check, Clock, Lock } from 'lucide-react';
 import { img } from '@/lib/img';
+import { ALL_VOICES, getAvailableVoices, isSeasonReleased } from '@/lib/voices';
 
-export const DEXTER_VOICES = [
-  { id: 'tvshows', name: 'TVShows', kind: 'Дубляж', note: 'Студийный полный дубляж', badge: '1080p' },
-  { id: 'hdrezka', name: 'HDRezka Studio', kind: 'Закадровый', note: 'Студийный многоголосый', badge: '1080p' },
-  { id: 'lostfilm', name: 'LostFilm', kind: 'Закадровый', note: 'Классика студии LostFilm', badge: '1080p' },
-  { id: 'novafilm', name: 'NovaFilm', kind: 'Закадровый', note: 'Голос С. Бурунова', badge: 'Классика' },
-  { id: 'multi', name: 'Многоголосый', kind: 'Закадровый', note: 'Профессиональный закадровый', badge: 'Проф.' },
-  { id: 'fox', name: 'Fox Crime', kind: 'ТВ-эфир', note: 'Перевод телеканала', badge: 'ТВ' },
-  { id: 'original', name: 'Оригинал', kind: 'Оригинал', note: 'Английская дорожка + субтитры', badge: 'ENG · CC' }
-];
+export const DEXTER_VOICES = Object.values(ALL_VOICES);
 
 const KIND_ORDER = ['Дубляж', 'Закадровый', 'ТВ-эфир', 'Оригинал'];
 
@@ -43,7 +36,7 @@ const panelBase =
   'absolute left-0 top-full mt-2 z-[70] w-[min(380px,calc(100vw-2rem))] rounded-2xl bg-[#14141c]/[0.98] backdrop-blur-xl border border-white/[0.09] shadow-[0_24px_60px_rgba(0,0,0,0.7)] animate-fade-in';
 
 // ---------------- Season ----------------
-function SeasonPicker({ totalSeasons, selectedSeason, onSelect }) {
+function SeasonPicker({ totalSeasons, selectedSeason, onSelect, seriesSlug }) {
   const boxRef = useRef(null);
   useEffect(() => {
     const box = boxRef.current;
@@ -57,6 +50,10 @@ function SeasonPicker({ totalSeasons, selectedSeason, onSelect }) {
       <div ref={boxRef} className="h-11 flex items-center gap-1 p-1 rounded-xl bg-[#0c0c11] border border-white/[0.07] overflow-x-auto no-scrollbar">
         {Array.from({ length: totalSeasons }, (_, i) => i + 1).map((s) => {
           const active = s === selectedSeason;
+          const isRes = seriesSlug === 'resurrection';
+          const isUnreleased = isRes && s === 1;
+          const isLatest = isRes && s === 2;
+
           return (
             <button
               key={s}
@@ -64,12 +61,24 @@ function SeasonPicker({ totalSeasons, selectedSeason, onSelect }) {
               data-active={active}
               onClick={() => onSelect(s)}
               aria-pressed={active}
-              title={`${s} сезон`}
-              className={`shrink-0 h-9 min-w-9 px-2.5 rounded-lg text-[13px] font-bold tabular-nums transition-all cursor-pointer ${
-                active ? 'bg-white text-black shadow-sm' : 'text-[#8a8d98] hover:text-white hover:bg-white/[0.06]'
+              title={isUnreleased ? `${s} сезон (Ещё не вышел)` : isLatest ? `${s} сезон (Доступен онлайн)` : `${s} сезон`}
+              className={`shrink-0 h-9 min-w-9 px-2.5 rounded-lg text-[13px] font-bold tabular-nums transition-all cursor-pointer flex items-center gap-1.5 ${
+                active 
+                  ? 'bg-white text-black shadow-sm' 
+                  : isUnreleased 
+                    ? 'text-[#6b6e7b] hover:text-white hover:bg-white/[0.06]' 
+                    : 'text-[#8a8d98] hover:text-white hover:bg-white/[0.06]'
               }`}
             >
-              {s}
+              <span>{s}</span>
+              {isUnreleased && (
+                <span className={`text-[9px] uppercase px-1 py-0.2 rounded font-semibold ${active ? 'bg-amber-500/20 text-amber-900' : 'bg-white/[0.06] text-amber-400/80'}`}>
+                  Скоро
+                </span>
+              )}
+              {isLatest && !active && (
+                <span className="w-1.5 h-1.5 rounded-full bg-[#e50938]" />
+              )}
             </button>
           );
         })}
@@ -79,11 +88,13 @@ function SeasonPicker({ totalSeasons, selectedSeason, onSelect }) {
 }
 
 // ---------------- Episode ----------------
-function EpisodePicker({ episodes, totalEpisodes, selectedSeason, selectedEpisode, onSelect }) {
+function EpisodePicker({ episodes, totalEpisodes, selectedSeason, selectedEpisode, onSelect, seriesSlug }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   const listRef = useRef(null);
   useDismiss(open, setOpen, ref);
+
+  const isReleased = isSeasonReleased(seriesSlug, selectedSeason);
 
   const list = Array.from({ length: totalEpisodes }, (_, i) => {
     const ep = episodes.find((e) => e.episode_number === i + 1) || episodes[i] || {};
@@ -97,6 +108,21 @@ function EpisodePicker({ episodes, totalEpisodes, selectedSeason, selectedEpisod
     const el = box?.querySelector('[data-active="true"]');
     if (box && el) box.scrollTop = el.offsetTop - box.clientHeight / 2 + el.clientHeight / 2;
   }, [open]);
+
+  if (!isReleased) {
+    return (
+      <div className="min-w-0">
+        <FieldLabel>Серия</FieldLabel>
+        <div className={`${triggerBase} border-white/[0.05] cursor-default text-[#6b6e7b] bg-[#0c0c11]/60`}>
+          <Clock className="w-4 h-4 text-amber-500/80 shrink-0" />
+          <span className="flex-1 min-w-0 text-[13px] font-medium truncate">Серии 1 сезона ещё не вышли</span>
+          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 shrink-0">
+            Ожидается
+          </span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="relative min-w-0" ref={ref}>
@@ -168,11 +194,13 @@ function EpisodePicker({ episodes, totalEpisodes, selectedSeason, selectedEpisod
 }
 
 // ---------------- Voice ----------------
-function VoicePicker({ selectedVoice, onSelect, disabled }) {
+function VoicePicker({ seriesSlug, selectedSeason, selectedVoice, onSelect, disabled }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   useDismiss(open, setOpen, ref);
-  const current = DEXTER_VOICES.find((v) => v.id === selectedVoice) || DEXTER_VOICES[0];
+
+  const isReleased = isSeasonReleased(seriesSlug, selectedSeason);
+  const availableVoices = getAvailableVoices(seriesSlug, selectedSeason);
 
   if (disabled) {
     return (
@@ -186,9 +214,35 @@ function VoicePicker({ selectedVoice, onSelect, disabled }) {
     );
   }
 
+  // If season is not released or has no voices uploaded yet
+  if (!isReleased || availableVoices.length === 0) {
+    return (
+      <div className="min-w-0">
+        <FieldLabel>Озвучка</FieldLabel>
+        <div 
+          className={`${triggerBase} border-white/[0.06] cursor-default bg-[#0c0c11]/60 text-[#8a8d98]`}
+          title="Серии этого сезона ещё не загружены, озвучки будут доступны после премьеры"
+        >
+          <span className="shrink-0 w-7 h-7 rounded-lg bg-amber-500/10 text-amber-400 grid place-items-center">
+            <Clock className="w-3.5 h-3.5" />
+          </span>
+          <span className="flex-1 min-w-0">
+            <span className="block text-[13px] font-semibold text-white/90 truncate">Серии ещё не вышли</span>
+            <span className="block text-[11px] text-[#8a8d98] truncate">Озвучки появятся скоро</span>
+          </span>
+          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 shrink-0">
+            Скоро
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  const current = availableVoices.find((v) => v.id === selectedVoice) || availableVoices[0];
+
   const groups = KIND_ORDER
-    .map((kind) => ({ kind, items: DEXTER_VOICES.filter((v) => v.kind === kind) }))
-    .filter((g) => g.items.length);
+    .map((kind) => ({ kind, items: availableVoices.filter((v) => v.kind === kind) }))
+    .filter((g) => g.items.length > 0);
 
   return (
     <div className="relative min-w-0" ref={ref}>
@@ -217,7 +271,7 @@ function VoicePicker({ selectedVoice, onSelect, disabled }) {
             <div key={g.kind} className="mb-1 last:mb-0">
               <div className="px-2.5 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#5d606b]">{g.kind}</div>
               {g.items.map((v) => {
-                const active = v.id === selectedVoice;
+                const active = v.id === current.id;
                 return (
                   <button
                     key={v.id}
@@ -252,6 +306,7 @@ function VoicePicker({ selectedVoice, onSelect, disabled }) {
 
 // ---------------- Toolbar ----------------
 export default function PlayerControls({
+  seriesSlug = 'dexter',
   totalSeasons,
   selectedSeason,
   onSeasonSelect,
@@ -268,7 +323,12 @@ export default function PlayerControls({
     <div className={`grid gap-3 grid-cols-1 sm:grid-cols-2 ${hasSeasons ? 'lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)]' : 'lg:grid-cols-2'}`}>
       {hasSeasons && (
         <div className="sm:col-span-2 lg:col-span-1">
-          <SeasonPicker totalSeasons={totalSeasons} selectedSeason={selectedSeason} onSelect={onSeasonSelect} />
+          <SeasonPicker 
+            totalSeasons={totalSeasons} 
+            selectedSeason={selectedSeason} 
+            onSelect={onSeasonSelect}
+            seriesSlug={seriesSlug}
+          />
         </div>
       )}
       <EpisodePicker
@@ -277,8 +337,15 @@ export default function PlayerControls({
         selectedSeason={selectedSeason}
         selectedEpisode={selectedEpisode}
         onSelect={onEpisodeSelect}
+        seriesSlug={seriesSlug}
       />
-      <VoicePicker selectedVoice={selectedVoice} onSelect={onVoiceSelect} disabled={voiceDisabled} />
+      <VoicePicker 
+        seriesSlug={seriesSlug}
+        selectedSeason={selectedSeason}
+        selectedVoice={selectedVoice} 
+        onSelect={onVoiceSelect} 
+        disabled={voiceDisabled} 
+      />
     </div>
   );
 }
