@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import DexterView from '@/components/DexterView';
 import { EXTRA_SERIES_SLUGS, seriesMeta, tvSeriesJsonLd } from '@/lib/seo';
@@ -26,9 +25,7 @@ export default async function SeriesPage({ params }) {
       {jsonLd && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       )}
-      <Suspense fallback={<div className="min-h-screen bg-[#09090d]" />}>
-        <DexterView initialSlug={series} />
-      </Suspense>
+      <DexterView initialSlug={series} />
     </>
   );
 }

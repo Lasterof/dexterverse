@@ -12,7 +12,7 @@ import Footer from '@/components/Footer';
 import HarrysCodeModal from '@/components/HarrysCodeModal';
 import { FRANCHISE_INFO } from '@/data/dexterExtra';
 import dexterData from '@/data/dexterSeries.json';
-import { pathForSeries } from '@/lib/seo';
+import { pathForSeries, seriesTitle, episodePath, episodeTitle } from '@/lib/seo';
 import { getLastSeriesState, saveSeriesState } from '@/lib/watchHistory';
 
 const REVERSE_URL_MAP = {
@@ -26,21 +26,34 @@ const REVERSE_URL_MAP = {
   'resurrection': 'resurrection'
 };
 
+// Parsed by hand: new Date('YYYY-MM-DD') shifts the day across time zones and breaks hydration.
+const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const formatAirDate = (iso) => {
+  const [y, m, d] = String(iso).split('-').map(Number);
+  return y && m && d ? `${d} ${MONTHS[m - 1]} ${y}` : iso;
+};
+
 const getSeriesTitle = (slug) => {
   const item = FRANCHISE_INFO.find(f => f.slug === slug);
   return item ? item.title : 'Декстер (Оригинал)';
 };
 
-export default function DexterView({ initialSlug = 'dexter' }) {
+export default function DexterView({ initialSlug = 'dexter', initialSeason = null, initialEpisode = null }) {
+  // Episode pages (/slug/season-N/episode-M) render that episode on the server.
+  const episodeMode = initialSeason != null;
   const [currentSlug, setCurrentSlug] = useState(initialSlug);
-  const [selectedSeason, setSelectedSeason] = useState(1);
-  const [selectedEpisode, setSelectedEpisode] = useState(1);
+  const [selectedSeason, setSelectedSeason] = useState(initialSeason || 1);
+  const [selectedEpisode, setSelectedEpisode] = useState(initialEpisode || 1);
   const [isCodeOpen, setIsCodeOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [trailerSignal, setTrailerSignal] = useState(0);
 
   useEffect(() => {
     setMounted(true);
+    if (episodeMode) {
+      saveSeriesState(initialSlug, { season: initialSeason, episode: initialEpisode });
+      return;
+    }
     // Safe read of initial search params without next/navigation hook
     try {
       if (typeof window !== 'undefined') {
@@ -77,10 +90,7 @@ export default function DexterView({ initialSlug = 'dexter' }) {
         saveSeriesState(startSlug, { season: finalSeason, episode: finalEpisode });
 
         // Normalise the address bar to the series' clean URL (keeps ?season=&episode=)
-        const title = getSeriesTitle(startSlug);
-        document.title = startSlug === 'dexter'
-          ? 'Dexter смотреть без рекламы в озвучке TVShows'
-          : `${title} — смотреть без рекламы в озвучке TVShows | DexterVerse`;
+        document.title = seriesTitle(startSlug);
 
         const newUrl = new URL(window.location.href);
         newUrl.pathname = pathForSeries(startSlug);
@@ -117,9 +127,7 @@ export default function DexterView({ initialSlug = 'dexter' }) {
     if (typeof window !== 'undefined') {
       try {
         const title = getSeriesTitle(slug);
-        document.title = slug === 'dexter'
-          ? 'Dexter смотреть без рекламы в озвучке TVShows'
-          : `${title} — смотреть без рекламы в озвучке TVShows | DexterVerse`;
+        document.title = seriesTitle(slug);
         const newUrl = new URL(window.location.href);
         newUrl.pathname = pathForSeries(slug);
         newUrl.searchParams.delete('series');
@@ -151,6 +159,14 @@ export default function DexterView({ initialSlug = 'dexter' }) {
     }
   };
 
+  // Shareable, indexable episode URL; keeps other query params (e.g. voice)
+  const goToEpisodeUrl = (slug, seasonNum, episodeNum) => {
+    const newUrl = new URL(window.location.href);
+    ['series', 'serial', 's', 'e', 'season', 'episode'].forEach((k) => newUrl.searchParams.delete(k));
+    window.history.replaceState(null, '', episodePath(slug, seasonNum, episodeNum) + newUrl.search);
+    document.title = episodeTitle(slug, seasonNum, episodeNum);
+  };
+
   // Handle selecting a season
   const handleSelectSeason = (seasonNum) => {
     setSelectedSeason(seasonNum);
@@ -158,10 +174,7 @@ export default function DexterView({ initialSlug = 'dexter' }) {
     saveSeriesState(currentSlug, { season: seasonNum, episode: 1 });
     if (typeof window !== 'undefined') {
       try {
-        const newUrl = new URL(window.location.href);
-        newUrl.searchParams.set('season', seasonNum);
-        newUrl.searchParams.set('episode', 1);
-        window.history.replaceState(null, '', newUrl.pathname + newUrl.search);
+        goToEpisodeUrl(currentSlug, seasonNum, 1);
       } catch {}
     }
   };
@@ -173,10 +186,7 @@ export default function DexterView({ initialSlug = 'dexter' }) {
     saveSeriesState(currentSlug, { season: seasonNum, episode: episodeNum });
     if (typeof window !== 'undefined') {
       try {
-        const newUrl = new URL(window.location.href);
-        newUrl.searchParams.set('season', seasonNum);
-        newUrl.searchParams.set('episode', episodeNum);
-        window.history.replaceState(null, '', newUrl.pathname + newUrl.search);
+        goToEpisodeUrl(currentSlug, seasonNum, episodeNum);
       } catch {}
     }
 
@@ -238,6 +248,7 @@ export default function DexterView({ initialSlug = 'dexter' }) {
       <HeroSection
         series={currentSeries}
         franchiseItem={franchiseItem}
+        titleAs={episodeMode ? 'p' : 'h1'}
         onWatchClick={handleWatchClick}
         onTrailerClick={handleTrailerClick}
         onContinueWatching={(targetSlug, seasonNum, episodeNum) => {
@@ -253,6 +264,24 @@ export default function DexterView({ initialSlug = 'dexter' }) {
           currentSlug={currentSlug}
           onSelectSeries={handleSelectSeries}
         />
+
+        {episodeMode && (
+          <section className="w-full mb-8">
+            <h1 className="text-2xl sm:text-3xl font-[800] text-white tracking-tight">
+              {currentSeries.name} — {selectedSeason} сезон, {selectedEpisode} серия
+              {currentEpisode?.name ? <span className="text-[#ff4b72]"> «{currentEpisode.name}»</span> : null}
+            </h1>
+            {currentEpisode?.overview && (
+              <p className="mt-3 max-w-3xl text-sm sm:text-[15px] text-[#c4c6cf] leading-relaxed">{currentEpisode.overview}</p>
+            )}
+            {currentEpisode?.air_date && (
+              <p className="mt-2 text-xs text-[#8a8d98]">
+                Премьера: {formatAirDate(currentEpisode.air_date)}
+                {currentEpisode.runtime ? ` · ${currentEpisode.runtime} мин` : ''}
+              </p>
+            )}
+          </section>
+        )}
 
         <PlayerSection
           title={currentSeries.name}

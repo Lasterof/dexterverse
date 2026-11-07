@@ -1,4 +1,5 @@
 import './globals.css';
+import { Suspense } from 'react';
 import Script from 'next/script';
 import { Inter, Cinzel } from 'next/font/google';
 import { AuthProvider } from '@/components/AuthContext';
@@ -146,7 +147,8 @@ export default function RootLayout({ children }) {
       </head>
       <body suppressHydrationWarning className="bg-[#09090d] text-white">
         <AuthProvider>
-          <AnalyticsTracker />
+          {/* useSearchParams needs its own boundary on static pages */}
+          <Suspense fallback={null}><AnalyticsTracker /></Suspense>
           <AuthModal />
           {children}
         </AuthProvider>

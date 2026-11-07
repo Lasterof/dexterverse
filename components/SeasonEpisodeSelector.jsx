@@ -5,6 +5,10 @@ import { Play, Clock, Star, Check, ListVideo, Lock } from 'lucide-react';
 import { getAllProgress } from '@/lib/watchHistory';
 import { img } from '@/lib/img';
 import { isSeasonReleased, getEpisodeStatus } from '@/lib/voices';
+import { episodePath } from '@/lib/seo';
+
+// Left click without modifiers stays in-page; anything else keeps normal link behaviour.
+const isPlainClick = (e) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 
 function EpisodeThumb({ src, fallback, alt }) {
   const [current, setCurrent] = useState(src || fallback);
@@ -70,10 +74,11 @@ export default function SeasonEpisodeSelector({
             {seasonNumbers.map((s) => {
               const isSelected = selectedSeason === s;
               return (
-                <button
+                <a
                   key={s}
+                  href={episodePath(seriesSlug, s, 1)}
                   data-active={isSelected}
-                  onClick={() => onSelectSeason(s)}
+                  onClick={(e) => { if (isPlainClick(e)) { e.preventDefault(); onSelectSeason(s); } }}
                   className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
                     isSelected ? 'bg-white text-black' : 'text-[#8a8d98] hover:text-white'
                   }`}
@@ -82,7 +87,7 @@ export default function SeasonEpisodeSelector({
                   {seriesSlug === 'resurrection' && s === 2 && !isSelected && (
                     <span className="w-1.5 h-1.5 rounded-full bg-[#e50938]" />
                   )}
-                </button>
+                </a>
               );
             })}
           </div>
@@ -120,10 +125,13 @@ export default function SeasonEpisodeSelector({
           const isAvailable = epStatus.isReleased;
 
           return (
-            <button
+            <a
               key={ep.episode_number}
-              disabled={!isAvailable}
-              onClick={() => {
+              href={episodePath(seriesSlug, selectedSeason, ep.episode_number)}
+              aria-disabled={!isAvailable || undefined}
+              onClick={(e) => {
+                if (!isPlainClick(e)) return; // ctrl/cmd/middle click opens the episode page in a new tab
+                e.preventDefault();
                 if (!isAvailable) return;
                 onSelectEpisode(selectedSeason, ep.episode_number);
               }}
@@ -238,7 +246,7 @@ export default function SeasonEpisodeSelector({
                   {epStatus.isNext ? 'Следующая серия — выйдет 13 ноября (пятница)' : `Премьера: ${epStatus.fullReleaseDate}`}
                 </div>
               )}
-            </button>
+            </a>
           );
         })}
       </div>

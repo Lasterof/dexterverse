@@ -12,7 +12,7 @@ function seasonsLabel(n) {
 }
 
 // KinoNova-style full-bleed cinematic hero
-export default function HeroSection({ series, franchiseItem, onWatchClick, onTrailerClick, onContinueWatching }) {
+export default function HeroSection({ series, franchiseItem, onWatchClick, onTrailerClick, onContinueWatching, titleAs: Title = 'h1' }) {
   const [copied, setCopied] = useState(false);
   const [bookmarked, setBookmarked] = useState(false);
   const [lastWatched, setLastWatched] = useState(null);
@@ -88,9 +88,9 @@ export default function HeroSection({ series, franchiseItem, onWatchClick, onTra
             </span>
           )}
 
-          <h1 className="text-[40px] sm:text-6xl lg:text-7xl font-[900] text-white leading-[1.02] tracking-tight">
+          <Title className="text-[40px] sm:text-6xl lg:text-7xl font-[900] text-white leading-[1.02] tracking-tight">
             {series.name}
-          </h1>
+          </Title>
 
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 mt-4 text-[13px] sm:text-sm text-[#d1d5db] font-medium">
             <span>{franchiseItem?.period || series.year}</span>

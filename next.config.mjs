@@ -31,6 +31,7 @@ const nextConfig = {
   // Old "/?series=…" links -> clean, indexable URLs
   async redirects() {
     return [
+      { source: '/dexter', destination: '/', permanent: true }, // the original series lives on "/"
       { source: '/', has: [{ type: 'query', key: 'series', value: 'new-blood' }], destination: '/new-blood', permanent: true },
       { source: '/', has: [{ type: 'query', key: 'series', value: 'original-sin' }], destination: '/original-sin', permanent: true },
       { source: '/', has: [{ type: 'query', key: 'series', value: 'resurrection' }], destination: '/resurrection', permanent: true },
