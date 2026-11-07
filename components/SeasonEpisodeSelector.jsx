@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Play, Clock, Star, Check, ListVideo } from 'lucide-react';
+import { Play, Clock, Star, Check, ListVideo, Lock } from 'lucide-react';
 import { getAllProgress } from '@/lib/watchHistory';
 import { img } from '@/lib/img';
-import { isSeasonReleased } from '@/lib/voices';
+import { isSeasonReleased, getEpisodeStatus } from '@/lib/voices';
 
 function EpisodeThumb({ src, fallback, alt }) {
   const [current, setCurrent] = useState(src || fallback);
@@ -116,53 +116,104 @@ export default function SeasonEpisodeSelector({
           const prog = progressMap[`${seriesSlug}_s${selectedSeason}_e${ep.episode_number}`];
           const isWatched = prog?.isCompleted;
           const progressPercent = prog?.percent || 0;
+          const epStatus = getEpisodeStatus(seriesSlug, selectedSeason, ep.episode_number);
+          const isAvailable = epStatus.isReleased;
 
           return (
             <button
               key={ep.episode_number}
-              onClick={() => onSelectEpisode(selectedSeason, ep.episode_number)}
-              className="group text-left cursor-pointer"
+              disabled={!isAvailable}
+              onClick={() => {
+                if (!isAvailable) return;
+                onSelectEpisode(selectedSeason, ep.episode_number);
+              }}
+              className={`group text-left transition-all ${
+                !isAvailable ? 'cursor-not-allowed opacity-75' : 'cursor-pointer'
+              }`}
             >
               <div className={`relative aspect-video w-full rounded-2xl overflow-hidden bg-[#121218] border transition-all ${
-                isPlaying ? 'border-[#e50938] ring-2 ring-[#e50938]/35' : 'border-white/[0.07] group-hover:border-white/25'
+                isPlaying 
+                  ? 'border-[#e50938] ring-2 ring-[#e50938]/35' 
+                  : !isAvailable
+                    ? 'border-white/[0.04]'
+                    : 'border-white/[0.07] group-hover:border-white/25'
               }`}>
                 <EpisodeThumb src={img(ep.still_path, 500)} fallback={fallbackThumb} alt={ep.name} />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/10" />
+                <div className={`absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/20 ${!isAvailable ? 'backdrop-blur-[1px] bg-black/40' : ''}`} />
 
-                <span className={`absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md text-[11px] font-bold ${
-                  isPlaying ? 'bg-[#e50938] text-white' : 'bg-black/65 backdrop-blur-sm text-white'
-                }`}>
-                  {isPlaying ? '▶ Сейчас' : `Серия ${ep.episode_number}`}
-                </span>
+                {/* Status Badges */}
+                {isAvailable ? (
+                  <span className={`absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md text-[11px] font-bold ${
+                    isPlaying ? 'bg-[#e50938] text-white' : 'bg-black/65 backdrop-blur-sm text-white'
+                  }`}>
+                    {isPlaying ? '▶ Сейчас' : `Серия ${ep.episode_number}`}
+                  </span>
+                ) : epStatus.isNext ? (
+                  <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500 text-black flex items-center gap-1 shadow-md shadow-amber-500/25">
+                    <Clock className="w-3 h-3 text-black stroke-[2.5]" /> Следующая • {epStatus.releaseDate}
+                  </span>
+                ) : (
+                  <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-black/80 backdrop-blur-sm text-[#9ca3af] flex items-center gap-1 border border-white/10">
+                    <Lock className="w-2.5 h-2.5 text-[#9ca3af]" /> Выйдет {epStatus.releaseDate}
+                  </span>
+                )}
 
-                {isWatched && !isPlaying && (
+                {isWatched && !isPlaying && isAvailable && (
                   <span className="absolute top-2.5 right-2.5 flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500 text-black">
                     <Check className="w-3 h-3 stroke-[3]" /> Просмотрено
                   </span>
                 )}
 
+                {!isAvailable && !epStatus.isNext && (
+                  <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md text-[10px] font-medium bg-white/10 backdrop-blur-sm text-[#9ca3af]">
+                    Не вышла
+                  </span>
+                )}
+
                 <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1.5">
-                  {ep.vote_average ? (
+                  {isAvailable && ep.vote_average ? (
                     <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/65 backdrop-blur-sm text-[10px] font-bold text-white" title="Рейтинг серии на IMDb">
                       <span className="text-[8px] font-black text-[#f5c518] tracking-wider">IMDb</span>
                       <Star className="w-2.5 h-2.5 fill-[#f5c518] text-[#f5c518]" />
                       {Number(ep.vote_average).toFixed(1)}
                     </span>
                   ) : null}
-                  {ep.runtime ? (
+                  {isAvailable && ep.runtime ? (
                     <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/65 backdrop-blur-sm text-[10px] font-medium text-[#d1d5db]">
                       <Clock className="w-2.5 h-2.5" /> {ep.runtime} мин
                     </span>
                   ) : null}
+                  {!isAvailable && (
+                    <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/75 backdrop-blur-sm text-[10px] font-semibold text-amber-300">
+                      📅 {epStatus.fullReleaseDate}
+                    </span>
+                  )}
                 </div>
 
-                <div className="absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100 transition-opacity">
-                  <span className="w-11 h-11 rounded-full bg-[#e50938] grid place-items-center shadow-lg shadow-[#e50938]/40">
-                    <Play className="w-4 h-4 fill-white text-white ml-0.5" />
-                  </span>
-                </div>
+                {/* Hover action overlay */}
+                {isAvailable ? (
+                  <div className="absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    <span className="w-11 h-11 rounded-full bg-[#e50938] grid place-items-center shadow-lg shadow-[#e50938]/40">
+                      <Play className="w-4 h-4 fill-white text-white ml-0.5" />
+                    </span>
+                  </div>
+                ) : (
+                  <div className="absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/50 backdrop-blur-[1px]">
+                    <span className={`px-3 py-1.5 rounded-xl text-xs font-bold shadow-lg flex items-center gap-1.5 ${
+                      epStatus.isNext 
+                        ? 'bg-amber-500 text-black shadow-amber-500/30' 
+                        : 'bg-white/15 text-white/90 border border-white/10'
+                    }`}>
+                      {epStatus.isNext ? (
+                        <><Clock className="w-3.5 h-3.5 stroke-[2.5]" /> Премьера 13 ноября</>
+                      ) : (
+                        <><Lock className="w-3.5 h-3.5 text-white/60" /> Премьера {epStatus.releaseDate}</>
+                      )}
+                    </span>
+                  </div>
+                )}
 
-                {progressPercent > 0 && (
+                {progressPercent > 0 && isAvailable && (
                   <div className="absolute bottom-0 inset-x-0 h-1 bg-white/20">
                     <div className={`h-full ${isWatched ? 'bg-emerald-400' : 'bg-[#e50938]'}`} style={{ width: `${progressPercent}%` }} />
                   </div>
@@ -170,13 +221,23 @@ export default function SeasonEpisodeSelector({
               </div>
 
               <h3 className={`mt-2.5 text-sm font-semibold line-clamp-1 transition-colors ${
-                isPlaying ? 'text-[#ff4b72]' : 'text-white group-hover:text-[#ff4b72]'
+                isPlaying 
+                  ? 'text-[#ff4b72]' 
+                  : !isAvailable 
+                    ? 'text-[#9ca3af]' 
+                    : 'text-white group-hover:text-[#ff4b72]'
               }`}>
                 {ep.episode_number}. {ep.name}
               </h3>
               <p className="text-[12px] text-[#8a8d98] line-clamp-2 mt-1 leading-relaxed">
                 {ep.overview || 'Описание серии скоро появится.'}
               </p>
+              {!isAvailable && (
+                <div className="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-amber-400/90">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                  {epStatus.isNext ? 'Следующая серия — выйдет 13 ноября (пятница)' : `Премьера: ${epStatus.fullReleaseDate}`}
+                </div>
+              )}
             </button>
           );
         })}

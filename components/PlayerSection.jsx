@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Play, RotateCw, Film, ChevronLeft, ChevronRight, Maximize2, Volume2 } from 'lucide-react';
+import { Play, RotateCw, Film, ChevronLeft, ChevronRight, Maximize2, Volume2, Clock, Lock } from 'lucide-react';
 import { getPlayerServers } from '@/lib/player';
 import DexterNativePlayer from '@/components/DexterNativePlayer';
 import PlayerControls, { DEXTER_VOICES } from '@/components/PlayerControls';
-import { getAvailableVoices, isSeasonReleased, getDefaultVoice } from '@/lib/voices';
+import { getAvailableVoices, isSeasonReleased, getDefaultVoice, getEpisodeStatus } from '@/lib/voices';
 
 function sendPlayEvent(payloadObj) {
   try {
@@ -157,8 +157,10 @@ export default function PlayerSection({
     return () => window.removeEventListener('keydown', onKey);
   }, [theatreMode]);
 
+  const currentEpStatus = getEpisodeStatus(seriesSlug, selectedSeason, selectedEpisode);
+  const nextEpStatus = getEpisodeStatus(seriesSlug, selectedSeason, selectedEpisode + 1);
   const hasPrev = selectedEpisode > 1;
-  const hasNext = selectedEpisode < totalEpisodesInSeason;
+  const hasNext = selectedEpisode < totalEpisodesInSeason && nextEpStatus.isReleased;
 
   const iconBtn = 'w-9 h-9 rounded-full grid place-items-center border transition-all';
   const iconBtnOn = 'bg-[#1a1a24] hover:bg-[#232331] border-white/[0.08] text-white cursor-pointer';
@@ -249,6 +251,39 @@ export default function PlayerSection({
               allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
               allowFullScreen
             />
+          ) : !currentEpStatus.isReleased ? (
+            <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#14141e] via-[#0d0d14] to-[#07070a] select-none">
+              <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/25 grid place-items-center mb-4 text-amber-400 shadow-xl shadow-amber-500/10">
+                <Clock className="w-8 h-8 stroke-[1.8]" />
+              </div>
+              <span className="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[11px] font-bold uppercase tracking-wider mb-2.5">
+                {currentEpStatus.isNext ? 'Следующая серия' : 'Серия ещё не вышла'}
+              </span>
+              <h3 className="text-xl sm:text-2xl font-bold text-white mb-2">
+                Сезон {selectedSeason}, Серия {selectedEpisode}
+              </h3>
+              <p className="text-xs sm:text-sm text-[#8a8d98] max-w-md mb-6 leading-relaxed">
+                {currentEpStatus.isNext ? (
+                  <>
+                    Премьера 3 серии состоится в пятницу, <b className="text-white">13 ноября 2026</b>.<br />
+                    Серия появится в плеере сразу после выхода в релиз.
+                  </>
+                ) : (
+                  <>
+                    Выход серии запланирован на <b className="text-white">{currentEpStatus.fullReleaseDate}</b>.<br />
+                    Новые серии «Декстер: Воскрешение» выходят каждую пятницу.
+                  </>
+                )}
+              </p>
+              <button
+                type="button"
+                onClick={() => onEpisodeChange?.(selectedSeason, 2)}
+                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#e50938] to-[#b8072c] hover:brightness-110 text-white text-xs font-bold tracking-wide transition-all shadow-lg shadow-[#e50938]/30 flex items-center gap-2 cursor-pointer"
+              >
+                <Play className="w-3.5 h-3.5 fill-white" />
+                Смотреть доступную 2 серию
+              </button>
+            </div>
           ) : activeServer === 'dexter_clean' ? (
             <DexterNativePlayer
               key={`native-${seriesSlug}-${selectedSeason}-${selectedEpisode}-${selectedVoice}-${reloadKey}`}
@@ -287,9 +322,11 @@ export default function PlayerSection({
             <span className="sm:truncate">
               {!isSeasonReleased(seriesSlug, selectedSeason)
                 ? <span className="text-amber-400/90 font-medium">Серии {selectedSeason} сезона ещё не вышли · Ожидаются скоро</span>
-                : activeServer === 'dexter_clean'
-                  ? <>Озвучка: <b className="text-[#d1d5db]">{currentVoiceObj.name}</b> · субтитры — кнопка CC в плеере</>
-                  : currentServerObj.desc}
+                : !currentEpStatus.isReleased
+                  ? <span className="text-amber-400/90 font-medium">Серия выйдет {currentEpStatus.fullReleaseDate} (каждую пятницу новая серия)</span>
+                  : activeServer === 'dexter_clean'
+                    ? <>Озвучка: <b className="text-[#d1d5db]">{currentVoiceObj.name}</b> · субтитры — кнопка CC в плеере</>
+                    : currentServerObj.desc}
             </span>
           </div>
 
@@ -310,7 +347,7 @@ export default function PlayerSection({
               onClick={() => hasNext && onEpisodeChange(selectedSeason, selectedEpisode + 1)}
               disabled={!hasNext}
               className={`${iconBtn} ${hasNext ? iconBtnOn : iconBtnOff}`}
-              title="Следующая серия"
+              title={!hasNext && !nextEpStatus.isReleased ? `Следующая серия выйдет ${nextEpStatus.releaseDate}` : "Следующая серия"}
               aria-label="Следующая серия"
             >
               <ChevronRight className="w-4 h-4" />

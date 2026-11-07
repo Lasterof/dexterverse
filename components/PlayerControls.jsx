@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Mic, ChevronDown, Check, Clock, Lock } from 'lucide-react';
 import { img } from '@/lib/img';
-import { ALL_VOICES, getAvailableVoices, isSeasonReleased } from '@/lib/voices';
+import { ALL_VOICES, getAvailableVoices, isSeasonReleased, getEpisodeStatus } from '@/lib/voices';
 
 export const DEXTER_VOICES = Object.values(ALL_VOICES);
 
@@ -90,7 +90,8 @@ function EpisodePicker({ episodes, totalEpisodes, selectedSeason, selectedEpisod
 
   const list = Array.from({ length: totalEpisodes }, (_, i) => {
     const ep = episodes.find((e) => e.episode_number === i + 1) || episodes[i] || {};
-    return { n: i + 1, name: ep.name, runtime: ep.runtime, still: ep.still_path };
+    const status = getEpisodeStatus(seriesSlug, selectedSeason, i + 1);
+    return { n: i + 1, name: ep.name, runtime: ep.runtime, still: ep.still_path, status };
   });
   const current = list.find((e) => e.n === selectedEpisode) || list[0];
 
@@ -147,34 +148,101 @@ function EpisodePicker({ episodes, totalEpisodes, selectedSeason, selectedEpisod
           <div ref={listRef} className="relative max-h-[min(360px,55vh)] overflow-y-auto px-1.5 pb-1.5 no-scrollbar">
             {list.map((ep) => {
               const active = ep.n === selectedEpisode;
+              const { status } = ep;
+              const isAvailable = status.isReleased;
+
               return (
                 <button
                   key={ep.n}
                   type="button"
                   role="option"
                   aria-selected={active}
+                  aria-disabled={!isAvailable}
+                  disabled={!isAvailable}
                   data-active={active}
-                  onClick={() => { onSelect(ep.n); setOpen(false); }}
-                  className={`w-full flex items-center gap-3 p-2 rounded-xl text-left transition-colors cursor-pointer ${
-                    active ? 'bg-[#e50938]/[0.14]' : 'hover:bg-white/[0.05]'
+                  onClick={() => {
+                    if (!isAvailable) return;
+                    onSelect(ep.n);
+                    setOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-3 p-2 rounded-xl text-left transition-colors ${
+                    !isAvailable
+                      ? 'cursor-not-allowed opacity-55 hover:bg-white/[0.02]'
+                      : active
+                        ? 'bg-[#e50938]/[0.14] cursor-pointer'
+                        : 'hover:bg-white/[0.05] cursor-pointer'
                   }`}
+                  title={!isAvailable ? (status.isNext ? `Следующая серия — премьера ${status.releaseDate}` : `Серия выйдет ${status.releaseDate}`) : undefined}
                 >
                   <span className="relative shrink-0 w-[72px] aspect-video rounded-lg overflow-hidden bg-[#1a1a24]">
-                    {ep.still && <img src={img(ep.still, 160)} alt="" loading="lazy" className="w-full h-full object-cover" />}
-                    <span className={`absolute bottom-1 left-1 px-1 rounded text-[10px] font-bold tabular-nums ${active ? 'bg-[#e50938] text-white' : 'bg-black/70 text-white'}`}>
+                    {ep.still ? (
+                      <img
+                        src={img(ep.still, 160)}
+                        alt=""
+                        loading="lazy"
+                        className={`w-full h-full object-cover ${!isAvailable ? 'grayscale-[35%] brightness-75' : ''}`}
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-white/20">
+                        <Lock className="w-4 h-4" />
+                      </div>
+                    )}
+                    <span className={`absolute bottom-1 left-1 px-1 rounded text-[10px] font-bold tabular-nums ${
+                      active
+                        ? 'bg-[#e50938] text-white'
+                        : !isAvailable
+                          ? 'bg-black/85 text-[#9ca3af]'
+                          : 'bg-black/70 text-white'
+                    }`}>
                       {ep.n}
                     </span>
+                    {!isAvailable && (
+                      <span className={`absolute top-1 right-1 p-0.5 rounded ${status.isNext ? 'bg-amber-500/90 text-black' : 'bg-black/80 text-[#9ca3af]'}`}>
+                        <Lock className="w-2.5 h-2.5" />
+                      </span>
+                    )}
                   </span>
                   <span className="flex-1 min-w-0">
-                    <span className={`block text-[13px] font-semibold truncate ${active ? 'text-white' : 'text-[#d1d5db]'}`}>
+                    <span className={`block text-[13px] font-semibold truncate ${
+                      active ? 'text-white' : !isAvailable ? 'text-[#9ca3af]' : 'text-[#d1d5db]'
+                    }`}>
                       {ep.name || `${ep.n} серия`}
                     </span>
-                    <span className="flex items-center gap-1.5 mt-0.5 text-[11px] text-[#8a8d98]">
-                      {active ? <span className="text-[#ff4b72] font-semibold">Сейчас</span> : <span>Серия {ep.n}</span>}
-                      {ep.runtime ? <><span className="text-white/20">•</span><Clock className="w-3 h-3" />{ep.runtime} мин</> : null}
+                    <span className="flex items-center gap-1.5 mt-0.5 text-[11px]">
+                      {active ? (
+                        <span className="text-[#ff4b72] font-semibold">Сейчас</span>
+                      ) : status.isNext ? (
+                        <span className="text-amber-400 font-semibold flex items-center gap-1">
+                          <Clock className="w-3 h-3 text-amber-400" /> Следующая • {status.releaseDate}
+                        </span>
+                      ) : !isAvailable ? (
+                        <span className="text-[#71717a] flex items-center gap-1">
+                          Выйдет {status.releaseDate}
+                        </span>
+                      ) : (
+                        <span className="text-[#8a8d98]">Серия {ep.n}</span>
+                      )}
+                      {isAvailable && ep.runtime ? (
+                        <>
+                          <span className="text-white/20">•</span>
+                          <span className="text-[#8a8d98] flex items-center gap-1">
+                            <Clock className="w-3 h-3" />{ep.runtime} мин
+                          </span>
+                        </>
+                      ) : null}
                     </span>
                   </span>
                   {active && <Check className="w-4 h-4 text-[#ff4b72] shrink-0 mr-1" />}
+                  {!isAvailable && status.isNext && (
+                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-400 shrink-0 mr-1">
+                      {status.releaseDate}
+                    </span>
+                  )}
+                  {!isAvailable && !status.isNext && (
+                    <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-white/[0.05] text-[#71717a] shrink-0 mr-1">
+                      Не вышла
+                    </span>
+                  )}
                 </button>
               );
             })}

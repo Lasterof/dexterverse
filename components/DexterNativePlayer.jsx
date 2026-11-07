@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { RotateCw, AlertCircle, Play, Volume2, Clock } from 'lucide-react';
 import { getEpisodeProgress, saveEpisodeProgress, formatTime } from '@/lib/watchHistory';
-import { isSeasonReleased } from '@/lib/voices';
+import { isSeasonReleased, getEpisodeStatus } from '@/lib/voices';
 
 export default function DexterNativePlayer({
   title = 'Декстер',
@@ -67,7 +67,8 @@ export default function DexterNativePlayer({
 
     async function initStream() {
       try {
-        if (!isSeasonReleased(seriesSlug, season)) {
+        const epStatus = getEpisodeStatus(seriesSlug, season, episode);
+        if (!isSeasonReleased(seriesSlug, season) || !epStatus.isReleased) {
           if (isMounted) {
             setLoading(false);
             setError(null);
