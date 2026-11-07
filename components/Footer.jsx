@@ -1,7 +1,9 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { Heart, ShieldCheck, Tv, Film } from 'lucide-react';
+import { INFO_PAGES } from '@/lib/site';
 
 export default function Footer({ onSelectSeries }) {
   return (
@@ -89,6 +91,11 @@ export default function Footer({ onSelectSeries }) {
         {/* Bottom copyright */}
         <div className="pt-6 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px]">
           <p>© {new Date().getFullYear()} DexterVerse — Портал для истинных поклонников Тёмного попутчика.</p>
+          <nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
+            {INFO_PAGES.map((p) => (
+              <Link key={p.href} href={p.href} className="hover:text-white transition-colors">{p.title}</Link>
+            ))}
+          </nav>
           <p className="flex items-center gap-1.5">
             Сделано с <Heart className="w-3.5 h-3.5 text-[#e50938] fill-[#e50938]" /> для фанатов сериала
           </p>

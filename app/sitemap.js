@@ -1,4 +1,5 @@
 import dexterData from '@/data/dexterSeries.json';
+import { INFO_PAGES } from '@/lib/site';
 
 export const dynamic = 'force-static';
 
@@ -15,6 +16,10 @@ export default function sitemap() {
       priority: 1.0,
     },
   ];
+
+  INFO_PAGES.forEach((p) => {
+    entries.push({ url: `${baseUrl}${p.href}`, lastModified: currentDate, changeFrequency: 'monthly', priority: 0.3 });
+  });
 
   // Franchise Series Pages
   Object.keys(dexterData).forEach((slug) => {
