@@ -77,7 +77,7 @@ export default function DexterNativePlayer({
 
         if (typeof window !== 'undefined') {
           if (!window.Hls) await loadScript('/vendor/hls.min.js');
-          if (!window.Artplayer) await loadScript('/vendor/artplayer.js');
+          if (!window.Artplayer) await loadScript('/vendor/artplayer.js?v=2'); // bump v after editing the vendored file: it is cached 4h by browsers/Cloudflare
         }
 
         const res = await fetch(
