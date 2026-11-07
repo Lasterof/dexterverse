@@ -22,6 +22,8 @@ export function AuthProvider({ children }) {
 
     async function checkAuth(retryCount = 0) {
       try {
+        // Legacy: tokens used to live in localStorage. Send it once so the server
+        // sets the httpOnly cookie, then forget it (scripts must not see tokens).
         const token = typeof window !== 'undefined' ? localStorage.getItem('dexterverse_token') : null;
         const res = await fetch('/api/auth/me', {
           headers: token ? { 'Authorization': `Bearer ${token}` } : {},
@@ -34,9 +36,7 @@ export function AuthProvider({ children }) {
             setUser(data.user);
             try {
               localStorage.setItem('dexterverse_user', JSON.stringify(data.user));
-              if (data.token) {
-                localStorage.setItem('dexterverse_token', data.token);
-              }
+              localStorage.removeItem('dexterverse_token');
             } catch {}
           } else {
             // Server answered and says there is no valid session: drop the
@@ -94,7 +94,6 @@ export function AuthProvider({ children }) {
     setUser(data.user);
     try {
       localStorage.setItem('dexterverse_user', JSON.stringify(data.user));
-      if (data.token) localStorage.setItem('dexterverse_token', data.token);
     } catch {}
     closeAuthModal();
     return data.user;
@@ -116,7 +115,6 @@ export function AuthProvider({ children }) {
       setUser(data.user);
       try {
         localStorage.setItem('dexterverse_user', JSON.stringify(data.user));
-        if (data.token) localStorage.setItem('dexterverse_token', data.token);
       } catch {}
       closeAuthModal();
       return data;
@@ -146,7 +144,6 @@ export function AuthProvider({ children }) {
     setUser(data.user);
     try {
       localStorage.setItem('dexterverse_user', JSON.stringify(data.user));
-      if (data.token) localStorage.setItem('dexterverse_token', data.token);
     } catch {}
     closeAuthModal();
     return data.user;
@@ -168,11 +165,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async () => {
     try {
-      const token = typeof window !== 'undefined' ? localStorage.getItem('dexterverse_token') : null;
-      await fetch('/api/auth/logout', { 
-        method: 'POST',
-        headers: token ? { 'Authorization': `Bearer ${token}` } : {}
-      });
+      await fetch('/api/auth/logout', { method: 'POST' });
     } catch {}
 
     setUser(null);
@@ -182,9 +175,8 @@ export function AuthProvider({ children }) {
     } catch {}
   }, []);
 
-  const isAdmin = Boolean(
-    user && (user.role === 'admin' || user.isAdmin || user.email === 'ismagulshakarim0909@gmail.com' || user.email === 'sultan.zhumabek2003@gmail.com')
-  );
+  // The server decides who is admin (lib/db.js); never ship admin emails in client JS.
+  const isAdmin = Boolean(user && (user.role === 'admin' || user.isAdmin));
 
   return (
     <AuthContext.Provider value={{

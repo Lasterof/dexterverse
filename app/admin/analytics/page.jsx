@@ -318,9 +318,7 @@ export default function AdminAnalyticsPage() {
     else setLoading(true);
     setError('');
     try {
-      const token = typeof window !== 'undefined' ? localStorage.getItem('dexterverse_token') : null;
       const res = await fetch(`/api/admin/stats?range=${r}`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
         cache: 'no-store'
       });
       if (id !== reqId.current) return; // a newer request superseded this one

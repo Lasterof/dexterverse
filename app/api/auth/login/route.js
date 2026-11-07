@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { verifyUser, createSessionToken, generateNewVerificationCode } from '@/lib/db';
+import { verifyUser, createSessionToken, generateNewVerificationCode, SESSION_COOKIE } from '@/lib/db';
 import { sendVerificationEmail } from '@/lib/email';
 import { rateLimit, getClientIp } from '@/lib/rateLimit';
 
@@ -42,14 +42,8 @@ export async function POST(request) {
 
     const token = createSessionToken(user.id);
 
-    const response = NextResponse.json({ user, token, success: true });
-    response.cookies.set('dexterverse_session', token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 365 * 10
-    });
+    const response = NextResponse.json({ user, success: true });
+    response.cookies.set('dexterverse_session', token, SESSION_COOKIE);
 
     return response;
   } catch (error) {

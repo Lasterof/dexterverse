@@ -1,3 +1,22 @@
+// Scripts only from this site (+ Cloudflare analytics); video/images/streams come
+// from many CDNs, so those stay open to https. 'unsafe-inline' is needed for
+// Next's inline bootstrap on static pages; 'unsafe-eval' only for dev reloads.
+const CSP = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''} https://static.cloudflareinsights.com`,
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https:",
+  "media-src 'self' blob: https:",
+  "connect-src 'self' https:",
+  "worker-src 'self' blob:",
+  "frame-src 'self' https:", // Kodik redirects across its own mirror domains
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'"
+].join('; ');
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: false,
@@ -19,6 +38,11 @@ const nextConfig = {
   },
   async headers() {
     return [
+      {
+        // Not the sandboxed player page: it sets its own CSP (sandbox) and runs upstream scripts.
+        source: '/((?!api/player/).*)',
+        headers: [{ key: 'Content-Security-Policy', value: CSP }]
+      },
       {
         source: '/:path*',
         headers: [

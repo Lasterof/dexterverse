@@ -115,6 +115,10 @@ export async function GET(request) {
           // 4. Inject Safety Shield (blocks popups, alerts, top redirects, touch ads)
           var shield = '<script>' +
             'try {' +
+            // Sandboxed (opaque origin): storage, cookies and service workers throw. Give the player harmless stand-ins.
+            '  try { Object.defineProperty(Navigator.prototype, "serviceWorker", { get: function(){ return undefined; }, configurable: true }); } catch(e){}' +
+            '  try { window.localStorage.getItem("x"); } catch(e) { var mkStore = function(){ var m = {}; return { getItem: function(k){ return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null; }, setItem: function(k, v){ m[k] = String(v); }, removeItem: function(k){ delete m[k]; }, clear: function(){ m = {}; }, key: function(i){ return Object.keys(m)[i] || null; }, get length(){ return Object.keys(m).length; } }; }; try { Object.defineProperty(window, "localStorage", { value: mkStore(), configurable: true }); Object.defineProperty(window, "sessionStorage", { value: mkStore(), configurable: true }); } catch(e2){} }' +
+            '  try { document.cookie; } catch(e) { var jar = ""; Object.defineProperty(Document.prototype, "cookie", { get: function(){ return jar; }, set: function(v){ jar = jar ? jar + "; " + String(v).split(";")[0] : String(v).split(";")[0]; }, configurable: true }); }' +
             '  window.adsConfig = null; window.ads = null;' +
             '  var dummyWin = { closed: true, focus: function(){}, blur: function(){}, close: function(){}, location: { href: "" } };' +
             '  window.open = function() { return dummyWin; };' +
@@ -139,7 +143,7 @@ export async function GET(request) {
             '  window.addEventListener("message", function(ev) { if (ev.data && (ev.data.event === "play" || ev.data.action === "play")) { sendPlayNotice(); } });' +
             '} catch(e){}' +
             '<\\/script>';
-          html = html.replace('</head>', shield + '</head>');
+          html = html.replace('<head>', '<head>' + shield);
 
           if (loader) loader.style.display = 'none';
           document.open();
@@ -164,7 +168,10 @@ export async function GET(request) {
       status: 200,
       headers: {
         'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0'
+        'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+        // Upstream player code runs in here: give it an opaque origin so it can't
+        // read the site's cookies/storage or script the parent page.
+        'Content-Security-Policy': 'sandbox allow-scripts allow-presentation allow-forms'
       }
     });
   } catch (err) {

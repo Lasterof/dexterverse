@@ -43,8 +43,12 @@ export async function GET(request) {
     if (range) {
       // HTTP 206 Partial Content for video seeking
       const parts = range.replace(/bytes=/, '').split('-');
-      const start = parseInt(parts[0], 10);
-      const end = parts[1] ? parseInt(parts[1], 10) : fileSize - 1;
+      // "bytes=-N" means the last N bytes; clamp the end, refuse nonsense with 416
+      const start = parts[0] === '' ? Math.max(0, fileSize - parseInt(parts[1], 10)) : parseInt(parts[0], 10);
+      const end = parts[0] !== '' && parts[1] ? Math.min(parseInt(parts[1], 10), fileSize - 1) : fileSize - 1;
+      if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || start > end || start >= fileSize) {
+        return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${fileSize}` } });
+      }
       const chunksize = end - start + 1;
 
       const nodeStream = fs.createReadStream(filePath, { start, end });

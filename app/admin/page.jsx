@@ -51,9 +51,7 @@ export default function AdminUsersPage() {
     setLoading(true);
     setError('');
     try {
-      const token = typeof window !== 'undefined' ? localStorage.getItem('dexterverse_token') : null;
       const res = await fetch('/api/admin/users', {
-        headers: token ? { 'Authorization': `Bearer ${token}` } : {}
       });
 
       if (!res.ok) {
@@ -85,10 +83,8 @@ export default function AdminUsersPage() {
     if (!confirm(`Вы действительно хотите удалить аккаунт ${userEmail}?`)) return;
     setActionLoading(true);
     try {
-      const token = typeof window !== 'undefined' ? localStorage.getItem('dexterverse_token') : null;
       const res = await fetch(`/api/admin/users?userId=${encodeURIComponent(userId)}`, {
         method: 'DELETE',
-        headers: token ? { 'Authorization': `Bearer ${token}` } : {}
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Ошибка удаления');
@@ -103,12 +99,10 @@ export default function AdminUsersPage() {
   const handleToggleVerify = async (userId) => {
     setActionLoading(true);
     try {
-      const token = typeof window !== 'undefined' ? localStorage.getItem('dexterverse_token') : null;
       const res = await fetch('/api/admin/users', {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
         },
         body: JSON.stringify({ userId, action: 'toggle-verified' })
       });
@@ -126,12 +120,10 @@ export default function AdminUsersPage() {
     if (!confirm('Изменить статус администратора для этого пользователя?')) return;
     setActionLoading(true);
     try {
-      const token = typeof window !== 'undefined' ? localStorage.getItem('dexterverse_token') : null;
       const res = await fetch('/api/admin/users', {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
         },
         body: JSON.stringify({ userId, action: 'toggle-admin' })
       });

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { verifyEmailCode, verifyEmailToken, createSessionToken } from '@/lib/db';
+import { verifyEmailCode, verifyEmailToken, createSessionToken, SESSION_COOKIE } from '@/lib/db';
 import { rateLimit, getClientIp } from '@/lib/rateLimit';
 
 export const dynamic = 'force-dynamic';
@@ -20,14 +20,8 @@ export async function POST(request) {
     const user = verifyEmailCode(email, code);
     const token = createSessionToken(user.id);
 
-    const response = NextResponse.json({ user, token, success: true });
-    response.cookies.set('dexterverse_session', token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 365 * 10
-    });
+    const response = NextResponse.json({ user, success: true });
+    response.cookies.set('dexterverse_session', token, SESSION_COOKIE);
 
     return response;
   } catch (error) {
@@ -49,13 +43,7 @@ export async function GET(request) {
     const sessionToken = createSessionToken(user.id);
 
     const redirectResponse = NextResponse.redirect(new URL('/?verified=1', request.url));
-    redirectResponse.cookies.set('dexterverse_session', sessionToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 365 * 10
-    });
+    redirectResponse.cookies.set('dexterverse_session', sessionToken, SESSION_COOKIE);
 
     return redirectResponse;
   } catch (error) {
