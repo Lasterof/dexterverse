@@ -101,9 +101,12 @@ export default function HeroSection({ series, franchiseItem, onWatchClick, onTra
               </>
             )}
             {series.rating && (
-              <span className="flex items-center gap-1 text-[#f5c518] font-bold">
-                <Star className="w-3.5 h-3.5 fill-[#f5c518]" />
-                {series.rating}
+              <span className="flex items-center gap-1.5 font-bold" title={`Рейтинг IMDb: ${series.rating}/10`}>
+                <span className="px-1.5 py-0.5 rounded bg-[#f5c518] text-black text-[10px] font-black leading-none tracking-wider">IMDb</span>
+                <span className="flex items-center gap-1 text-[#f5c518]">
+                  <Star className="w-3.5 h-3.5 fill-[#f5c518]" />
+                  {series.rating}
+                </span>
               </span>
             )}
           </div>

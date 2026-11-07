@@ -143,7 +143,8 @@ export default function SeasonEpisodeSelector({
 
                 <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1.5">
                   {ep.vote_average ? (
-                    <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/65 backdrop-blur-sm text-[10px] font-bold text-white">
+                    <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/65 backdrop-blur-sm text-[10px] font-bold text-white" title="Рейтинг серии на IMDb">
+                      <span className="text-[8px] font-black text-[#f5c518] tracking-wider">IMDb</span>
                       <Star className="w-2.5 h-2.5 fill-[#f5c518] text-[#f5c518]" />
                       {Number(ep.vote_average).toFixed(1)}
                     </span>

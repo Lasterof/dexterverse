@@ -46,8 +46,11 @@ export default function FranchiseBanner({ seriesList = [], seriesData = {}, curr
 
                 {data.rating && (
                   <span className="absolute bottom-2.5 left-2.5 flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/70 backdrop-blur-sm text-[11px] font-bold text-white">
-                    <Star className="w-3 h-3 fill-[#f5c518] text-[#f5c518]" />
-                    {data.rating}
+                    <span className="px-1 py-0.2 rounded bg-[#f5c518] text-black text-[9px] font-black leading-tight tracking-wider">IMDb</span>
+                    <span className="flex items-center gap-0.5 text-[#f5c518]">
+                      <Star className="w-3 h-3 fill-[#f5c518]" />
+                      {data.rating}
+                    </span>
                   </span>
                 )}
 
