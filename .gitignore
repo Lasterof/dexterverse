@@ -41,3 +41,9 @@ public/videos/*
 
 # telegram admin bot secrets
 .env.bot
+
+# scratch files
+scratch/
+data/*.json
+data/*.bak
+
