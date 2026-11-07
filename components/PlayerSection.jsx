@@ -341,6 +341,7 @@ export default function PlayerSection({
               onEpisodeChange={onEpisodeChange}
               onSeasonChange={onSeasonChange}
               onPlay={reportPlay}
+              onUnplayable={() => setActiveServer('dexter_mirror')}
             />
           ) : (
             <iframe

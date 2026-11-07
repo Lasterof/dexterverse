@@ -19,13 +19,16 @@ export default function DexterNativePlayer({
   onVoiceChange,
   onEpisodeChange,
   onSeasonChange,
-  onPlay
+  onPlay,
+  onUnplayable
 }) {
   const containerRef = useRef(null);
   const artInstanceRef = useRef(null);
   const hlsInstanceRef = useRef(null);
   const onPlayRef = useRef(onPlay);
   onPlayRef.current = onPlay;
+  const onUnplayableRef = useRef(onUnplayable);
+  onUnplayableRef.current = onUnplayable;
 
   const [loading, setLoading] = useState(true);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -386,6 +389,12 @@ export default function DexterNativePlayer({
             player.hls = hls;
             hlsInstanceRef.current = hls;
 
+            // The upstream CDN refuses direct segment URLs (410) for some episodes;
+            // its own player (Server 2) still plays them, so hand over instead of hanging.
+            hls.on(window.Hls.Events.ERROR, (_, data) => {
+              if (data.fatal && onUnplayableRef.current) onUnplayableRef.current();
+            });
+
             hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
               const tracks = hls.audioTracks || [];
               let targetIdx = 0;
@@ -408,6 +417,7 @@ export default function DexterNativePlayer({
               hls.destroy();
             });
           } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+            video.addEventListener('error', () => onUnplayableRef.current && onUnplayableRef.current(), { once: true });
             video.src = url;
           } else {
             player.notice.show = 'HLS не поддерживается браузером';
