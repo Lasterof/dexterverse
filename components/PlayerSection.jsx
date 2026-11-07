@@ -6,6 +6,7 @@ import { getPlayerServers } from '@/lib/player';
 import DexterNativePlayer from '@/components/DexterNativePlayer';
 import PlayerControls, { DEXTER_VOICES } from '@/components/PlayerControls';
 import { getAvailableVoices, isSeasonReleased, getDefaultVoice, getEpisodeStatus } from '@/lib/voices';
+import { getLastSeriesState, saveSeriesState } from '@/lib/watchHistory';
 
 function sendPlayEvent(payloadObj) {
   try {
@@ -46,7 +47,18 @@ export default function PlayerSection({
   trailerSignal = 0,
   poster = ''
 }) {
-  const [selectedVoice, setSelectedVoice] = useState(() => getDefaultVoice(seriesSlug, selectedSeason));
+  const [selectedVoice, setSelectedVoice] = useState(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const p = new URLSearchParams(window.location.search);
+        const v = (p.get('voice') || p.get('v') || '').toLowerCase().trim();
+        if (v && DEXTER_VOICES.some(item => item.id === v)) return v;
+        const saved = getLastSeriesState(seriesSlug);
+        if (saved?.voice && DEXTER_VOICES.some(item => item.id === saved.voice)) return saved.voice;
+      } catch {}
+    }
+    return getDefaultVoice(seriesSlug, selectedSeason);
+  });
   const [uploadedVoices, setUploadedVoices] = useState(null);
   const [activeServer, setActiveServer] = useState('dexter_clean');
   const [showTrailer, setShowTrailer] = useState(false);
@@ -65,6 +77,19 @@ export default function PlayerSection({
   const currentServerObj = servers.find((s) => s.id === activeServer) || servers[0];
   const currentVoiceObj = DEXTER_VOICES.find((v) => v.id === selectedVoice) || DEXTER_VOICES[0];
 
+  const handleVoiceChange = (newVoice) => {
+    if (!newVoice) return;
+    setSelectedVoice(newVoice);
+    saveSeriesState(seriesSlug, { season: selectedSeason, episode: selectedEpisode, voice: newVoice });
+    if (typeof window !== 'undefined') {
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.set('voice', newVoice);
+        window.history.replaceState(null, '', u.pathname + u.search);
+      } catch {}
+    }
+  };
+
   const trailerUrl = trailerKey
     ? `https://www.youtube-nocookie.com/embed/${trailerKey}?autoplay=1&rel=0`
     : null;
@@ -77,10 +102,15 @@ export default function PlayerSection({
         const v = (p.get('voice') || p.get('v') || '').toLowerCase().trim();
         if (v && DEXTER_VOICES.some(item => item.id === v)) {
           setSelectedVoice(v);
+        } else {
+          const saved = getLastSeriesState(seriesSlug);
+          if (saved?.voice && DEXTER_VOICES.some(item => item.id === saved.voice)) {
+            setSelectedVoice(saved.voice);
+          }
         }
       } catch {}
     }
-  }, []);
+  }, [seriesSlug]);
 
   // Hero "Трейлер" button
   useEffect(() => {
@@ -96,9 +126,14 @@ export default function PlayerSection({
         const data = await res.json();
         if (active && data.success && Array.isArray(data.voices) && data.voices.length > 0) {
           setUploadedVoices(data.voices);
-          // If current voice is not among uploaded voices, switch to the first uploaded voice
+          // If current voice is not among uploaded voices, check saved voice or fallback
           if (!data.voices.includes(selectedVoice)) {
-            setSelectedVoice(data.voices[0]);
+            const saved = getLastSeriesState(seriesSlug);
+            if (saved?.voice && data.voices.includes(saved.voice)) {
+              setSelectedVoice(saved.voice);
+            } else {
+              setSelectedVoice(data.voices[0]);
+            }
           }
         }
       } catch (err) {
@@ -113,7 +148,12 @@ export default function PlayerSection({
   useEffect(() => {
     const available = getAvailableVoices(seriesSlug, selectedSeason, uploadedVoices);
     if (available.length > 0 && !available.some((v) => v.id === selectedVoice)) {
-      setSelectedVoice(available[0].id);
+      const saved = getLastSeriesState(seriesSlug);
+      if (saved?.voice && available.some(v => v.id === saved.voice)) {
+        setSelectedVoice(saved.voice);
+      } else {
+        setSelectedVoice(available[0].id);
+      }
     }
   }, [seriesSlug, selectedSeason, uploadedVoices, selectedVoice]);
 
@@ -235,7 +275,7 @@ export default function PlayerSection({
             selectedEpisode={selectedEpisode}
             onEpisodeSelect={(ep) => onEpisodeChange?.(selectedSeason, ep)}
             selectedVoice={selectedVoice}
-            onVoiceSelect={setSelectedVoice}
+            onVoiceSelect={handleVoiceChange}
             voiceDisabled={activeServer !== 'dexter_clean' || showTrailer}
             uploadedVoices={uploadedVoices}
           />
@@ -297,7 +337,7 @@ export default function PlayerSection({
               seasons={seasons}
               voice={selectedVoice}
               poster={poster}
-              onVoiceChange={setSelectedVoice}
+              onVoiceChange={handleVoiceChange}
               onEpisodeChange={onEpisodeChange}
               onSeasonChange={onSeasonChange}
               onPlay={reportPlay}

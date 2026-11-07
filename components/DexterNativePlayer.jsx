@@ -542,7 +542,8 @@ export default function DexterNativePlayer({
             episode,
             art.currentTime,
             art.duration,
-            `${title} — ${season} сезон, ${episode} серия`
+            `${title} — ${season} сезон, ${episode} серия`,
+            voice
           );
         }
       });
@@ -554,7 +555,8 @@ export default function DexterNativePlayer({
           episode,
           art.duration,
           art.duration,
-          `${title} — ${season} сезон, ${episode} серия`
+          `${title} — ${season} сезон, ${episode} серия`,
+          voice
         );
       });
 

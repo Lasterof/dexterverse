@@ -13,6 +13,7 @@ import HarrysCodeModal from '@/components/HarrysCodeModal';
 import { FRANCHISE_INFO } from '@/data/dexterExtra';
 import dexterData from '@/data/dexterSeries.json';
 import { pathForSeries } from '@/lib/seo';
+import { getLastSeriesState, saveSeriesState } from '@/lib/watchHistory';
 
 const REVERSE_URL_MAP = {
   'dexter': 'dexter',
@@ -45,8 +46,8 @@ export default function DexterView({ initialSlug = 'dexter' }) {
       if (typeof window !== 'undefined') {
         const params = new URLSearchParams(window.location.search);
         const sParam = params.get('series') || params.get('serial');
-        const seasonNum = parseInt(params.get('s') || params.get('season') || '', 10);
-        const episodeNum = parseInt(params.get('e') || params.get('episode') || '', 10);
+        let seasonNum = parseInt(params.get('s') || params.get('season') || '', 10);
+        let episodeNum = parseInt(params.get('e') || params.get('episode') || '', 10);
         
         // The page itself already knows its series (clean path). Legacy
         // "/?series=…" links on the home page are still understood.
@@ -57,12 +58,25 @@ export default function DexterView({ initialSlug = 'dexter' }) {
           if (startSlug !== initialSlug) setCurrentSlug(startSlug);
         }
 
-        if (!isNaN(seasonNum) && seasonNum > 0) {
-          setSelectedSeason(seasonNum);
+        // Restore last watched state if season/episode are not in URL
+        const saved = getLastSeriesState(startSlug);
+        if (isNaN(seasonNum) || seasonNum < 1) {
+          if (saved?.season) seasonNum = Number(saved.season);
         }
-        if (!isNaN(episodeNum) && episodeNum > 0) setSelectedEpisode(episodeNum);
+        if (isNaN(episodeNum) || episodeNum < 1) {
+          if (saved?.episode) episodeNum = Number(saved.episode);
+        }
 
-        // Normalise the address bar to the series' clean URL (keeps ?s=&e=)
+        const finalSeason = !isNaN(seasonNum) && seasonNum > 0 ? seasonNum : 1;
+        const finalEpisode = !isNaN(episodeNum) && episodeNum > 0 ? episodeNum : 1;
+
+        setSelectedSeason(finalSeason);
+        setSelectedEpisode(finalEpisode);
+
+        // Save active state
+        saveSeriesState(startSlug, { season: finalSeason, episode: finalEpisode });
+
+        // Normalise the address bar to the series' clean URL (keeps ?season=&episode=)
         const title = getSeriesTitle(startSlug);
         document.title = startSlug === 'dexter'
           ? 'Dexter смотреть без рекламы в озвучке TVShows'
@@ -72,6 +86,13 @@ export default function DexterView({ initialSlug = 'dexter' }) {
         newUrl.pathname = pathForSeries(startSlug);
         newUrl.searchParams.delete('series');
         newUrl.searchParams.delete('serial');
+        newUrl.searchParams.delete('s');
+        newUrl.searchParams.delete('e');
+        newUrl.searchParams.set('season', finalSeason);
+        newUrl.searchParams.set('episode', finalEpisode);
+        if (saved?.voice && !newUrl.searchParams.has('voice')) {
+          newUrl.searchParams.set('voice', saved.voice);
+        }
         window.history.replaceState(null, '', newUrl.pathname + newUrl.search);
       }
     } catch {}
@@ -83,9 +104,13 @@ export default function DexterView({ initialSlug = 'dexter' }) {
   const handleSelectSeries = (slug) => {
     if (!dexterData[slug]) return;
     setCurrentSlug(slug);
-    const targetSeason = 1;
+
+    const saved = getLastSeriesState(slug);
+    const targetSeason = saved?.season ? Number(saved.season) : 1;
+    const targetEpisode = saved?.episode ? Number(saved.episode) : 1;
     setSelectedSeason(targetSeason);
-    setSelectedEpisode(1);
+    setSelectedEpisode(targetEpisode);
+    saveSeriesState(slug, { season: targetSeason, episode: targetEpisode });
 
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -98,8 +123,12 @@ export default function DexterView({ initialSlug = 'dexter' }) {
         const newUrl = new URL(window.location.href);
         newUrl.pathname = pathForSeries(slug);
         newUrl.searchParams.delete('series');
+        newUrl.searchParams.delete('serial');
         newUrl.searchParams.delete('s');
         newUrl.searchParams.delete('e');
+        newUrl.searchParams.set('season', targetSeason);
+        newUrl.searchParams.set('episode', targetEpisode);
+        if (saved?.voice) newUrl.searchParams.set('voice', saved.voice);
         window.history.replaceState(null, '', newUrl.pathname + newUrl.search);
 
         // Immediate real-time tracking for series switch
@@ -126,12 +155,30 @@ export default function DexterView({ initialSlug = 'dexter' }) {
   const handleSelectSeason = (seasonNum) => {
     setSelectedSeason(seasonNum);
     setSelectedEpisode(1);
+    saveSeriesState(currentSlug, { season: seasonNum, episode: 1 });
+    if (typeof window !== 'undefined') {
+      try {
+        const newUrl = new URL(window.location.href);
+        newUrl.searchParams.set('season', seasonNum);
+        newUrl.searchParams.set('episode', 1);
+        window.history.replaceState(null, '', newUrl.pathname + newUrl.search);
+      } catch {}
+    }
   };
 
   // Handle selecting an episode
   const handleSelectEpisode = (seasonNum, episodeNum) => {
     setSelectedSeason(seasonNum);
     setSelectedEpisode(episodeNum);
+    saveSeriesState(currentSlug, { season: seasonNum, episode: episodeNum });
+    if (typeof window !== 'undefined') {
+      try {
+        const newUrl = new URL(window.location.href);
+        newUrl.searchParams.set('season', seasonNum);
+        newUrl.searchParams.set('episode', episodeNum);
+        window.history.replaceState(null, '', newUrl.pathname + newUrl.search);
+      } catch {}
+    }
 
     if (typeof window !== 'undefined') {
       try {
