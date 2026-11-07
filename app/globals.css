@@ -22,9 +22,10 @@
   box-sizing: border-box;
 }
 
-/* Desktop sleek scaling (KinoNova) */
+/* Desktop sleek scaling (KinoNova). Not on admin pages: CSS zoom breaks the
+   pointer math of canvas/SVG widgets (the analytics chart picked the wrong day). */
 @media (min-width: 1025px) {
-  html { zoom: 0.9; }
+  html:not(:has([data-no-zoom])) { zoom: 0.9; }
   @supports not (zoom: 0.9) {
     html { font-size: 90%; }
   }

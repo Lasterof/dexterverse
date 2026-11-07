@@ -5,5 +5,5 @@ export const metadata = {
 };
 
 export default function AdminLayout({ children }) {
-  return children;
+  return <div data-no-zoom>{children}</div>;
 }

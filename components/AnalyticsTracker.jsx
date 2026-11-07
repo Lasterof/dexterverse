@@ -38,10 +38,23 @@ function AnalyticsTrackerContent() {
           .replace(/^Открыто:\s*/i, '')
           .trim();
 
+        // Where the visitor came from: sent once per browser session
+        let ref = '';
+        let utm = '';
+        try {
+          if (!sessionStorage.getItem('dv_src')) {
+            sessionStorage.setItem('dv_src', '1');
+            ref = document.referrer || '';
+            utm = searchParams?.get('utm_source') || '';
+          }
+        } catch {}
+
         const payload = JSON.stringify({
           type: 'view',
           url: currentFull,
-          title: cleanTitle || 'Декстер (Оригинал)'
+          title: cleanTitle || 'Декстер (Оригинал)',
+          ref,
+          utm
         });
 
         if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {

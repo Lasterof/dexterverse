@@ -107,10 +107,11 @@ export default function PlayerSection({
       mediaId: seriesSlug,
       mediaType: 'tv',
       server: activeServer,
+      voice: activeServer === 'dexter_clean' ? selectedVoice : null,
       season: selectedSeason,
       episode: selectedEpisode
     });
-  }, [seriesSlug, selectedSeason, selectedEpisode, activeServer, title]);
+  }, [seriesSlug, selectedSeason, selectedEpisode, activeServer, selectedVoice, title]);
 
   // Iframe servers: the clean-player shield posts {event:'play'} to the parent
   useEffect(() => {
