@@ -44,7 +44,7 @@ export default function Header({
               Dexter<span className="text-[#e50938]">Verse</span>
             </span>
             <span className="hidden sm:inline text-[10px] font-[700] text-[#e50938] border border-[#e50938] px-1.5 py-0.5 rounded tracking-wide leading-none uppercase">
-              TVShows
+              Fan
             </span>
           </button>
 

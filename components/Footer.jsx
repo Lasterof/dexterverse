@@ -21,7 +21,7 @@ export default function Footer({ onSelectSeries }) {
                 Dexter<span className="text-[#e50938]">Verse</span>
               </span>
               <span className="text-[10px] font-[700] text-[#e50938] border border-[#e50938] px-1.5 py-0.5 rounded tracking-wide leading-none uppercase">
-                TVShows
+                Fan
               </span>
             </div>
             <p className="text-xs text-[#8a8d98] leading-relaxed max-w-md">
