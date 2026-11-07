@@ -1,51 +1,28 @@
-import dexterData from '@/data/dexterSeries.json';
-import { INFO_PAGES } from '@/lib/site';
+import { INFO_PAGES, SITE_URL } from '@/lib/site';
+import { EXTRA_SERIES_SLUGS, pathForSeries } from '@/lib/seo';
 
 export const dynamic = 'force-static';
 
+// Only real pages. Episodes are not separate pages (they are "?s=&e=" states of a
+// series page), listing 140+ near-identical URLs made search engines treat them
+// as duplicates of the home page.
 export default function sitemap() {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://dexterverse.online';
-  const currentDate = new Date().toISOString();
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || SITE_URL;
+  const lastModified = new Date().toISOString();
 
-  const entries = [
-    // Main Landing Page
-    {
-      url: `${baseUrl}/`,
-      lastModified: currentDate,
-      changeFrequency: 'daily',
-      priority: 1.0,
-    },
+  return [
+    { url: `${baseUrl}/`, lastModified, changeFrequency: 'weekly', priority: 1.0 },
+    ...EXTRA_SERIES_SLUGS.map((slug) => ({
+      url: `${baseUrl}${pathForSeries(slug)}`,
+      lastModified,
+      changeFrequency: 'weekly',
+      priority: 0.9
+    })),
+    ...INFO_PAGES.map((p) => ({
+      url: `${baseUrl}${p.href}`,
+      lastModified,
+      changeFrequency: 'monthly',
+      priority: 0.3
+    }))
   ];
-
-  INFO_PAGES.forEach((p) => {
-    entries.push({ url: `${baseUrl}${p.href}`, lastModified: currentDate, changeFrequency: 'monthly', priority: 0.3 });
-  });
-
-  // Franchise Series Pages
-  Object.keys(dexterData).forEach((slug) => {
-    const series = dexterData[slug];
-    entries.push({
-      url: `${baseUrl}/?series=${slug}`,
-      lastModified: currentDate,
-      changeFrequency: 'daily',
-      priority: slug === 'dexter' ? 0.95 : 0.9,
-    });
-
-    // Seasons & Episodes
-    if (series.seasons) {
-      Object.keys(series.seasons).forEach((seasonNum) => {
-        const episodes = series.seasons[seasonNum] || [];
-        episodes.forEach((ep) => {
-          entries.push({
-            url: `${baseUrl}/?series=${slug}&s=${seasonNum}&e=${ep.episode_number}`,
-            lastModified: currentDate,
-            changeFrequency: 'weekly',
-            priority: 0.8,
-          });
-        });
-      });
-    }
-  });
-
-  return entries;
 }

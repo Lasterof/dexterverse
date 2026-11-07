@@ -77,6 +77,8 @@ function isBot(ua = '') {
 
 function seriesOfEvent(e) {
   if (e.type === 'play' && e.mediaId && SERIES_NAMES[e.mediaId]) return e.mediaId;
+  const pathMatch = /^\/(new-blood|original-sin|resurrection)(?:[/?#]|$)/.exec(e.url || '');
+  if (pathMatch) return pathMatch[1];
   const m = /[?&]series=([\w-]+)/.exec(e.url || '');
   if (m && URL_TO_SLUG[m[1]]) return URL_TO_SLUG[m[1]];
   return 'dexter';

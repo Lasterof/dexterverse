@@ -9,6 +9,14 @@ const nextConfig = {
       { protocol: 'https', hostname: 'images.unsplash.com' }
     ],
   },
+  // Old "/?series=…" links -> clean, indexable URLs
+  async redirects() {
+    return [
+      { source: '/', has: [{ type: 'query', key: 'series', value: 'new-blood' }], destination: '/new-blood', permanent: true },
+      { source: '/', has: [{ type: 'query', key: 'series', value: 'original-sin' }], destination: '/original-sin', permanent: true },
+      { source: '/', has: [{ type: 'query', key: 'series', value: 'resurrection' }], destination: '/resurrection', permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

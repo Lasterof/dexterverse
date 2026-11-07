@@ -12,13 +12,7 @@ import Footer from '@/components/Footer';
 import HarrysCodeModal from '@/components/HarrysCodeModal';
 import { FRANCHISE_INFO } from '@/data/dexterExtra';
 import dexterData from '@/data/dexterSeries.json';
-
-const SERIES_URL_MAP = {
-  'dexter': 'dexter-original',
-  'new-blood': 'new-blood',
-  'original-sin': 'original-sin',
-  'resurrection': 'resurrection'
-};
+import { pathForSeries } from '@/lib/seo';
 
 const REVERSE_URL_MAP = {
   'dexter': 'dexter',
@@ -36,9 +30,9 @@ const getSeriesTitle = (slug) => {
   return item ? item.title : 'Декстер (Оригинал)';
 };
 
-export default function DexterView() {
-  const [currentSlug, setCurrentSlug] = useState('dexter');
-  const [selectedSeason, setSelectedSeason] = useState(1);
+export default function DexterView({ initialSlug = 'dexter' }) {
+  const [currentSlug, setCurrentSlug] = useState(initialSlug);
+  const [selectedSeason, setSelectedSeason] = useState(initialSlug === 'resurrection' ? 2 : 1);
   const [selectedEpisode, setSelectedEpisode] = useState(1);
   const [isCodeOpen, setIsCodeOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -54,28 +48,27 @@ export default function DexterView() {
         const seasonNum = parseInt(params.get('s') || params.get('season') || '', 10);
         const episodeNum = parseInt(params.get('e') || params.get('episode') || '', 10);
         
-        let initialSlug = 'dexter';
-        if (sParam && REVERSE_URL_MAP[sParam]) {
-          initialSlug = REVERSE_URL_MAP[sParam];
-          setCurrentSlug(initialSlug);
-        } else if (sParam && dexterData[sParam]) {
-          initialSlug = sParam;
-          setCurrentSlug(initialSlug);
+        // The page itself already knows its series (clean path). Legacy
+        // "/?series=…" links on the home page are still understood.
+        let startSlug = initialSlug;
+        if (initialSlug === 'dexter') {
+          if (sParam && REVERSE_URL_MAP[sParam]) startSlug = REVERSE_URL_MAP[sParam];
+          else if (sParam && dexterData[sParam]) startSlug = sParam;
+          if (startSlug !== initialSlug) setCurrentSlug(startSlug);
         }
 
         if (!isNaN(seasonNum) && seasonNum > 0) {
           setSelectedSeason(seasonNum);
-        } else if (initialSlug === 'resurrection') {
+        } else if (startSlug === 'resurrection') {
           setSelectedSeason(2);
         }
         if (!isNaN(episodeNum) && episodeNum > 0) setSelectedEpisode(episodeNum);
 
-        // Update browser tab title and address bar URL
-        const title = getSeriesTitle(initialSlug);
-        document.title = `${title} — смотреть онлайн | DexterVerse`;
-        const urlParam = SERIES_URL_MAP[initialSlug] || initialSlug;
+        // Normalise the address bar to the series' clean URL (keeps ?s=&e=)
         const newUrl = new URL(window.location.href);
-        newUrl.searchParams.set('series', urlParam);
+        newUrl.pathname = pathForSeries(startSlug);
+        newUrl.searchParams.delete('series');
+        newUrl.searchParams.delete('serial');
         window.history.replaceState(null, '', newUrl.pathname + newUrl.search);
       }
     } catch {}
@@ -97,9 +90,9 @@ export default function DexterView() {
       try {
         const title = getSeriesTitle(slug);
         document.title = `${title} — смотреть онлайн | DexterVerse`;
-        const urlParam = SERIES_URL_MAP[slug] || slug;
         const newUrl = new URL(window.location.href);
-        newUrl.searchParams.set('series', urlParam);
+        newUrl.pathname = pathForSeries(slug);
+        newUrl.searchParams.delete('series');
         newUrl.searchParams.delete('s');
         newUrl.searchParams.delete('e');
         window.history.replaceState(null, '', newUrl.pathname + newUrl.search);
@@ -107,7 +100,7 @@ export default function DexterView() {
         // Immediate real-time tracking for series switch
         const payload = JSON.stringify({
           type: 'view',
-          url: `/?series=${urlParam}`,
+          url: pathForSeries(slug),
           title: title
         });
         if (typeof navigator !== 'undefined' && navigator.sendBeacon) {
@@ -139,7 +132,7 @@ export default function DexterView() {
       try {
         const payload = JSON.stringify({
           type: 'view',
-          url: `/?series=${currentSlug}&s=${seasonNum}&e=${episodeNum}`,
+          url: `${pathForSeries(currentSlug)}?s=${seasonNum}&e=${episodeNum}`,
           title: `${currentSeries.name} (Сезон ${seasonNum}, Серия ${episodeNum})`,
           season: seasonNum,
           episode: episodeNum
