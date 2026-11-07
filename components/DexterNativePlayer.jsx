@@ -344,7 +344,7 @@ export default function DexterNativePlayer({
           }
         }
       ],
-      miniProgressBar: true,
+      miniProgressBar: false,
       autoPlayback: true,
       hotkey: true,
       icons: {
@@ -655,6 +655,13 @@ export default function DexterNativePlayer({
           height: 0 !important;
         }
 
+        /* Suppress mini progress bar (thin red bottom line) completely */
+        .art-video-player.art-mini-progress-bar .art-bottom,
+        .art-video-player:not(.art-control-show) .art-bottom {
+          opacity: 0 !important;
+          pointer-events: none !important;
+        }
+
         .art-video-player .art-subtitle,
         .art-subtitle {
           font-size: clamp(24px, 2.5vw, 36px) !important;
@@ -669,12 +676,22 @@ export default function DexterNativePlayer({
             -1px 1px 0 #000,
             1px 1px 0 #000 !important;
           padding: 0 5% !important;
+          bottom: 26px !important;
+          transition: bottom 0.25s ease !important;
+        }
+
+        .art-video-player.art-control-show .art-subtitle {
           bottom: calc(var(--art-control-height, 50px) + 20px) !important;
         }
 
         .art-video-player.art-fullscreen .art-subtitle,
         .art-video-player.art-fullscreen-web .art-subtitle {
           font-size: clamp(32px, 3.2vw, 48px) !important;
+          bottom: 34px !important;
+        }
+
+        .art-video-player.art-fullscreen.art-control-show .art-subtitle,
+        .art-video-player.art-fullscreen-web.art-control-show .art-subtitle {
           bottom: 75px !important;
         }
 

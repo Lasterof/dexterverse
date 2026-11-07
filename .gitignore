@@ -46,4 +46,5 @@ public/videos/*
 scratch/
 data/*.json
 data/*.bak
+data/backups/
 
