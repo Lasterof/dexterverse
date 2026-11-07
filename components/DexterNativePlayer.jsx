@@ -171,6 +171,10 @@ export default function DexterNativePlayer({
           if (item.url && artInstanceRef.current?.subtitle) {
             artInstanceRef.current.subtitle.switch(item.url, { 
               name: item.html,
+              escape: false,
+              onVttLoad: function (vtt) {
+                return (vtt || '').replace(/<\/?(?:i|b|u|em|strong|font)(?:\s+[^>]*)?>/gi, '');
+              },
               style: {
                 color: '#ffffff',
                 fontSize: '33px',
@@ -279,6 +283,10 @@ export default function DexterNativePlayer({
     artConfig.subtitle = {
       url: activeSubUrl || '',
       type: 'vtt',
+      escape: false,
+      onVttLoad: function (vtt) {
+        return (vtt || '').replace(/<\/?(?:i|b|u|em|strong|font)(?:\s+[^>]*)?>/gi, '');
+      },
       style: {
         color: '#ffffff',
         fontSize: '33px',
