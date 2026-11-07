@@ -51,6 +51,19 @@ export async function GET(request) {
                 }
               }
 
+              // Auto-detect any static subtitles files on disk
+              try {
+                const subDir = '/var/www/dexterverse_data/subtitles';
+                const diskRu = path.join(subDir, `${series}_${season}_${episode}_ru.vtt`);
+                const diskEn = path.join(subDir, `${series}_${season}_${episode}_en.vtt`);
+                if (fs.existsSync(diskRu) && !ccList.some(c => c.url?.includes(`${series}_${season}_${episode}_ru`))) {
+                  ccList.unshift({ lang: 'Русские субтитры', url: `/subtitles/${series}_${season}_${episode}_ru.vtt` });
+                }
+                if (fs.existsSync(diskEn) && !ccList.some(c => c.url?.includes(`${series}_${season}_${episode}_en`))) {
+                  ccList.push({ lang: 'English Subtitles', url: `/subtitles/${series}_${season}_${episode}_en.vtt` });
+                }
+              } catch {}
+
               return NextResponse.json({
                 success: true,
                 source: 'telegram',

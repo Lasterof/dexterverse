@@ -160,14 +160,19 @@ export default function DexterNativePlayer({
     // 2. Масштаб
     // 3. Скорость
     // 4. Качество
+    const isOrigVoice = voice === 'original';
     const settingsList = [
       {
         html: 'Субтитры',
         width: 250,
-        tooltip: hasCc ? (defaultSub?.lang || 'Русские') : 'Выкл',
+        tooltip: isOrigVoice && hasCc ? 'Русские' : (hasCc ? 'Выкл' : 'Выкл'),
         selector: [
-          { default: true, html: 'Выключено', url: '' },
-          ...(hasCc ? allCc.map(c => ({ default: false, html: c.lang || c.title || 'Субтитры', url: c.url })) : [
+          { default: !isOrigVoice, html: 'Выключено', url: '' },
+          ...(hasCc ? allCc.map((c, idx) => ({ 
+            default: isOrigVoice && (idx === 0 || c.lang.toLowerCase().includes('рус')), 
+            html: c.lang || c.title || 'Субтитры', 
+            url: c.url 
+          })) : [
             { default: false, html: 'English Subtitles (AI)', url: `/api/subtitles?imdb=${encodeURIComponent(imdbId)}&season=${season}&episode=${episode}` }
           ])
         ],
@@ -249,6 +254,19 @@ export default function DexterNativePlayer({
       playbackRate: false, // Перенесено в настройки
       aspectRatio: false,  // Перенесено в настройки
       settings: settingsList,
+      controls: [
+        {
+          position: 'right',
+          html: `<span style="font-weight:900;font-size:10px;padding:2px 6px;border-radius:4px;border:1px solid rgba(255,255,255,0.4);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;line-height:1.2;">CC</span>`,
+          tooltip: 'Субтитры (вкл/выкл)',
+          click: function () {
+            if (artInstanceRef.current?.subtitle) {
+              artInstanceRef.current.subtitle.show = !artInstanceRef.current.subtitle.show;
+              artInstanceRef.current.notice.show = artInstanceRef.current.subtitle.show ? 'Субтитры включены' : 'Субтитры выключены';
+            }
+          }
+        }
+      ],
       miniProgressBar: true,
       autoPlayback: true,
       hotkey: true,
@@ -258,18 +276,17 @@ export default function DexterNativePlayer({
       }
     };
 
-    if (subtitleUrl) {
-      artConfig.subtitle = {
-        url: subtitleUrl,
-        type: 'vtt',
-        style: {
-          color: '#ffffff',
-          fontSize: '20px',
-          textShadow: '0 2px 4px rgba(0,0,0,0.9)'
-        },
-        encoding: 'utf-8'
-      };
-    }
+    const activeSubUrl = (hasCc ? (isOrigVoice ? (allCc.find(c => c.lang?.toLowerCase().includes('рус'))?.url || allCc[0]?.url) : allCc[0]?.url) : (subtitleUrl || ''));
+    artConfig.subtitle = {
+      url: activeSubUrl || '',
+      type: 'vtt',
+      style: {
+        color: '#ffffff',
+        fontSize: '22px',
+        textShadow: '0 2px 6px rgba(0,0,0,0.95), 0 0 2px rgba(0,0,0,1)'
+      },
+      encoding: 'utf-8'
+    };
 
     if (isHls) {
       artConfig.customType = {
@@ -327,6 +344,9 @@ export default function DexterNativePlayer({
       art.on('ready', () => {
         if (art.template?.$state) {
           art.template.$state.remove();
+        }
+        if (art.subtitle) {
+          art.subtitle.show = Boolean(isOrigVoice && hasCc);
         }
       });
 

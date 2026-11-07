@@ -159,10 +159,10 @@ export default function PlayerSection({
         theatreMode ? 'fixed inset-0 z-[60] bg-black/95 p-3 sm:p-8 overflow-y-auto' : 'relative'
       }`}
     >
-      <div className={`${theatreMode ? 'max-w-6xl mx-auto' : 'w-full'} kn-surface rounded-3xl overflow-hidden`}>
+      <div className={`${theatreMode ? 'max-w-6xl mx-auto' : 'w-full'} kn-surface rounded-3xl relative z-20`}>
 
         {/* Header: title + season/episode + voice + server tabs */}
-        <div className="p-4 sm:p-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-white/[0.04]">
+        <div className="relative z-40 p-4 sm:p-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-white/[0.04]">
           <div className="flex flex-wrap items-center gap-3 min-w-0">
             <span className="kn-section-icon"><Play className="w-4 h-4 fill-current" /></span>
             <div className="min-w-0 mr-1">
@@ -251,13 +251,14 @@ export default function PlayerSection({
                 <ChevronDown className={`w-3.5 h-3.5 text-[#8a8d98] transition-transform ${voiceMenuOpen ? 'rotate-180' : ''}`} />
               </button>
 
-              {/* Popover Dropdown Menu */}
+              {/* Popover Dropdown Menu (Всплывает наверх или вправо, больше никогда не обрезается) */}
               {voiceMenuOpen && (
-                <div className="absolute left-0 top-full mt-2 w-64 bg-[#12121c] border border-white/10 rounded-2xl shadow-2xl p-1.5 z-50 backdrop-blur-xl">
-                  <div className="px-3 py-1.5 text-[11px] font-bold text-[#8a8d98] uppercase tracking-wider border-b border-white/[0.06] mb-1">
-                    Выбор озвучки
+                <div className="absolute left-0 bottom-full mb-2 w-72 sm:w-80 bg-[#12121c]/98 border border-white/15 rounded-2xl shadow-[0_-12px_40px_rgba(0,0,0,0.85)] p-2 z-[100] backdrop-blur-2xl max-h-80 overflow-y-auto no-scrollbar">
+                  <div className="flex items-center justify-between px-3 py-1.5 text-[11px] font-bold text-[#8a8d98] uppercase tracking-wider border-b border-white/[0.06] mb-1.5">
+                    <span>Выбор озвучки</span>
+                    <span className="text-[10px] text-emerald-400">7 студий</span>
                   </div>
-                  <div className="space-y-0.5">
+                  <div className="space-y-1">
                     {DEXTER_VOICES.map((v) => {
                       const isSelected = selectedVoice === v.id;
                       return (
@@ -271,14 +272,18 @@ export default function PlayerSection({
                           className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs text-left transition-all cursor-pointer ${
                             isSelected
                               ? 'bg-[#e50938] text-white font-bold shadow-md shadow-[#e50938]/30'
-                              : 'text-[#d1d5db] hover:bg-white/[0.06] hover:text-white'
+                              : 'text-[#d1d5db] hover:bg-white/[0.08] hover:text-white'
                           }`}
                         >
-                          <div className="flex items-center gap-2">
-                            {isSelected && <Check className="w-3.5 h-3.5 text-white shrink-0" />}
-                            <span>{v.name}</span>
+                          <div className="flex items-center gap-2 min-w-0">
+                            {isSelected ? (
+                              <Check className="w-3.5 h-3.5 text-white shrink-0" />
+                            ) : (
+                              <span className="w-1.5 h-1.5 rounded-full bg-white/20 shrink-0 ml-1" />
+                            )}
+                            <span className="truncate">{v.name}</span>
                           </div>
-                          <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${
+                          <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold shrink-0 ml-2 ${
                             isSelected ? 'bg-black/30 text-white' : 'bg-white/10 text-[#8a8d98]'
                           }`}>
                             {v.badge}
