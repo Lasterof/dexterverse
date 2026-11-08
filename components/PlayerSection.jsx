@@ -60,7 +60,10 @@ export default function PlayerSection({
     return getDefaultVoice(seriesSlug, selectedSeason);
   });
   const [uploadedVoices, setUploadedVoices] = useState(null);
-  const [activeServer, setActiveServer] = useState('dexter_clean');
+  // shortcut: Original Sin and Dexter seasons 2-8 are not uploaded to our server yet, so they open on the mirror; edit this line as seasons get uploaded.
+  const defaultServer = seriesSlug === 'original-sin' || (seriesSlug === 'dexter' && selectedSeason > 1) ? 'dexter_mirror' : 'dexter_clean';
+  const [activeServer, setActiveServer] = useState(defaultServer);
+  useEffect(() => { setActiveServer(defaultServer); }, [defaultServer]);
   const [showTrailer, setShowTrailer] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [theatreMode, setTheatreMode] = useState(false);
@@ -345,7 +348,6 @@ export default function PlayerSection({
               onPlay={reportPlay}
               autoStartRef={autoStartRef}
               onAutoNext={(s, e) => { autoStartRef.current = true; onEpisodeChange?.(s, e); }}
-              onUnplayable={() => { autoStartRef.current = false; setActiveServer('dexter_mirror'); }}
             />
           ) : (
             <iframe

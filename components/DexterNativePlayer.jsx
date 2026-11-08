@@ -5,6 +5,8 @@ import { RotateCw, AlertCircle, Play, Volume2, Clock } from 'lucide-react';
 import { getEpisodeProgress, saveEpisodeProgress, formatTime } from '@/lib/watchHistory';
 import { isSeasonReleased, getEpisodeStatus, nextEpisode } from '@/lib/voices';
 
+const UNPLAYABLE_MESSAGE = 'Эта серия сейчас не открывается на нашем сервере. Переключитесь на «Сервер 2» в списке серверов.';
+
 export default function DexterNativePlayer({
   title = 'Декстер',
   seriesSlug = 'dexter',
@@ -20,7 +22,6 @@ export default function DexterNativePlayer({
   onEpisodeChange,
   onSeasonChange,
   onPlay,
-  onUnplayable,
   onAutoNext,
   autoStartRef
 }) {
@@ -29,8 +30,7 @@ export default function DexterNativePlayer({
   const hlsInstanceRef = useRef(null);
   const onPlayRef = useRef(onPlay);
   onPlayRef.current = onPlay;
-  const onUnplayableRef = useRef(onUnplayable);
-  onUnplayableRef.current = onUnplayable;
+  const [retryCount, setRetryCount] = useState(0);
   const stopNextCountdownRef = useRef(null);
   const onAutoNextRef = useRef(onAutoNext);
   onAutoNextRef.current = onAutoNext;
@@ -119,7 +119,7 @@ export default function DexterNativePlayer({
     return () => {
       isMounted = false;
     };
-  }, [imdbId, seriesSlug, season, episode, voice]);
+  }, [imdbId, seriesSlug, season, episode, voice, retryCount]);
 
   // 2. Initialize Artplayer instance with custom configuration
   useEffect(() => {
@@ -394,13 +394,13 @@ export default function DexterNativePlayer({
             player.hls = hls;
             hlsInstanceRef.current = hls;
 
-            // The upstream CDN refuses direct segment URLs (410) for some episodes;
-            // its own player (Server 2) still plays them, so hand over instead of hanging.
+            // The upstream CDN refuses direct segment URLs (410) for some episodes. The owner wants
+            // Server 1 to stay on screen, so say so and let the viewer open the mirror themselves.
             hls.on(window.Hls.Events.ERROR, (_, data) => {
               // Only a definitive 410 before playback started: temporary network errors
-              // and mid-episode hiccups keep the native player (retries handle them).
+              // and mid-episode hiccups keep playing (retries handle them).
               const notStarted = video.readyState < 3 && !video.currentTime;
-              if (data.response?.code === 410 && notStarted && onUnplayableRef.current) onUnplayableRef.current();
+              if (data.response?.code === 410 && notStarted) setError(UNPLAYABLE_MESSAGE);
             });
 
             hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
@@ -425,7 +425,7 @@ export default function DexterNativePlayer({
               hls.destroy();
             });
           } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-            video.addEventListener('error', () => onUnplayableRef.current && onUnplayableRef.current(), { once: true });
+            video.addEventListener('error', () => setError(UNPLAYABLE_MESSAGE), { once: true });
             video.src = url;
           } else {
             player.notice.show = 'HLS не поддерживается браузером';
@@ -864,14 +864,14 @@ export default function DexterNativePlayer({
 
       {/* Error Overlay */}
       {error && !loading && (
-        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#09090d] p-6 text-center">
+        <div className="absolute inset-0 z-[1000] flex flex-col items-center justify-center bg-[#09090d] p-6 text-center">
           <AlertCircle className="w-12 h-12 text-[#e50938] mb-3 drop-shadow-[0_0_12px_#e50938]" />
           <h4 className="text-sm font-bold text-white mb-1">Ошибка подключения к видеопотоку</h4>
           <p className="text-xs text-[#8a8d98] max-w-md mb-4">{error}</p>
           <button
             onClick={() => {
-              setLoading(true);
               setError(null);
+              setRetryCount((n) => n + 1);
             }}
             className="px-4 py-2 rounded-xl bg-[#e50938] text-white text-xs font-bold flex items-center gap-2 hover:bg-[#ff1e4d] transition-all cursor-pointer shadow-lg shadow-[#e50938]/30"
           >
