@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Play, Clock, Star, Check, ListVideo, Lock } from 'lucide-react';
+import { Play, Clock, Star, Check, ListVideo, Lock, Search } from 'lucide-react';
+import { searchEpisodes } from '@/lib/search';
 import { getAllProgress } from '@/lib/watchHistory';
 import { img } from '@/lib/img';
 import { isSeasonReleased, getEpisodeStatus } from '@/lib/voices';
@@ -36,9 +37,13 @@ export default function SeasonEpisodeSelector({
   selectedEpisode = 1,
   onSelectEpisode,
   onSelectSeason,
-  backdropFallback = ''
+  backdropFallback = '',
+  allSeries = {}
 }) {
   const [progressMap, setProgressMap] = useState({});
+  const [query, setQuery] = useState('');
+  const searching = query.trim().length >= 2;
+  const results = searching ? searchEpisodes(allSeries, query) : [];
   const tabsRef = useRef(null);
 
   useEffect(() => {
@@ -115,7 +120,54 @@ export default function SeasonEpisodeSelector({
         </div>
       )}
 
-      <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+      <div className="relative mb-5">
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8a8d98] pointer-events-none" />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Поиск серии: название, сюжет или 3x05"
+          aria-label="Поиск по сериям всех сериалов"
+          className="w-full h-11 pl-10 pr-4 rounded-xl bg-[#121218] border border-white/[0.07] focus:border-white/25 outline-none text-base sm:text-sm text-white placeholder:text-[#8a8d98]"
+        />
+      </div>
+
+      {searching && (
+        <div className="space-y-1">
+          {results.length === 0 && <p className="py-6 text-center text-sm text-[#8a8d98]">Ничего не нашлось. Попробуйте другое слово.</p>}
+          {results.map((r) => {
+            const status = getEpisodeStatus(r.slug, r.season, r.episode);
+            return (
+              <a
+                key={`${r.slug}-${r.season}-${r.episode}`}
+                href={episodePath(r.slug, r.season, r.episode)}
+                onClick={(e) => {
+                  setQuery('');
+                  if (r.slug === seriesSlug && status.isReleased && isPlainClick(e)) {
+                    e.preventDefault();
+                    onSelectEpisode(r.season, r.episode);
+                  }
+                }}
+                className="group flex gap-3 p-2 rounded-2xl hover:bg-white/[0.04] transition-colors"
+              >
+                <div className="w-28 sm:w-36 aspect-video shrink-0 rounded-xl overflow-hidden bg-[#121218]">
+                  <EpisodeThumb src={img(r.still_path, 300)} fallback={fallbackThumb} alt="" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[11px] font-semibold text-[#8a8d98]">
+                    {r.seriesName} · {r.season}×{String(r.episode).padStart(2, '0')}
+                    {!status.isReleased && <span className="text-amber-400"> · Выйдет {status.releaseDate}</span>}
+                  </div>
+                  <h3 className="text-sm font-semibold text-white group-hover:text-[#ff4b72] line-clamp-1">{r.name}</h3>
+                  <p className="text-[12px] text-[#8a8d98] line-clamp-2 mt-0.5 leading-relaxed">{r.overview}</p>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      )}
+
+      <div className={`grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 ${searching ? 'hidden' : ''}`}>
         {currentEpisodes.map((ep) => {
           const isPlaying = selectedSeason === ep.season_number && selectedEpisode === ep.episode_number;
           const prog = progressMap[`${seriesSlug}_s${selectedSeason}_e${ep.episode_number}`];

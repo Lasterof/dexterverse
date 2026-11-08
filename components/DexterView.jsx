@@ -313,6 +313,7 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
           onSelectEpisode={handleSelectEpisode}
           onSelectSeason={handleSelectSeason}
           backdropFallback={currentSeries.backdropPath}
+          allSeries={dexterData}
         />
 
         <SeriesDetails series={currentSeries} franchiseItem={franchiseItem} />

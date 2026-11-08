@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { syncProgress, clearLocalProgress } from '@/lib/watchHistory';
 
 const AuthContext = createContext(null);
 
@@ -58,6 +59,19 @@ export function AuthProvider({ children }) {
 
     checkAuth();
   }, []);
+
+  // Keep watch history in the account while signed in
+  useEffect(() => {
+    if (!user?.id) return;
+    syncProgress(user.id, true);
+    const interval = setInterval(() => syncProgress(user.id), 60000);
+    const onHide = () => { if (document.visibilityState === 'hidden') syncProgress(user.id); };
+    document.addEventListener('visibilitychange', onHide);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onHide);
+    };
+  }, [user?.id]);
 
   const openLoginModal = useCallback(() => {
     setAuthModalTab('login');
@@ -164,16 +178,18 @@ export function AuthProvider({ children }) {
   }, []);
 
   const logout = useCallback(async () => {
+    await syncProgress(user?.id);
     try {
       await fetch('/api/auth/logout', { method: 'POST' });
     } catch {}
 
     setUser(null);
+    clearLocalProgress();
     try {
       localStorage.removeItem('dexterverse_token');
       localStorage.removeItem('dexterverse_user');
     } catch {}
-  }, []);
+  }, [user?.id]);
 
   // The server decides who is admin (lib/db.js); never ship admin emails in client JS.
   const isAdmin = Boolean(user && (user.role === 'admin' || user.isAdmin));

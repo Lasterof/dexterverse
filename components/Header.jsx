@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { BookOpen, BarChart2, LogOut, Users, ChevronDown } from 'lucide-react';
+import { BookOpen, BarChart2, LogOut, Users, User, ChevronDown } from 'lucide-react';
 import { useAuth } from '@/components/AuthContext';
 
 export default function Header({
@@ -112,6 +112,9 @@ export default function Header({
                     <div className="text-sm font-bold text-white truncate">{displayName}</div>
                     <div className="text-[11px] text-[#8a8d98] truncate">{user.email}</div>
                   </div>
+                  <Link href="/profile" className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-[#d1d5db] hover:text-white hover:bg-white/[0.05]">
+                    <User className="w-3.5 h-3.5 text-[#e50938]" /> Профиль и история
+                  </Link>
                   {isAdmin && (
                     <>
                       <Link href="/admin/analytics" className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-[#d1d5db] hover:text-white hover:bg-white/[0.05]">

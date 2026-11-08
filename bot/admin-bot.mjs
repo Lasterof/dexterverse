@@ -30,6 +30,8 @@ const ADMIN_IDS = new Set(
 );
 const REPORT_TIME = process.env.REPORT_TIME || '00:05'; // KZ time, report for the previous day
 const API_BASE = (process.env.TELEGRAM_API_BASE || 'https://api.telegram.org').replace(/\/$/, '');
+const CHANNEL_ID = process.env.TELEGRAM_CHANNEL_ID || ''; // announcements are off until this is set
+const SITE_URL = (process.env.SITE_URL || 'https://dexterverse.online').replace(/\/$/, '');
 
 if (!TOKEN) {
   console.error('TELEGRAM_BOT_TOKEN is not set (env or .env.bot). Exiting.');
@@ -45,6 +47,7 @@ if (!(REPORT_H >= 0 && REPORT_H < 24 && REPORT_M >= 0 && REPORT_M < 60)) {
 process.chdir(ROOT);
 const { buildDailyReport, buildTodayReport, buildWeekReport, kzToday, shiftDay } = await import('./report.mjs');
 const { DATA_DIR } = await import('../lib/db.js');
+const { pickNew, announcementText } = await import('./announce.mjs');
 
 const STATE_FILE = path.join(DATA_DIR, 'bot_state.json');
 
@@ -230,6 +233,31 @@ async function maybeSendDaily() {
   }
 }
 
+// ---------- new episode announcements ----------
+let announcing = false;
+async function maybeAnnounce() {
+  if (!CHANNEL_ID || announcing) return;
+  announcing = true;
+  try {
+    const res = await fetch(`${SITE_URL}/api/stream?action=released`, { signal: AbortSignal.timeout(15000) });
+    const { episodes } = await res.json();
+    if (!res.ok || !Array.isArray(episodes)) return;
+
+    // First run: remember what is already out instead of announcing the whole show.
+    if (!Array.isArray(readState().announced)) {
+      if (episodes.length > 0) writeState({ announced: episodes.map((e) => e.id) });
+      return;
+    }
+    for (const ep of pickNew(episodes, readState().announced)) {
+      await tg('sendMessage', { chat_id: CHANNEL_ID, text: announcementText(ep), parse_mode: 'HTML' });
+      writeState({ announced: [...readState().announced, ep.id] }); // a failed send stays unmarked and retries
+      log(`announced episode ${ep.id}`);
+    }
+  } finally {
+    announcing = false;
+  }
+}
+
 // ---------- start ----------
 async function main() {
   const me = await tg('getMe');
@@ -255,6 +283,8 @@ async function main() {
 
   setInterval(() => { maybeSendDaily().catch((e) => log('scheduler error:', e.message)); }, 30000);
   maybeSendDaily().catch((e) => log('scheduler error:', e.message));
+  setInterval(() => { maybeAnnounce().catch((e) => log('announce error:', e.message)); }, 5 * 60000);
+  maybeAnnounce().catch((e) => log('announce error:', e.message));
   await pollLoop();
 }
 

@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
+import { getEpisodeStatus } from '@/lib/voices';
+import { episodePath, findEpisode } from '@/lib/seo';
+import { SITE_URL } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,6 +23,27 @@ export async function GET(request) {
 
     // Action: return uploaded voices for series and season
     const action = searchParams.get('action');
+
+    // Resurrection episodes a viewer can really open: uploaded and past the release gate.
+    // The admin bot polls this, so it follows the site's current code without a restart.
+    if (action === 'released') {
+      const file = ['/var/www/dexterverse_data/telegram_streams.json', path.resolve(process.cwd(), 'data', 'telegram_streams.json')].find((p) => fs.existsSync(p));
+      const slug = 'resurrection';
+      const seasons = file ? JSON.parse(fs.readFileSync(file, 'utf8'))?.[slug] || {} : {};
+      const episodes = Object.entries(seasons).flatMap(([s, eps]) =>
+        Object.entries(eps || {})
+          .filter(([e, data]) => Object.keys(data || {}).some((k) => k !== 'subtitles') && getEpisodeStatus(slug, Number(s), Number(e)).isReleased)
+          .map(([e]) => ({
+            id: `${s}x${e}`,
+            season: Number(s),
+            episode: Number(e),
+            name: findEpisode(slug, s, e)?.name || '',
+            url: `${SITE_URL}${episodePath(slug, s, e)}`
+          }))
+      );
+      return NextResponse.json({ episodes });
+    }
+
     if (action === 'voices') {
       const voicesSet = new Set();
       try {
