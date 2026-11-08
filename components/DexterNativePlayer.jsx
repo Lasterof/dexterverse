@@ -927,7 +927,7 @@ export default function DexterNativePlayer({
       {!isPlaying && !loading && !error && isSeasonReleased(seriesSlug, season) && (
         <div 
           onClick={handleStartPlay}
-          className="absolute inset-0 z-[60] cursor-pointer overflow-hidden transition-all duration-500"
+          className="absolute inset-0 z-[1000] cursor-pointer overflow-hidden transition-all duration-500"
           style={{
             backgroundImage: poster ? `url(${poster})` : 'none',
             backgroundSize: 'cover',
@@ -939,7 +939,7 @@ export default function DexterNativePlayer({
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(229,9,56,0.12)_0%,rgba(0,0,0,0.85)_100%)]" />
 
           {/* Top Left: Miami Police Evidence Badge */}
-          <div className="absolute top-4 left-4 sm:top-6 sm:left-6 flex items-center gap-2 px-3 py-1.5 rounded-lg bg-black/70 backdrop-blur-md border border-[#e50938]/30 shadow-lg">
+          <div className="absolute top-4 left-4 sm:top-6 sm:left-6 max-sm:hidden flex items-center gap-2 px-3 py-1.5 rounded-lg bg-black/70 backdrop-blur-md border border-[#e50938]/30 shadow-lg">
             <span className="w-2 h-2 rounded-full bg-[#e50938] animate-ping" />
             <span className="text-[10px] font-black uppercase tracking-widest text-[#e50938]">
               MIAMI METRO HOMICIDE • EVIDENCE ARCHIVE
@@ -949,7 +949,7 @@ export default function DexterNativePlayer({
           </div>
 
           {/* Top Right: Quality & No-Ads Badges */}
-          <div className="absolute top-4 right-4 sm:top-6 sm:right-6 flex items-center gap-2">
+          <div className="absolute top-2.5 right-2.5 sm:top-6 sm:right-6 flex items-center gap-2">
             <span className="text-[10px] font-black uppercase px-2.5 py-1 rounded-md bg-[#e50938] text-white shadow-md shadow-[#e50938]/40">
               1080p Full HD
             </span>
@@ -959,29 +959,30 @@ export default function DexterNativePlayer({
           </div>
 
           {/* Center: Blood Specimen Play Card */}
-          <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center">
+          {/* Phones have ~200px of height: only the button, the title and the resume time fit */}
+          <div className="absolute inset-0 flex flex-col items-center justify-center p-4 max-sm:pt-10 max-sm:pb-2 text-center">
             
             {/* Massive Glowing Neon Blood Play Button */}
             <div 
-              className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-tr from-[#990022] to-[#e50938] flex items-center justify-center text-white mb-4 transition-all duration-300 transform group-hover:scale-110 cursor-pointer shadow-2xl"
+              className="w-14 h-14 sm:w-24 sm:h-24 shrink-0 rounded-full bg-gradient-to-tr from-[#990022] to-[#e50938] flex items-center justify-center text-white mb-2 sm:mb-4 transition-all duration-300 transform group-hover:scale-110 cursor-pointer shadow-2xl"
               style={{ animation: 'bloodPulseWave 2s infinite' }}
             >
-              <Play className="w-9 h-9 sm:w-11 sm:h-11 fill-white ml-1.5 drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]" />
+              <Play className="w-6 h-6 sm:w-11 sm:h-11 fill-white ml-1 sm:ml-1.5 drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]" />
             </div>
 
             {/* Title & Episode Info */}
-            <h2 className="text-xl sm:text-2xl font-[900] text-white drop-shadow-md mb-2">
+            <h2 className="text-[15px] leading-tight sm:text-2xl font-[900] text-white drop-shadow-md mb-1.5 sm:mb-2">
               {title} — {season} сезон, {episode} серия
             </h2>
 
             {/* Current Active Voice Studio Pill */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.08] backdrop-blur-md border border-white/10 text-xs text-white mb-3">
+            <div className="max-sm:hidden inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.08] backdrop-blur-md border border-white/10 text-xs text-white mb-3">
               <span className="w-2 h-2 rounded-full bg-emerald-400" />
               <span>Озвучка: <b className="text-[#ff4d6d]">{voiceLabels[voice] || voice.toUpperCase()}</b></span>
             </div>
 
             {/* Primary Action Button: "Нажмите для воспроизведения" or "Продолжить просмотр" */}
-            <div className="text-xs sm:text-sm text-white font-extrabold tracking-wider uppercase px-4 py-2 rounded-xl bg-gradient-to-r from-[#e50938]/30 via-[#e50938]/40 to-[#e50938]/30 border border-[#e50938]/60 shadow-lg shadow-[#e50938]/30 mb-2 transition-all group-hover:scale-105 flex items-center justify-center gap-2">
+            <div className={`${savedProgress ? 'flex' : 'max-sm:hidden flex'} text-[11px] sm:text-sm text-white font-extrabold tracking-wider uppercase px-3 py-1 sm:px-4 sm:py-2 rounded-xl bg-gradient-to-r from-[#e50938]/30 via-[#e50938]/40 to-[#e50938]/30 border border-[#e50938]/60 shadow-lg shadow-[#e50938]/30 sm:mb-2 transition-all group-hover:scale-105 items-center justify-center gap-2`}>
               <Play className="w-3.5 h-3.5 fill-white" />
               <span>
                 {savedProgress 
@@ -991,7 +992,7 @@ export default function DexterNativePlayer({
             </div>
 
             {/* Subtitle placed cleanly BELOW "Нажмите для воспроизведения" as requested */}
-            <p className="text-[11px] sm:text-xs text-[#9aa0a6] font-medium tracking-wide">
+            <p className="max-sm:hidden text-[11px] sm:text-xs text-[#9aa0a6] font-medium tracking-wide">
               Смотреть онлайн без рекламы в профессиональном качестве
             </p>
 
