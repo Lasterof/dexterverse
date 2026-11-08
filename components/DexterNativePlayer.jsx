@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { RotateCw, AlertCircle, Play, Volume2, Clock } from 'lucide-react';
 import { getEpisodeProgress, saveEpisodeProgress, formatTime } from '@/lib/watchHistory';
-import { isSeasonReleased, getEpisodeStatus } from '@/lib/voices';
+import { isSeasonReleased, getEpisodeStatus, nextEpisode } from '@/lib/voices';
 
 export default function DexterNativePlayer({
   title = 'Декстер',
@@ -20,7 +20,9 @@ export default function DexterNativePlayer({
   onEpisodeChange,
   onSeasonChange,
   onPlay,
-  onUnplayable
+  onUnplayable,
+  onAutoNext,
+  autoStartRef
 }) {
   const containerRef = useRef(null);
   const artInstanceRef = useRef(null);
@@ -29,6 +31,9 @@ export default function DexterNativePlayer({
   onPlayRef.current = onPlay;
   const onUnplayableRef = useRef(onUnplayable);
   onUnplayableRef.current = onUnplayable;
+  const stopNextCountdownRef = useRef(null);
+  const onAutoNextRef = useRef(onAutoNext);
+  onAutoNextRef.current = onAutoNext;
 
   const [loading, setLoading] = useState(true);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -525,6 +530,12 @@ export default function DexterNativePlayer({
           $progress.addEventListener('click', handleProgressClick, true);
           $progress._handleProgressClick = handleProgressClick;
         }
+
+        if (autoStartRef?.current) {
+          autoStartRef.current = false;
+          setIsPlaying(true);
+          art.play();
+        }
       });
 
       // Resume playback from saved progress
@@ -542,6 +553,14 @@ export default function DexterNativePlayer({
           }
         }
       });
+
+      let nextTimer = null;
+      stopNextCountdownRef.current = () => {
+        clearInterval(nextTimer);
+        nextTimer = null;
+        if (art.layers['next-episode']) art.layers.remove('next-episode');
+      };
+      const stopNextCountdown = () => stopNextCountdownRef.current?.();
 
       // Throttled periodic progress save (every ~4 seconds)
       let lastSave = 0;
@@ -571,9 +590,39 @@ export default function DexterNativePlayer({
           `${title} — ${season} сезон, ${episode} серия`,
           voice
         );
+
+        const next = nextEpisode(seriesSlug, seasons, season, episode);
+        if (!next || !onAutoNextRef.current) return;
+        let left = 10;
+        // A player layer, not React UI: it has to stay visible in fullscreen
+        art.layers.add({
+          name: 'next-episode',
+          style: { position: 'absolute', right: '16px', bottom: '72px', maxWidth: 'calc(100% - 32px)', width: '320px', padding: '14px', borderRadius: '14px', background: 'rgba(9,9,13,.92)', border: '1px solid rgba(255,255,255,.12)', color: '#fff', fontSize: '13px', lineHeight: '1.35', zIndex: 100 },
+          html: `<div style="font-size:11px;color:#8a8d98;font-weight:700">Следующая серия через <span data-left>${left}</span> с</div>
+            <div data-name style="margin:4px 0 10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+            <div style="display:flex;gap:8px">
+              <button data-act="go" style="flex:1;height:34px;border:0;border-radius:9px;background:#e50938;color:#fff;font-weight:700;cursor:pointer">Смотреть</button>
+              <button data-act="stop" style="flex:1;height:34px;border:0;border-radius:9px;background:rgba(255,255,255,.12);color:#fff;font-weight:700;cursor:pointer">Отмена</button>
+            </div>`,
+          mounted: ($el) => {
+            $el.querySelector('[data-name]').textContent = `${next.season}×${String(next.episode).padStart(2, '0')} · ${next.name || `Серия ${next.episode}`}`;
+          },
+          click: (_, e) => {
+            const act = e.target.closest?.('[data-act]')?.dataset.act;
+            if (act === 'go') { stopNextCountdown(); onAutoNextRef.current?.(next.season, next.episode); }
+            if (act === 'stop') stopNextCountdown();
+          }
+        });
+        nextTimer = setInterval(() => {
+          left -= 1;
+          const el = art.layers['next-episode']?.querySelector('[data-left]');
+          if (el) el.textContent = left;
+          if (left <= 0) { stopNextCountdown(); onAutoNextRef.current?.(next.season, next.episode); }
+        }, 1000);
       });
 
       art.on('play', () => {
+        stopNextCountdown(); // user restarted or rewound the episode
         setIsPlaying(true);
         if (onPlayRef.current) onPlayRef.current();
       });
@@ -590,6 +639,8 @@ export default function DexterNativePlayer({
     }
 
     return () => {
+      stopNextCountdownRef.current?.();
+      stopNextCountdownRef.current = null;
       if (artInstanceRef.current) {
         if (artInstanceRef.current.template?.$progress?._handleProgressClick) {
           artInstanceRef.current.template.$progress.removeEventListener(

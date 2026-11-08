@@ -1,11 +1,22 @@
 'use client';
 
-import React from 'react';
-import { Layers, Star, Play } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Layers, Star, Play, Bookmark } from 'lucide-react';
 import { img } from '@/lib/img';
 
 // "Вселенная Декстера" — KinoNova-style poster cards
 export default function FranchiseBanner({ seriesList = [], seriesData = {}, currentSlug, onSelectSeries }) {
+  const [bookmarks, setBookmarks] = useState([]);
+
+  useEffect(() => {
+    const read = () => {
+      try { setBookmarks(JSON.parse(localStorage.getItem('dexter_bookmarks') || '[]')); } catch {}
+    };
+    read();
+    window.addEventListener('dexter-bookmarks', read);
+    return () => window.removeEventListener('dexter-bookmarks', read);
+  }, []);
+
   return (
     <section className="w-full mb-12">
       <div className="flex items-center justify-between mb-4">
@@ -63,6 +74,12 @@ export default function FranchiseBanner({ seriesList = [], seriesData = {}, curr
                     Новый сезон
                   </span>
                 ) : null}
+
+                {bookmarks.includes(item.slug) && (
+                  <span className="absolute top-2.5 right-2.5 w-7 h-7 rounded-lg bg-black/70 backdrop-blur-sm grid place-items-center text-[#ff4b72]" title="В закладках" aria-label="В закладках">
+                    <Bookmark className="w-3.5 h-3.5 fill-current" />
+                  </span>
+                )}
 
                 <div className="absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100 transition-opacity">
                   <span className="w-12 h-12 rounded-full bg-[#e50938] grid place-items-center shadow-lg shadow-[#e50938]/40">

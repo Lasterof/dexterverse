@@ -66,6 +66,7 @@ export default function PlayerSection({
   const [theatreMode, setTheatreMode] = useState(false);
   const iframeRef = useRef(null);
   const trackedPlayKey = useRef('');
+  const autoStartRef = useRef(false); // next episode was chosen by the auto-next countdown
 
   const servers = getPlayerServers({
     imdbId,
@@ -341,7 +342,9 @@ export default function PlayerSection({
               onEpisodeChange={onEpisodeChange}
               onSeasonChange={onSeasonChange}
               onPlay={reportPlay}
-              onUnplayable={() => setActiveServer('dexter_mirror')}
+              autoStartRef={autoStartRef}
+              onAutoNext={(s, e) => { autoStartRef.current = true; onEpisodeChange?.(s, e); }}
+              onUnplayable={() => { autoStartRef.current = false; setActiveServer('dexter_mirror'); }}
             />
           ) : (
             <iframe

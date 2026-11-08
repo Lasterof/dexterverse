@@ -41,6 +41,7 @@ export default function HeroSection({ series, franchiseItem, onWatchClick, onTra
       const list = JSON.parse(localStorage.getItem('dexter_bookmarks') || '[]');
       const next = list.includes(series.slug) ? list.filter((s) => s !== series.slug) : [...list, series.slug];
       localStorage.setItem('dexter_bookmarks', JSON.stringify(next));
+      window.dispatchEvent(new Event('dexter-bookmarks'));
       setBookmarked(next.includes(series.slug));
     } catch {}
   };
@@ -79,7 +80,7 @@ export default function HeroSection({ series, franchiseItem, onWatchClick, onTra
         <div className="absolute inset-0 bg-gradient-to-t from-[#09090d] via-[#09090d]/30 to-[#09090d]/40" />
       </div>
 
-      <div className="relative max-w-[1800px] mx-auto px-4 sm:px-7 pt-[38vh] sm:pt-28 lg:pt-36 pb-10 sm:pb-16 min-h-[520px] sm:min-h-[600px] lg:min-h-[680px] flex flex-col justify-end">
+      <div className="relative max-w-[1800px] mx-auto px-4 sm:px-7 pt-[20vh] sm:pt-28 lg:pt-36 pb-6 sm:pb-16 min-h-[380px] sm:min-h-[600px] lg:min-h-[680px] flex flex-col justify-end">
         <div key={series.slug} className="max-w-2xl animate-fade-in">
           {franchiseItem?.badge && (
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[11px] font-bold uppercase tracking-wider text-white mb-4">
@@ -88,7 +89,7 @@ export default function HeroSection({ series, franchiseItem, onWatchClick, onTra
             </span>
           )}
 
-          <Title className="text-[40px] sm:text-6xl lg:text-7xl font-[900] text-white leading-[1.02] tracking-tight">
+          <Title className="text-[34px] sm:text-6xl lg:text-7xl font-[900] text-white leading-[1.02] tracking-tight">
             {series.name}
           </Title>
 
@@ -113,26 +114,26 @@ export default function HeroSection({ series, franchiseItem, onWatchClick, onTra
             )}
           </div>
 
-          <p className="mt-4 text-sm sm:text-[15px] text-[#b5b8c2] leading-relaxed line-clamp-3 sm:line-clamp-4">
+          <p className="mt-4 text-sm sm:text-[15px] text-[#b5b8c2] leading-relaxed line-clamp-2 sm:line-clamp-4">
             {series.overview}
           </p>
 
-          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 mt-7">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-5 sm:mt-7">
             {lastWatched ? (
               <button
                 onClick={() => onContinueWatching?.(lastWatched.seriesSlug, lastWatched.season, lastWatched.episode)}
-                className="h-12 px-6 sm:px-7 rounded-xl bg-white hover:bg-white/90 text-black font-bold text-sm flex items-center gap-2.5 transition-all active:scale-[0.97] cursor-pointer"
+                className="h-12 flex-1 sm:flex-none justify-center min-w-0 px-3 sm:px-7 rounded-xl bg-white hover:bg-white/90 text-black font-bold text-[13px] sm:text-sm flex items-center gap-2 sm:gap-2.5 transition-all active:scale-[0.97] cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-black" />
                 <span>
                   Продолжить · {lastWatched.season}×{String(lastWatched.episode).padStart(2, '0')}
-                  {lastWatched.currentTime ? <span className="font-medium text-black/60"> · {formatTime(lastWatched.currentTime)}</span> : null}
+                  {lastWatched.currentTime ? <span className="max-sm:hidden font-medium text-black/60"> · {formatTime(lastWatched.currentTime)}</span> : null}
                 </span>
               </button>
             ) : (
               <button
                 onClick={onWatchClick}
-                className="h-12 px-7 rounded-xl bg-white hover:bg-white/90 text-black font-bold text-sm flex items-center gap-2.5 transition-all active:scale-[0.97] cursor-pointer"
+                className="h-12 flex-1 sm:flex-none justify-center px-7 rounded-xl bg-white hover:bg-white/90 text-black font-bold text-sm flex items-center gap-2.5 transition-all active:scale-[0.97] cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-black" />
                 Смотреть
@@ -142,10 +143,11 @@ export default function HeroSection({ series, franchiseItem, onWatchClick, onTra
             {series.trailerKey && (
               <button
                 onClick={onTrailerClick}
-                className="h-12 px-5 rounded-xl bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/15 text-white font-semibold text-sm flex items-center gap-2 transition-all cursor-pointer"
+                aria-label="Трейлер"
+                className="h-12 w-12 sm:w-auto sm:px-5 justify-center rounded-xl bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/15 text-white font-semibold text-sm flex items-center gap-2 transition-all cursor-pointer"
               >
                 <Film className="w-4 h-4" />
-                Трейлер
+                <span className="max-sm:hidden">Трейлер</span>
               </button>
             )}
 

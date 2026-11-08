@@ -257,14 +257,7 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
         }}
       />
 
-      <main className="flex-1 dexter-container pt-2 sm:pt-4">
-        <FranchiseBanner
-          seriesList={FRANCHISE_INFO}
-          seriesData={dexterData}
-          currentSlug={currentSlug}
-          onSelectSeries={handleSelectSeries}
-        />
-
+      <main className="flex-1 flex flex-col dexter-container pt-2 sm:pt-4">
         {episodeMode && (
           <section className="w-full mb-8">
             <h1 className="text-2xl sm:text-3xl font-[800] text-white tracking-tight">
@@ -300,6 +293,16 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
           trailerSignal={trailerSignal}
           poster={currentSeries.backdropPath || currentSeries.posterPath}
         />
+
+        {/* Phones get the player first; from lg the series cards go back on top */}
+        <div className="w-full lg:-order-1">
+          <FranchiseBanner
+            seriesList={FRANCHISE_INFO}
+            seriesData={dexterData}
+            currentSlug={currentSlug}
+            onSelectSeries={handleSelectSeries}
+          />
+        </div>
 
         <SeasonEpisodeSelector
           seriesSlug={currentSlug}
