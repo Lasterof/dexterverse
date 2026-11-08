@@ -1,7 +1,7 @@
 import './globals.css';
 import { Suspense } from 'react';
 import Script from 'next/script';
-import { Inter, Cinzel } from 'next/font/google';
+import { Inter, Cinzel, Sofia_Sans_Extra_Condensed } from 'next/font/google';
 import { AuthProvider } from '@/components/AuthContext';
 import AuthModal from '@/components/AuthModal';
 import AnalyticsTracker from '@/components/AnalyticsTracker';
@@ -9,6 +9,8 @@ import AnalyticsTracker from '@/components/AnalyticsTracker';
 // Self-hosted by next/font: no render-blocking request chain to Google Fonts.
 const inter = Inter({ subsets: ['latin', 'cyrillic'], weight: ['300', '400', '500', '600', '700', '800', '900'], variable: '--font-inter', display: 'swap' });
 const cinzel = Cinzel({ subsets: ['latin'], weight: ['700', '900'], variable: '--font-cinzel', display: 'swap', preload: false });
+
+const display = Sofia_Sans_Extra_Condensed({ subsets: ['latin', 'cyrillic'], weight: ['800'], variable: '--font-display', display: 'swap' });
 
 export const metadata = {
   metadataBase: new URL('https://dexterverse.online'),
@@ -57,7 +59,7 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: '#09090d',
+  themeColor: '#0d1a20',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
@@ -65,7 +67,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="ru" className={`${inter.variable} ${cinzel.variable}`} suppressHydrationWarning>
+    <html lang="ru" className={`${inter.variable} ${cinzel.variable} ${display.variable}`} suppressHydrationWarning>
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
@@ -145,7 +147,8 @@ export default function RootLayout({ children }) {
           }}
         />
       </head>
-      <body suppressHydrationWarning className="bg-[#09090d] text-white">
+      <body suppressHydrationWarning className="text-white">
+        <div className="dx-room" aria-hidden="true" />
         <AuthProvider>
           {/* useSearchParams needs its own boundary on static pages */}
           <Suspense fallback={null}><AnalyticsTracker /></Suspense>

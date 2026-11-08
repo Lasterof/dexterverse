@@ -7,8 +7,8 @@ export default function manifest() {
     lang: 'ru',
     start_url: '/',
     display: 'standalone',
-    background_color: '#09090d',
-    theme_color: '#09090d',
+    background_color: '#0d1a20',
+    theme_color: '#0d1a20',
     icons: [
       { src: '/favicon-192x192.png', sizes: '192x192', type: 'image/png' },
       { src: '/favicon-512x512.png', sizes: '512x512', type: 'image/png' }

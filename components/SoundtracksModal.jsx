@@ -12,13 +12,13 @@ export default function SoundtracksModal({ isOpen, onClose }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
       <div 
-        className="relative w-full max-w-xl bg-[#0e0e15] border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto"
+        className="relative w-full max-w-xl bg-[#101f26] border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 p-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#8a8d98] hover:text-white transition-colors cursor-pointer"
+          className="absolute top-5 right-5 p-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#9aabb3] hover:text-white transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
@@ -32,7 +32,7 @@ export default function SoundtracksModal({ isOpen, onClose }) {
             <h3 className="text-xl sm:text-2xl font-[900] text-white">
               Саундтреки сериала
             </h3>
-            <p className="text-xs text-[#8a8d98]">
+            <p className="text-xs text-[#9aabb3]">
               Легендарные композиции Дэниела Лихта (Daniel Licht) и Рольфа Кента
             </p>
           </div>
@@ -46,7 +46,7 @@ export default function SoundtracksModal({ isOpen, onClose }) {
               <div
                 key={track.id}
                 className={`p-3.5 rounded-2xl flex items-center justify-between gap-3 transition-colors ${
-                  isPlaying ? 'bg-[#e50938]/15 border border-[#e50938]/30' : 'bg-[#141420] border border-white/[0.06]'
+                  isPlaying ? 'bg-[#e50938]/15 border border-[#e50938]/30' : 'bg-[#172932] border border-white/[0.06]'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -63,19 +63,19 @@ export default function SoundtracksModal({ isOpen, onClose }) {
                     <h4 className="text-xs sm:text-sm font-bold text-white truncate">
                       {track.title}
                     </h4>
-                    <p className="text-[11px] text-[#8a8d98] truncate">
+                    <p className="text-[11px] text-[#9aabb3] truncate">
                       {track.artist} · <span className="text-[#ff4b72]">{track.type}</span>
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-xs text-[#8a8d98] font-mono">{track.duration}</span>
+                  <span className="text-xs text-[#9aabb3] font-mono">{track.duration}</span>
                   <a
                     href={`https://www.youtube.com/results?search_query=${encodeURIComponent('Dexter ' + track.title)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-[#8a8d98] hover:text-white"
+                    className="p-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-[#9aabb3] hover:text-white"
                     title="Слушать на YouTube"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -87,7 +87,7 @@ export default function SoundtracksModal({ isOpen, onClose }) {
         </div>
 
         {/* Note */}
-        <div className="mt-6 pt-4 border-t border-white/[0.08] text-center text-xs text-[#8a8d98]">
+        <div className="mt-6 pt-4 border-t border-white/[0.08] text-center text-xs text-[#9aabb3]">
           Музыка Дэниела Лихта удостоена многочисленных наград BMI Film & TV Awards за уникальное сочетание струнных и латиноамериканских ритмов Майами.
         </div>
 

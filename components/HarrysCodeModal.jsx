@@ -10,13 +10,13 @@ export default function HarrysCodeModal({ isOpen, onClose }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
       <div 
-        className="relative w-full max-w-2xl bg-[#0e0e15] border border-[#e50938]/40 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-[#e50938]/20 max-h-[90vh] overflow-y-auto"
+        className="relative w-full max-w-2xl bg-[#101f26] border border-[#e50938]/40 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-[#e50938]/20 max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 p-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#8a8d98] hover:text-white transition-colors cursor-pointer"
+          className="absolute top-5 right-5 p-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#9aabb3] hover:text-white transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
@@ -30,7 +30,7 @@ export default function HarrysCodeModal({ isOpen, onClose }) {
             <h3 className="text-xl sm:text-2xl font-[900] text-white dexter-font">
               КОДЕКС ГАРРИ МОРГАНА
             </h3>
-            <p className="text-xs text-[#8a8d98]">
+            <p className="text-xs text-[#9aabb3]">
               Правила выживания и охоты, оставленные приемным отцом Декстеру
             </p>
           </div>
@@ -41,7 +41,7 @@ export default function HarrysCodeModal({ isOpen, onClose }) {
           {HARRYS_CODE.map((rule) => (
             <div
               key={rule.number}
-              className="p-4 rounded-2xl bg-[#141420] border border-white/[0.06] hover:border-[#e50938]/40 transition-colors"
+              className="p-4 rounded-2xl bg-[#172932] border border-white/[0.06] hover:border-[#e50938]/40 transition-colors"
             >
               <div className="flex items-center justify-between gap-2 mb-1.5">
                 <div className="flex items-center gap-2">
@@ -52,11 +52,11 @@ export default function HarrysCodeModal({ isOpen, onClose }) {
                     {rule.title}
                   </h4>
                 </div>
-                <span className="text-[11px] font-semibold text-[#8a8d98] italic hidden sm:block">
+                <span className="text-[11px] font-semibold text-[#9aabb3] italic hidden sm:block">
                   «{rule.original}»
                 </span>
               </div>
-              <p className="text-xs text-[#b5b8c2] leading-relaxed pl-8">
+              <p className="text-xs text-[#bfcdd3] leading-relaxed pl-8">
                 {rule.description}
               </p>
             </div>
@@ -65,7 +65,7 @@ export default function HarrysCodeModal({ isOpen, onClose }) {
 
         {/* Footer Quote */}
         <div className="mt-6 pt-5 border-t border-white/[0.08] text-center">
-          <p className="text-xs text-[#8a8d98] italic">
+          <p className="text-xs text-[#9aabb3] italic">
             «Я не могу изменить то, кто я есть. Но Гарри научил меня направлять это на тех, кто заслуживает смерти.»
           </p>
           <span className="block text-[11px] font-bold text-[#e50938] mt-1">

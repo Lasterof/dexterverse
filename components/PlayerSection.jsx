@@ -207,7 +207,7 @@ export default function PlayerSection({
   const hasNext = selectedEpisode < totalEpisodesInSeason && nextEpStatus.isReleased;
 
   const iconBtn = 'w-9 h-9 rounded-full grid place-items-center border transition-all';
-  const iconBtnOn = 'bg-[#1a1a24] hover:bg-[#232331] border-white/[0.08] text-white cursor-pointer';
+  const iconBtnOn = 'bg-[#1e333d] hover:bg-[#284450] border-white/[0.08] text-white cursor-pointer';
   const iconBtnOff = 'bg-transparent border-white/[0.04] text-white/25 cursor-not-allowed';
 
   return (
@@ -229,14 +229,14 @@ export default function PlayerSection({
                 <h2 className="text-base sm:text-lg font-bold text-white">Плеер</h2>
                 <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/10 text-[#d1d5db]">Full HD</span>
               </div>
-              <p className="text-xs text-[#8a8d98] truncate">
+              <p className="text-xs text-[#9aabb3] truncate">
                 {title} · {selectedSeason} сезон, {selectedEpisode} серия{episodeName ? ` — ${episodeName}` : ''}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-1 px-1">
-            <div className="flex items-center gap-1 p-1 rounded-xl bg-[#0c0c11] border border-white/[0.06] shrink-0">
+            <div className="flex items-center gap-1 p-1 rounded-xl bg-[#0f1d24] border border-white/[0.06] shrink-0">
               {servers.map((s) => {
                 const isCurrent = activeServer === s.id && !showTrailer;
                 const label = SERVER_LABELS[s.id] || { short: s.name, tag: s.badge };
@@ -246,10 +246,10 @@ export default function PlayerSection({
                     onClick={() => { setShowTrailer(false); setActiveServer(s.id); }}
                     title={s.desc}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                      isCurrent ? 'bg-[#e50938] text-white shadow-md shadow-[#e50938]/30' : 'text-[#8a8d98] hover:text-white'
+                      isCurrent ? 'bg-[#e50938] text-white shadow-md shadow-[#e50938]/30' : 'text-[#9aabb3] hover:text-white'
                     }`}
                   >
-                    {label.short} <span className={isCurrent ? 'text-white/70' : 'text-[#5d606b]'}>• {label.tag}</span>
+                    {label.short} <span className={isCurrent ? 'text-white/70' : 'text-[#7c8e97]'}>• {label.tag}</span>
                   </button>
                 );
               })}
@@ -258,7 +258,7 @@ export default function PlayerSection({
               <button
                 onClick={() => setShowTrailer((v) => !v)}
                 className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap border transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
-                  showTrailer ? 'bg-white text-black border-white' : 'bg-[#0c0c11] border-white/[0.06] text-[#d1d5db] hover:text-white'
+                  showTrailer ? 'bg-white text-black border-white' : 'bg-[#0f1d24] border-white/[0.06] text-[#d1d5db] hover:text-white'
                 }`}
               >
                 <Film className="w-3.5 h-3.5" />
@@ -297,7 +297,7 @@ export default function PlayerSection({
               allowFullScreen
             />
           ) : !currentEpStatus.isReleased ? (
-            <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#14141e] via-[#0d0d14] to-[#07070a] select-none">
+            <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#14141e] via-[#0d0d14] to-[#0a151a] select-none">
               <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/25 grid place-items-center mb-4 text-amber-400 shadow-xl shadow-amber-500/10">
                 <Clock className="w-8 h-8 stroke-[1.8]" />
               </div>
@@ -307,7 +307,7 @@ export default function PlayerSection({
               <h3 className="text-xl sm:text-2xl font-bold text-white mb-2">
                 Сезон {selectedSeason}, Серия {selectedEpisode}
               </h3>
-              <p className="text-xs sm:text-sm text-[#8a8d98] max-w-md mb-6 leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#9aabb3] max-w-md mb-6 leading-relaxed">
                 {currentEpStatus.isNext ? (
                   <>
                     Премьера 3 серии состоится в пятницу, <b className="text-white">13 ноября 2026</b>.<br />
@@ -364,7 +364,7 @@ export default function PlayerSection({
 
         {/* Footer: episode navigation + tools */}
         <div className="p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-[11px] sm:text-xs text-[#8a8d98] min-w-0">
+          <div className="flex items-center gap-2 text-[11px] sm:text-xs text-[#9aabb3] min-w-0">
             <Volume2 className="w-3.5 h-3.5 text-[#e50938] shrink-0" />
             <span className="sm:truncate">
               {!isSeasonReleased(seriesSlug, selectedSeason)

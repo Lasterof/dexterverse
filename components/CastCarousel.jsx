@@ -19,14 +19,14 @@ export default function CastCarousel({ cast = [], title = 'Актёры и пе�
         <div className="flex items-center gap-3">
           <span className="kn-section-icon"><Users className="w-4 h-4" /></span>
           <h3 className="text-base sm:text-lg font-bold text-white">
-            {title} <span className="text-xs font-semibold text-[#8a8d98] ml-1">{cast.length}</span>
+            {title} <span className="text-xs font-semibold text-[#9aabb3] ml-1">{cast.length}</span>
           </h3>
         </div>
         <div className="hidden sm:flex items-center gap-2">
-          <button onClick={() => scroll(-1)} className="w-8 h-8 rounded-full bg-[#1a1a24] hover:bg-[#232331] border border-white/[0.08] grid place-items-center text-white cursor-pointer" aria-label="Назад">
+          <button onClick={() => scroll(-1)} className="w-8 h-8 rounded-full bg-[#1e333d] hover:bg-[#284450] border border-white/[0.08] grid place-items-center text-white cursor-pointer" aria-label="Назад">
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <button onClick={() => scroll(1)} className="w-8 h-8 rounded-full bg-[#1a1a24] hover:bg-[#232331] border border-white/[0.08] grid place-items-center text-white cursor-pointer" aria-label="Вперёд">
+          <button onClick={() => scroll(1)} className="w-8 h-8 rounded-full bg-[#1e333d] hover:bg-[#284450] border border-white/[0.08] grid place-items-center text-white cursor-pointer" aria-label="Вперёд">
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>
@@ -35,15 +35,15 @@ export default function CastCarousel({ cast = [], title = 'Актёры и пе�
       <div ref={trackRef} className="flex items-start gap-3 sm:gap-4 overflow-x-auto pb-2 no-scrollbar swipe-track">
         {cast.map((actor) => (
           <div key={actor.id} className="shrink-0 w-[92px] sm:w-[108px] flex flex-col items-center text-center snap-start">
-            <div className="w-[72px] h-[72px] sm:w-[84px] sm:h-[84px] rounded-full overflow-hidden border-2 border-white/10 bg-[#1a1a24] mb-2">
+            <div className="w-[72px] h-[72px] sm:w-[84px] sm:h-[84px] rounded-full overflow-hidden border-2 border-white/10 bg-[#1e333d] mb-2">
               {actor.profile_path ? (
                 <img src={img(actor.profile_path, 200)} alt={actor.name} loading="lazy" className="w-full h-full object-cover" />
               ) : (
-                <div className="w-full h-full grid place-items-center text-xs text-[#8a8d98] font-bold">{actor.name.slice(0, 2)}</div>
+                <div className="w-full h-full grid place-items-center text-xs text-[#9aabb3] font-bold">{actor.name.slice(0, 2)}</div>
               )}
             </div>
             <h4 className="text-xs font-semibold text-white line-clamp-2 leading-tight">{actor.name}</h4>
-            <p className="text-[11px] text-[#8a8d98] line-clamp-1 w-full mt-0.5">{actor.character}</p>
+            <p className="text-[11px] text-[#9aabb3] line-clamp-1 w-full mt-0.5">{actor.character}</p>
           </div>
         ))}
       </div>

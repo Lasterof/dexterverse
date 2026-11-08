@@ -2,9 +2,9 @@
 
 :root {
   /* KinoNova design tokens */
-  --bg-main: #09090d;
-  --bg-surface: #121218;
-  --bg-surface-elevated: #1a1a24;
+  --bg-main: #0d1a20;
+  --bg-surface: #14252d;
+  --bg-surface-elevated: #1e333d;
   --accent: #e50938;
   --accent-hover: #ff1a4a;
   --accent-soft: rgba(229, 9, 56, 0.15);
@@ -12,10 +12,16 @@
   --gold: #f5a623;
   --green: #10b981;
   --text-main: #ffffff;
-  --text-muted: #8a8d98;
+  --text-muted: #9aabb3;
   --border: rgba(255, 255, 255, 0.07);
   --border-hover: rgba(229, 9, 56, 0.4);
+  --page-edge: 14px;
 }
+
+@media (min-width: 640px) { :root { --page-edge: 20px; } }
+@media (min-width: 1024px) { :root { --page-edge: 32px; } }
+/* From laptops up the side margins are wide enough to show the room behind the content. */
+@media (min-width: 1280px) { :root { --page-edge: clamp(72px, 7.5vw, 170px); } }
 
 * {
   box-sizing: border-box;
@@ -30,12 +36,13 @@
   }
 }
 
+html { background-color: var(--bg-main); }
+
 html, body {
   margin: 0;
   padding: 0;
   width: 100%;
   max-width: 100%;
-  background-color: var(--bg-main);
   color: var(--text-main);
   font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   min-height: 100vh;
@@ -62,17 +69,28 @@ html, body {
   box-shadow: 0 10px 30px rgba(229, 9, 56, 0.15);
 }
 
-/* Section heading (icon chip + title) */
+/* Section heading marker: one of Dexter's glass blood slides */
 .kn-section-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  background: rgba(229, 9, 56, 0.12);
-  border: 1px solid rgba(229, 9, 56, 0.25);
-  color: #ff4b72;
+  position: relative;
+  width: 46px;
+  height: 22px;
+  border-radius: 2px;
+  background: linear-gradient(105deg, rgba(210, 235, 242, 0.24), rgba(210, 235, 242, 0.07) 55%, rgba(210, 235, 242, 0.18));
+  border: 1px solid rgba(210, 235, 242, 0.32);
   flex-shrink: 0;
+}
+.kn-section-icon svg { display: none; }
+.kn-section-icon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, -50%);
+  background: #c9112f;
+  border-radius: 62% 38% 55% 45% / 48% 60% 40% 52%;
+  box-shadow: 7px 1px 0 -4px #c9112f, -6px -2px 0 -4.5px #c9112f;
 }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -103,31 +121,90 @@ html, body {
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #09090d;
+  background: #0d1a20;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1c1c28;
+  background: #23404b;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #2c2c3d;
+  background: #2f525f;
 }
 
 /* Standardized Page Container */
 .dexter-container {
   max-width: 1750px;
   margin: 0 auto;
-  padding: 16px 14px;
+  padding: 16px var(--page-edge);
   width: 100%;
 }
 @media (min-width: 640px) {
   .dexter-container {
-    padding: 24px 20px;
+    padding-block: 24px;
   }
 }
 @media (min-width: 1024px) {
   .dexter-container {
-    padding: 28px 32px;
+    padding-block: 28px;
+  }
+}
+
+/* The kill room: plastic sheeting and spatter down both sides, behind all content.
+   Body stays transparent and the hero backdrop sits below this layer, so it shows over the hero too. */
+.dx-room {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    url(/room/plastic-left.webp) left top / auto 100% no-repeat,
+    url(/room/plastic-right.webp) right top / auto 100% no-repeat;
+}
+.dx-room::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.9;
+  background:
+    url(/room/spatter-left.webp) left top / auto 100% no-repeat,
+    url(/room/spatter-right.webp) right top / auto 100% no-repeat;
+  animation: dxSplat 0.22s cubic-bezier(0.2, 1.5, 0.4, 1) 0.15s both;
+}
+@keyframes dxSplat {
+  from { opacity: 0; transform: scale(1.07); }
+  to { opacity: 0.9; transform: scale(1); }
+}
+@media (max-width: 767px) {
+  .dx-room {
+    background-size: 30vw 100%, 30vw 100%;
+    opacity: 0.75;
+  }
+  .dx-room::after {
+    background-size: 36vw 100%, 36vw 100%;
+  }
+}
+
+/* Tall condensed type for titles */
+.font-display,
+.dexter-container h2 {
+  font-family: var(--font-display), var(--font-inter), sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.012em;
+}
+.dexter-container h2 { font-size: 1.85rem; line-height: 1.1; }
+
+:focus-visible {
+  outline: 2px solid #ff4b72;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -147,7 +224,7 @@ html, body {
 
 /* Glassmorphism panel */
 .glass-panel {
-  background: rgba(15, 15, 21, 0.75);
+  background: rgba(18, 33, 42, 0.78);
   backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.08);
 }

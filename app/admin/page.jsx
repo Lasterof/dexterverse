@@ -147,7 +147,7 @@ export default function AdminUsersPage() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#09090d] text-white flex items-center justify-center">
+      <div className="min-h-screen bg-[#0d1a20] text-white flex items-center justify-center">
         <div className="w-10 h-10 border-4 border-[#e50938]/30 border-t-[#e50938] rounded-full animate-spin" />
       </div>
     );
@@ -155,8 +155,8 @@ export default function AdminUsersPage() {
 
   if (!isAdmin) {
     return (
-      <div className="min-h-screen bg-[#09090d] text-white flex flex-col items-center justify-center p-4">
-        <div className="max-w-md w-full bg-[#101018] border border-white/10 rounded-3xl p-8 text-center shadow-2xl">
+      <div className="min-h-screen bg-[#0d1a20] text-white flex flex-col items-center justify-center p-4">
+        <div className="max-w-md w-full bg-[#12212a] border border-white/10 rounded-3xl p-8 text-center shadow-2xl">
           <div className="w-16 h-16 rounded-2xl bg-[#e50938]/10 border border-[#e50938]/30 flex items-center justify-center mx-auto mb-4">
             <ShieldCheck className="w-8 h-8 text-[#e50938]" />
           </div>
@@ -184,9 +184,9 @@ export default function AdminUsersPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#09090d] text-white pb-20">
+    <div className="min-h-screen bg-[#0d1a20] text-white pb-20">
       {/* Top Header */}
-      <header className="sticky top-0 z-40 bg-[#09090d]/90 backdrop-blur-xl border-b border-white/[0.08] shadow-2xl">
+      <header className="sticky top-0 z-40 bg-[#0d1a20]/90 backdrop-blur-xl border-b border-white/[0.08] shadow-2xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#e50938] to-[#600015] flex items-center justify-center shadow-lg shadow-[#e50938]/30 border border-[#e50938]/50">
@@ -196,7 +196,7 @@ export default function AdminUsersPage() {
               <h1 className="text-base sm:text-xl font-black tracking-wide text-white">
                 Пользователи Dexterverse
               </h1>
-              <p className="text-[11px] text-[#8a8d98] hidden sm:block">
+              <p className="text-[11px] text-[#9aabb3] hidden sm:block">
                 Управление зарегистрированными аккаунтами и ролями
               </p>
             </div>
@@ -234,28 +234,28 @@ export default function AdminUsersPage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 space-y-6">
         {/* Metric Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-          <div className="bg-[#101018] border border-white/[0.08] p-4 rounded-2xl">
+          <div className="bg-[#12212a] border border-white/[0.08] p-4 rounded-2xl">
             <span className="text-[10px] uppercase font-bold text-gray-400">Всего аккаунтов</span>
             <div className="text-2xl sm:text-3xl font-black text-white mt-1">
               {stats?.totalUsers || users.length}
             </div>
           </div>
 
-          <div className="bg-[#101018] border border-emerald-500/20 p-4 rounded-2xl">
+          <div className="bg-[#12212a] border border-emerald-500/20 p-4 rounded-2xl">
             <span className="text-[10px] uppercase font-bold text-emerald-400">Подтвержденных</span>
             <div className="text-2xl sm:text-3xl font-black text-emerald-400 mt-1">
               {stats?.verifiedUsers || 0}
             </div>
           </div>
 
-          <div className="bg-[#101018] border border-amber-500/20 p-4 rounded-2xl">
+          <div className="bg-[#12212a] border border-amber-500/20 p-4 rounded-2xl">
             <span className="text-[10px] uppercase font-bold text-amber-400">Ожидают код</span>
             <div className="text-2xl sm:text-3xl font-black text-amber-400 mt-1">
               {stats?.unverifiedUsers || 0}
             </div>
           </div>
 
-          <div className="bg-[#101018] border border-[#e50938]/30 p-4 rounded-2xl">
+          <div className="bg-[#12212a] border border-[#e50938]/30 p-4 rounded-2xl">
             <span className="text-[10px] uppercase font-bold text-[#ff4b72]">Администраторов</span>
             <div className="text-2xl sm:text-3xl font-black text-[#ff4b72] mt-1">
               {stats?.adminCount || 1}
@@ -264,7 +264,7 @@ export default function AdminUsersPage() {
         </div>
 
         {/* Users Table */}
-        <div className="bg-[#101018] border border-white/[0.08] rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
+        <div className="bg-[#12212a] border border-white/[0.08] rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-black text-white">Список пользователей</h2>

@@ -104,7 +104,7 @@ export default function AuthModal() {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
       <div 
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-md bg-[#101018] border border-white/10 rounded-2xl p-6 sm:p-8 shadow-2xl overflow-hidden"
+        className="relative w-full max-w-md bg-[#12212a] border border-white/10 rounded-2xl p-6 sm:p-8 shadow-2xl overflow-hidden"
       >
         {/* Glow Line on Top */}
         <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#e50938] via-[#ff2a55] to-[#e50938]" />
@@ -127,7 +127,7 @@ export default function AuthModal() {
             {activeTab === 'register' && 'Регистрация'}
             {activeTab === 'verify' && 'Подтверждение почты'}
           </h2>
-          <p className="text-xs text-[#8a8d98] mt-1">
+          <p className="text-xs text-[#9aabb3] mt-1">
             {activeTab === 'login' && 'Войдите для доступа к истории и панели управления'}
             {activeTab === 'register' && 'Создайте аккаунт в фан-портале Декстера'}
             {activeTab === 'verify' && `Введите код, отправленный на ${email}`}

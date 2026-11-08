@@ -64,7 +64,7 @@ export default function HeroSection({ series, franchiseItem, onWatchClick, onTra
   return (
     <section className="relative w-full overflow-hidden">
       {/* Backdrop */}
-      <div className="absolute inset-0 -z-0">
+      <div className="absolute inset-0 -z-20">
         {series.backdropPath && (
           <img
             key={series.backdropPath}
@@ -76,11 +76,11 @@ export default function HeroSection({ series, franchiseItem, onWatchClick, onTra
             fetchPriority="high"
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#09090d] via-[#09090d]/75 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#09090d] via-[#09090d]/30 to-[#09090d]/40" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0d1a20] via-[#0d1a20]/75 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0d1a20] via-[#0d1a20]/30 to-[#0d1a20]/40" />
       </div>
 
-      <div className="relative max-w-[1800px] mx-auto px-4 sm:px-7 pt-[20vh] sm:pt-28 lg:pt-36 pb-6 sm:pb-16 min-h-[380px] sm:min-h-[600px] lg:min-h-[680px] flex flex-col justify-end">
+      <div className="relative max-w-[1750px] mx-auto px-[var(--page-edge)] pt-[20vh] sm:pt-28 lg:pt-36 pb-6 sm:pb-16 min-h-[380px] sm:min-h-[600px] lg:min-h-[680px] flex flex-col justify-end">
         <div key={series.slug} className="max-w-2xl animate-fade-in">
           {franchiseItem?.badge && (
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[11px] font-bold uppercase tracking-wider text-white mb-4">
@@ -89,7 +89,7 @@ export default function HeroSection({ series, franchiseItem, onWatchClick, onTra
             </span>
           )}
 
-          <Title className="text-[34px] sm:text-6xl lg:text-7xl font-[900] text-white leading-[1.02] tracking-tight">
+          <Title className="font-display text-[60px] sm:text-[92px] lg:text-[118px] text-white leading-[0.9]">
             {series.name}
           </Title>
 
@@ -114,7 +114,7 @@ export default function HeroSection({ series, franchiseItem, onWatchClick, onTra
             )}
           </div>
 
-          <p className="mt-4 text-sm sm:text-[15px] text-[#b5b8c2] leading-relaxed line-clamp-2 sm:line-clamp-4">
+          <p className="mt-4 text-sm sm:text-[15px] text-[#bfcdd3] leading-relaxed line-clamp-2 sm:line-clamp-4">
             {series.overview}
           </p>
 

@@ -55,8 +55,8 @@ export async function GET(request) {
   <title>Dexter Player PRO</title>
   <style>
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #09090d; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    #loader { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #09090d; color: #fff; z-index: 100; transition: opacity 0.3s; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0d1a20; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    #loader { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #0d1a20; color: #fff; z-index: 100; transition: opacity 0.3s; }
     .spinner { width: 44px; height: 44px; border: 3px solid rgba(229, 9, 56, 0.2); border-top-color: #e50938; border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 12px; }
     @keyframes spin { to { transform: rotate(360deg); } }
   </style>
@@ -176,7 +176,7 @@ export async function GET(request) {
     });
   } catch (err) {
     return new Response(
-      '<!DOCTYPE html><html><body style="background:#09090d;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center;"><div style="padding:20px;"><h3 style="color:#e50938;">Ошибка загрузки видео</h3></div></body></html>',
+      '<!DOCTYPE html><html><body style="background:#0d1a20;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center;"><div style="padding:20px;"><h3 style="color:#e50938;">Ошибка загрузки видео</h3></div></body></html>',
       { status: 500, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
     );
   }

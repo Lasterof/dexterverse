@@ -6,16 +6,14 @@ import { searchEpisodes } from '@/lib/search';
 import { getAllProgress } from '@/lib/watchHistory';
 import { img } from '@/lib/img';
 import { isSeasonReleased, getEpisodeStatus } from '@/lib/voices';
-import { episodePath } from '@/lib/seo';
+import { episodePath, isPlainClick } from '@/lib/seo';
 
-// Left click without modifiers stays in-page; anything else keeps normal link behaviour.
-const isPlainClick = (e) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 
 function EpisodeThumb({ src, fallback, alt }) {
   const [current, setCurrent] = useState(src || fallback);
   useEffect(() => setCurrent(src || fallback), [src, fallback]);
   if (!current) {
-    return <div className="w-full h-full grid place-items-center text-xs text-[#5d606b] font-bold">DEXTER</div>;
+    return <div className="w-full h-full grid place-items-center text-xs text-[#7c8e97] font-bold">DEXTER</div>;
   }
   return (
     <img
@@ -70,12 +68,12 @@ export default function SeasonEpisodeSelector({
           <span className="kn-section-icon"><ListVideo className="w-4 h-4" /></span>
           <div>
             <h2 className="text-lg sm:text-xl font-bold text-white">Сезоны и серии</h2>
-            <p className="text-xs text-[#8a8d98]">{selectedSeason} сезон · {currentEpisodes.length} серий</p>
+            <p className="text-xs text-[#9aabb3]">{selectedSeason} сезон · {currentEpisodes.length} серий</p>
           </div>
         </div>
 
         {totalSeasons > 1 && (
-          <div ref={tabsRef} className="flex items-center gap-1 p-1 rounded-xl bg-[#121218] border border-white/[0.07] overflow-x-auto no-scrollbar max-w-full">
+          <div ref={tabsRef} className="flex items-center gap-1 p-1 rounded-xl bg-[#14252d] border border-white/[0.07] overflow-x-auto no-scrollbar max-w-full">
             {seasonNumbers.map((s) => {
               const isSelected = selectedSeason === s;
               return (
@@ -85,7 +83,7 @@ export default function SeasonEpisodeSelector({
                   data-active={isSelected}
                   onClick={(e) => { if (isPlainClick(e)) { e.preventDefault(); onSelectSeason(s); } }}
                   className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
-                    isSelected ? 'bg-white text-black' : 'text-[#8a8d98] hover:text-white'
+                    isSelected ? 'bg-white text-black' : 'text-[#9aabb3] hover:text-white'
                   }`}
                 >
                   <span>Сезон {s}</span>
@@ -107,7 +105,7 @@ export default function SeasonEpisodeSelector({
             </span>
             <div>
               <div className="text-xs font-bold text-amber-300">1 сезон ещё не вышел в онлайн-прокат</div>
-              <div className="text-[11px] text-[#8a8d98]">Серии находятся в производстве. Вы можете посмотреть доступный 2 сезон прямо сейчас.</div>
+              <div className="text-[11px] text-[#9aabb3]">Серии находятся в производстве. Вы можете посмотреть доступный 2 сезон прямо сейчас.</div>
             </div>
           </div>
           <button
@@ -121,20 +119,20 @@ export default function SeasonEpisodeSelector({
       )}
 
       <div className="relative mb-5">
-        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8a8d98] pointer-events-none" />
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9aabb3] pointer-events-none" />
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Поиск серии: название, сюжет или 3x05"
           aria-label="Поиск по сериям всех сериалов"
-          className="w-full h-11 pl-10 pr-4 rounded-xl bg-[#121218] border border-white/[0.07] focus:border-white/25 outline-none text-base sm:text-sm text-white placeholder:text-[#8a8d98]"
+          className="w-full h-11 pl-10 pr-4 rounded-xl bg-[#14252d] border border-white/[0.07] focus:border-white/25 outline-none text-base sm:text-sm text-white placeholder:text-[#9aabb3]"
         />
       </div>
 
       {searching && (
         <div className="space-y-1">
-          {results.length === 0 && <p className="py-6 text-center text-sm text-[#8a8d98]">Ничего не нашлось. Попробуйте другое слово.</p>}
+          {results.length === 0 && <p className="py-6 text-center text-sm text-[#9aabb3]">Ничего не нашлось. Попробуйте другое слово.</p>}
           {results.map((r) => {
             const status = getEpisodeStatus(r.slug, r.season, r.episode);
             return (
@@ -150,16 +148,16 @@ export default function SeasonEpisodeSelector({
                 }}
                 className="group flex gap-3 p-2 rounded-2xl hover:bg-white/[0.04] transition-colors"
               >
-                <div className="w-28 sm:w-36 aspect-video shrink-0 rounded-xl overflow-hidden bg-[#121218]">
+                <div className="w-28 sm:w-36 aspect-video shrink-0 rounded-xl overflow-hidden bg-[#14252d]">
                   <EpisodeThumb src={img(r.still_path, 300)} fallback={fallbackThumb} alt="" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-[11px] font-semibold text-[#8a8d98]">
+                  <div className="text-[11px] font-semibold text-[#9aabb3]">
                     {r.seriesName} · {r.season}×{String(r.episode).padStart(2, '0')}
                     {!status.isReleased && <span className="text-amber-400"> · Выйдет {status.releaseDate}</span>}
                   </div>
                   <h3 className="text-sm font-semibold text-white group-hover:text-[#ff4b72] line-clamp-1">{r.name}</h3>
-                  <p className="text-[12px] text-[#8a8d98] line-clamp-2 mt-0.5 leading-relaxed">{r.overview}</p>
+                  <p className="text-[12px] text-[#9aabb3] line-clamp-2 mt-0.5 leading-relaxed">{r.overview}</p>
                 </div>
               </a>
             );
@@ -191,7 +189,7 @@ export default function SeasonEpisodeSelector({
                 !isAvailable ? 'cursor-not-allowed opacity-75' : 'cursor-pointer'
               }`}
             >
-              <div className={`relative aspect-video w-full rounded-2xl overflow-hidden bg-[#121218] border transition-all ${
+              <div className={`relative aspect-video w-full rounded-2xl overflow-hidden bg-[#14252d] border transition-all ${
                 isPlaying 
                   ? 'border-[#e50938] ring-2 ring-[#e50938]/35' 
                   : !isAvailable
@@ -289,7 +287,7 @@ export default function SeasonEpisodeSelector({
               }`}>
                 {ep.episode_number}. {ep.name}
               </h3>
-              <p className="text-[12px] text-[#8a8d98] line-clamp-2 mt-1 leading-relaxed">
+              <p className="text-[12px] text-[#9aabb3] line-clamp-2 mt-1 leading-relaxed">
                 {ep.overview || 'Описание серии скоро появится.'}
               </p>
               {!isAvailable && (

@@ -22,7 +22,7 @@ const CHANNEL = {
 function Row({ label, children }) {
   return (
     <div className="grid grid-cols-[120px_1fr] sm:grid-cols-[150px_1fr] gap-3 py-2.5 border-b border-white/[0.05] text-[13px]">
-      <span className="text-[#8a8d98]">{label}</span>
+      <span className="text-[#9aabb3]">{label}</span>
       <span className="text-white font-medium min-w-0 break-words">{children}</span>
     </div>
   );
@@ -42,7 +42,7 @@ export default function SeriesDetails({ series, franchiseItem }) {
 
       <div className="flex flex-col md:flex-row gap-6 lg:gap-10">
         <div className="hidden md:block w-[200px] lg:w-[230px] shrink-0">
-          <div className="aspect-[2/3] rounded-2xl overflow-hidden border border-white/10 bg-[#1a1a24]">
+          <div className="aspect-[2/3] rounded-2xl overflow-hidden border border-white/10 bg-[#1e333d]">
             {series.posterPath && (
               <img src={img(series.posterPath, 460)} alt={series.name} loading="lazy" className="w-full h-full object-cover" />
             )}
@@ -51,7 +51,7 @@ export default function SeriesDetails({ series, franchiseItem }) {
 
         <div className="flex-1 min-w-0">
           <h3 className="text-2xl sm:text-3xl font-[900] text-white tracking-tight">{series.name}</h3>
-          <p className="text-sm text-[#8a8d98] mt-1">{series.originalName} • {franchiseItem?.period || series.year}</p>
+          <p className="text-sm text-[#9aabb3] mt-1">{series.originalName} • {franchiseItem?.period || series.year}</p>
 
           <div className="flex flex-wrap items-center gap-2 mt-4">
             {series.rating && (
@@ -80,7 +80,7 @@ export default function SeriesDetails({ series, franchiseItem }) {
             </div>
           </div>
 
-          <p className="mt-5 text-sm text-[#b5b8c2] leading-relaxed">{series.overview}</p>
+          <p className="mt-5 text-sm text-[#bfcdd3] leading-relaxed">{series.overview}</p>
         </div>
       </div>
 

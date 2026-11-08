@@ -598,7 +598,7 @@ export default function DexterNativePlayer({
         art.layers.add({
           name: 'next-episode',
           style: { position: 'absolute', right: '16px', bottom: '72px', maxWidth: 'calc(100% - 32px)', width: '320px', padding: '14px', borderRadius: '14px', background: 'rgba(9,9,13,.92)', border: '1px solid rgba(255,255,255,.12)', color: '#fff', fontSize: '13px', lineHeight: '1.35', zIndex: 100 },
-          html: `<div style="font-size:11px;color:#8a8d98;font-weight:700">Следующая серия через <span data-left>${left}</span> с</div>
+          html: `<div style="font-size:11px;color:#9aabb3;font-weight:700">Следующая серия через <span data-left>${left}</span> с</div>
             <div data-name style="margin:4px 0 10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
             <div style="display:flex;gap:8px">
               <button data-act="go" style="flex:1;height:34px;border:0;border-radius:9px;background:#e50938;color:#fff;font-weight:700;cursor:pointer">Смотреть</button>
@@ -846,7 +846,7 @@ export default function DexterNativePlayer({
 
       {/* Loading Overlay before video stream connects */}
       {loading && (
-        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#09090d]/95 backdrop-blur-md">
+        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#0d1a20]/95 backdrop-blur-md">
           <div className="w-14 h-14 relative mb-3" style={{ animation: 'bloodBeat 1.2s ease-in-out infinite' }}>
             <svg viewBox="0 0 24 24" fill="#e50938" className="w-full h-full drop-shadow-[0_0_15px_#e50938]">
               <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
@@ -855,7 +855,7 @@ export default function DexterNativePlayer({
           <div className="text-xs uppercase font-black tracking-[0.2em] text-white">
             Инициализация Dexter PRO...
           </div>
-          <div className="text-[11px] text-[#8a8d98] mt-1.5 flex items-center gap-1.5">
+          <div className="text-[11px] text-[#9aabb3] mt-1.5 flex items-center gap-1.5">
             <Volume2 className="w-3.5 h-3.5 text-[#ff4d6d]" />
             <span>Подготовка студии: <b className="text-[#ff4d6d]">{voiceLabels[voice] || voice.toUpperCase()}</b></span>
           </div>
@@ -864,10 +864,10 @@ export default function DexterNativePlayer({
 
       {/* Error Overlay */}
       {error && !loading && (
-        <div className="absolute inset-0 z-[1000] flex flex-col items-center justify-center bg-[#09090d] p-6 text-center">
+        <div className="absolute inset-0 z-[1000] flex flex-col items-center justify-center bg-[#0d1a20] p-6 text-center">
           <AlertCircle className="w-12 h-12 text-[#e50938] mb-3 drop-shadow-[0_0_12px_#e50938]" />
           <h4 className="text-sm font-bold text-white mb-1">Ошибка подключения к видеопотоку</h4>
-          <p className="text-xs text-[#8a8d98] max-w-md mb-4">{error}</p>
+          <p className="text-xs text-[#9aabb3] max-w-md mb-4">{error}</p>
           <button
             onClick={() => {
               setError(null);
@@ -891,7 +891,7 @@ export default function DexterNativePlayer({
             backgroundPosition: 'center'
           }}
         >
-          <div className="absolute inset-0 bg-[#07070a]/92 backdrop-blur-md" />
+          <div className="absolute inset-0 bg-[#0a151a]/92 backdrop-blur-md" />
           <div className="relative z-10 max-w-lg mx-auto flex flex-col items-center">
             <div className="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-4 shadow-xl shadow-amber-500/10">
               <Clock className="w-8 h-8" />
@@ -902,7 +902,7 @@ export default function DexterNativePlayer({
             <h3 className="text-xl sm:text-2xl font-black text-white mb-2">
               {title} — {season} сезон
             </h3>
-            <p className="text-xs sm:text-sm text-[#8a8d98] mb-6 leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#9aabb3] mb-6 leading-relaxed">
               Серии {season} сезона ещё не загружены и находятся в производстве. Озвучки и видеопотоки появятся сразу после релиза.
             </p>
             {seriesSlug === 'resurrection' && (

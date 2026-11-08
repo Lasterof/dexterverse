@@ -236,7 +236,7 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
   };
 
   return (
-    <div suppressHydrationWarning className="min-h-screen flex flex-col bg-[#09090d] text-white">
+    <div suppressHydrationWarning className="min-h-screen flex flex-col text-white">
       <Header
         currentSlug={currentSlug}
         onSelectSeries={handleSelectSeries}
@@ -260,7 +260,7 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
       <main className="flex-1 flex flex-col dexter-container pt-2 sm:pt-4">
         {episodeMode && (
           <section className="w-full mb-8">
-            <h1 className="text-2xl sm:text-3xl font-[800] text-white tracking-tight">
+            <h1 className="font-display text-[34px] sm:text-[44px] leading-[1.05] text-white">
               {currentSeries.name} — {selectedSeason} сезон, {selectedEpisode} серия
               {currentEpisode?.name ? <span className="text-[#ff4b72]"> «{currentEpisode.name}»</span> : null}
             </h1>
@@ -268,7 +268,7 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
               <p className="mt-3 max-w-3xl text-sm sm:text-[15px] text-[#c4c6cf] leading-relaxed">{currentEpisode.overview}</p>
             )}
             {currentEpisode?.air_date && (
-              <p className="mt-2 text-xs text-[#8a8d98]">
+              <p className="mt-2 text-xs text-[#9aabb3]">
                 Премьера: {formatAirDate(currentEpisode.air_date)}
                 {currentEpisode.runtime ? ` · ${currentEpisode.runtime} мин` : ''}
               </p>
