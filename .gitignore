@@ -44,6 +44,11 @@ public/videos/*
 
 # scratch files
 scratch/
+
+# local scripts with the server password
+scripts/ssh_cmd.cjs
+scripts/update_tg_streams_subs.cjs
+scripts/upload_subtitles.cjs
 data/*.json
 data/*.bak
 data/backups/
