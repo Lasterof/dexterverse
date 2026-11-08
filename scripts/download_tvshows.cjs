@@ -119,7 +119,7 @@ async function main() {
     let targetSeason = 1;
     let targetEpisode = null;
     let audioOnly = false;
-    let outDir = path.join(process.env.USERPROFILE || "C:\\Users\\sultr", "Downloads", "Dexter_TVShows");
+    let outDir = path.join(require("os").homedir(), "Downloads", "Dexter_TVShows");
 
     for (let i = 0; i < args.length; i++) {
         if (args[i] === "--season" || args[i] === "-s") targetSeason = parseInt(args[++i]);

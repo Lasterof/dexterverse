@@ -2,7 +2,7 @@ const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const dir = 'C:\\Users\\sultr\\Downloads\\Dexter_TVShows';
+const dir = process.argv[2] || path.join(require('os').homedir(), 'Downloads', 'Dexter_TVShows');
 const MAX_BYTES = 2000 * 1024 * 1024; // 2000 MB (1.95 GB)
 
 function optimizeDir() {

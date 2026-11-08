@@ -1,3 +1,4 @@
+import os from 'os';
 import fs from 'fs';
 import path from 'path';
 import { Readable } from 'stream';
@@ -20,7 +21,7 @@ export async function GET(request) {
     const candidateDirs = [
       path.resolve(process.cwd(), 'public', 'videos'),
       '/var/www/dexterverse_data/videos',
-      path.join(process.env.USERPROFILE || 'C:\\Users\\sultr', 'Downloads', 'Dexter_TVShows')
+      path.join(os.homedir(), 'Downloads', 'Dexter_TVShows')
     ];
 
     let filePath = null;

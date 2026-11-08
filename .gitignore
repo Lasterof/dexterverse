@@ -51,5 +51,6 @@ scripts/update_tg_streams_subs.cjs
 scripts/upload_subtitles.cjs
 data/*.json
 data/*.bak
+data/*.db*
 data/backups/
 

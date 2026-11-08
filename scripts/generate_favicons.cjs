@@ -2,7 +2,8 @@ const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const src = 'C:/Users/sultr/.gemini/antigravity/brain/604420fe-b432-4332-a840-ba634818defc/.user_uploaded/media_1794013181904_0290516a.jpg';
+const src = process.argv[2];
+if (!src) throw new Error('Usage: node scripts/generate_favicons.cjs <image>');
 
 const files = [
   { out: 'public/dexter-avatar.png', size: 512 },
