@@ -210,11 +210,12 @@ export default function PlayerSection({
   return (
     <section
       id="player"
-      className={`scroll-mt-28 w-full mb-12 ${
+      className={`scroll-mt-28 w-full mb-12 max-sm:-order-1 ${
         theatreMode ? 'fixed inset-0 z-[60] bg-black/95 p-3 sm:p-8 overflow-y-auto' : 'relative'
       }`}
     >
-      <div className={`${theatreMode ? 'max-w-6xl mx-auto' : 'w-full'} kn-surface rounded-3xl relative z-20`}>
+      {/* Phones: the video goes first so it fits on the first screen */}
+      <div className={`${theatreMode ? 'max-w-6xl mx-auto' : 'w-full'} kn-surface rounded-3xl relative z-20 flex flex-col`}>
 
         {/* Header: what is playing + servers */}
         <div className="p-4 sm:p-5 pb-0 sm:pb-0 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -283,7 +284,7 @@ export default function PlayerSection({
         </div>
 
         {/* Video */}
-        <div className="relative isolate z-0 aspect-video w-full bg-black">
+        <div className="relative isolate z-0 aspect-video w-full bg-black max-sm:-order-1 max-sm:rounded-t-3xl max-sm:overflow-hidden">
           {showTrailer && trailerUrl ? (
             <iframe
               src={trailerUrl}
