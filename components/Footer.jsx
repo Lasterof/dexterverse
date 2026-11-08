@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Heart, ShieldCheck, Tv, Film } from 'lucide-react';
 import { INFO_PAGES } from '@/lib/site';
 import { pathForSeries, inPageClick } from '@/lib/seo';
+import Logo from '@/components/Logo';
 
 export default function Footer({ onSelectSeries }) {
   return (
@@ -18,12 +19,7 @@ export default function Footer({ onSelectSeries }) {
               <div className="w-6 h-6 rounded-full overflow-hidden border border-[#e50938]/40 shrink-0">
                 <img src="/dexter-avatar.png" alt="Dexter" className="w-full h-full object-cover" />
               </div>
-              <span className="text-[22px] font-[800] tracking-[-0.5px] text-white">
-                Dexter<span className="text-[#e50938]">Verse</span>
-              </span>
-              <span className="text-[10px] font-[700] text-[#e50938] border border-[#e50938] px-1.5 py-0.5 rounded tracking-wide leading-none uppercase">
-                Fan
-              </span>
+              <Logo className="h-[46px]" />
             </div>
             <p className="text-xs text-[#9aabb3] leading-relaxed max-w-md">
               Неофициальный фан-портал, посвященный культовой вселенной сериалов «Декстер», «Декстер: Новая кровь», «Декстер: Первородный грех» и «Декстер: Воскрешение». Все сезоны и серии в наивысшем качестве Full HD с выбором любимой озвучки без назойливой рекламы.

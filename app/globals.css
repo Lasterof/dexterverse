@@ -184,6 +184,43 @@ html, body {
   }
 }
 
+.dx-logo {
+  display: block;
+  width: auto;
+  flex-shrink: 0;
+  overflow: visible;
+}
+/* Answers the pointer: the drop falls off the scalpel and a new one forms */
+.group:hover .dx-logo-drop { animation: dxDrop 0.8s ease-in both; }
+@keyframes dxDrop {
+  0% { transform: none; opacity: 1; }
+  65% { transform: translateY(18px); opacity: 0; }
+  66% { transform: none; opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+
+/* Small glass slide with a label, next to the logo */
+.dx-slide-label {
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px 0 8px;
+  border-radius: 2px;
+  background: linear-gradient(105deg, rgba(210, 235, 242, 0.2), rgba(210, 235, 242, 0.06) 55%, rgba(210, 235, 242, 0.15));
+  border: 1px solid rgba(210, 235, 242, 0.3);
+  color: #dce9ee;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dx-slide-label::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: #c9112f;
+  border-radius: 62% 38% 55% 45% / 48% 60% 40% 52%;
+}
+
 /* Tall condensed type for titles */
 .font-display,
 .dexter-container h2 {

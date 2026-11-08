@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { INFO_PAGES, SITE_NAME, UPDATED } from '@/lib/site';
+import Logo from '@/components/Logo';
 
 // Shared layout for static info pages (server component, no client JS)
 export default function InfoPage({ title, lead, children, showUpdated = true }) {
@@ -10,9 +11,7 @@ export default function InfoPage({ title, lead, children, showUpdated = true }) 
         <div className="max-w-[1100px] h-[64px] mx-auto px-4 sm:px-7 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 select-none">
             <img src="/dexter-avatar.png" alt="" className="w-8 h-8 rounded-full object-cover border border-[#e50938]/40" />
-            <span className="text-[20px] font-[800] tracking-[-0.5px]">
-              Dexter<span className="text-[#e50938]">Verse</span>
-            </span>
+            <Logo className="h-[40px] sm:h-[46px]" />
           </Link>
           <Link href="/" className="h-[36px] px-4 rounded-full bg-[#14252d] hover:bg-[#1e333d] border border-white/[0.07] text-xs font-bold text-[#d1d5db] hover:text-white grid place-items-center transition-colors">
             ← На сайт
