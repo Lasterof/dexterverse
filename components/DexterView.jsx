@@ -17,6 +17,10 @@ import { FRANCHISE_INFO } from '@/data/dexterExtra';
 import dexterData from '@/data/dexterSeries.json';
 import { pathForSeries, seriesTitle, episodePath, episodeTitle } from '@/lib/seo';
 import { getLastSeriesState, saveSeriesState } from '@/lib/watchHistory';
+import { nextEpisode } from '@/lib/voices';
+import { img } from '@/lib/img';
+import { isPlainClick } from '@/lib/seo';
+import { Play } from 'lucide-react';
 
 const REVERSE_URL_MAP = {
   'dexter': 'dexter',
@@ -235,6 +239,10 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
   const totalEpisodesInCurrentSeason = (currentSeries.seasons?.[selectedSeason] || []).length || 12;
   const currentEpisode = (currentSeries.seasons?.[selectedSeason] || []).find((e) => e.episode_number === selectedEpisode);
   const franchiseItem = FRANCHISE_INFO.find((f) => f.slug === currentSlug);
+  const upNextRef = nextEpisode(currentSlug, currentSeries.seasons || {}, selectedSeason, selectedEpisode);
+  const upNext = upNextRef
+    ? (currentSeries.seasons?.[upNextRef.season] || []).find((e) => e.episode_number === upNextRef.episode)
+    : null;
 
   const handleTrailerClick = () => {
     setTrailerSignal((n) => n + 1);
@@ -299,6 +307,43 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
           trailerSignal={trailerSignal}
           poster={currentSeries.backdropPath || currentSeries.posterPath}
         />
+
+        {upNextRef && upNext && (
+          <a
+            href={episodePath(currentSlug, upNextRef.season, upNextRef.episode)}
+            onClick={(e) => {
+              if (!isPlainClick(e)) return;
+              e.preventDefault();
+              handleSelectEpisode(upNextRef.season, upNextRef.episode);
+            }}
+            className="group w-full sm:-mt-6 mb-12 flex items-center gap-3 sm:gap-5 p-2.5 sm:p-3 rounded-2xl bg-[#151518] border border-white/[0.07] hover:border-[#c8102e]/60 transition-colors"
+          >
+            <div className="relative w-28 sm:w-44 aspect-video shrink-0 rounded-xl overflow-hidden bg-[#1f1f24]">
+              {(upNext.still_path || currentSeries.backdropPath) && (
+                <img
+                  key={upNext.still_path}
+                  src={img(upNext.still_path || currentSeries.backdropPath, 400)}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#ff4b72]">
+                Следующая серия · {upNextRef.season}×{String(upNextRef.episode).padStart(2, '0')}
+              </div>
+              <div className="text-sm sm:text-base font-semibold text-white line-clamp-1 mt-0.5">{upNext.name}</div>
+              {upNext.overview && <p className="max-sm:hidden text-[12px] text-[#a3a3ad] line-clamp-1 mt-0.5">{upNext.overview}</p>}
+            </div>
+            <span className="dx-cta shrink-0 w-11 h-11 sm:w-auto sm:h-11 sm:px-5 rounded-full sm:rounded-xl grid sm:flex place-items-center items-center gap-2 text-sm font-bold">
+              <Play className="w-4 h-4 fill-white" />
+              <span className="max-sm:hidden">Смотреть</span>
+            </span>
+          </a>
+        )}
 
         {/* Phones get the player first; from lg the series cards go back on top */}
         <div className="w-full lg:-order-1">

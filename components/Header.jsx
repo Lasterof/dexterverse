@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { BookOpen, BarChart2, LogOut, Users, User, ChevronDown } from 'lucide-react';
+import { Search, BookOpen, BarChart2, LogOut, Users, User, ChevronDown } from 'lucide-react';
 import { useAuth } from '@/components/AuthContext';
 import { pathForSeries, inPageClick } from '@/lib/seo';
 import Logo from '@/components/Logo';
@@ -74,6 +74,20 @@ export default function Header({
 
         {/* Actions */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              const input = document.getElementById('episode-search');
+              if (!input) return;
+              input.scrollIntoView({ block: 'center', behavior: 'smooth' });
+              input.focus({ preventScroll: true });
+            }}
+            className="w-[34px] h-[34px] sm:w-[38px] sm:h-[38px] rounded-full bg-[#151518] hover:bg-[#1f1f24] border border-white/[0.07] hover:border-white/25 grid place-items-center text-[#d1d5db] hover:text-white transition-colors cursor-pointer"
+            title="Поиск серии ( / )"
+            aria-label="Поиск серии"
+          >
+            <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          </button>
           <button
             onClick={onOpenCode}
             className="flex items-center gap-1.5 h-[34px] sm:h-[38px] px-2.5 sm:px-3.5 rounded-full text-xs font-bold bg-[#151518] hover:bg-[#1f1f24] text-[#d1d5db] hover:text-white border border-white/[0.07] hover:border-[#c8102e]/40 transition-all cursor-pointer"

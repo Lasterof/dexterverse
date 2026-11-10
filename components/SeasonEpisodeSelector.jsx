@@ -54,6 +54,22 @@ export default function SeasonEpisodeSelector({
   const searching = query.trim().length >= 2;
   const results = searching ? searchEpisodes(allSeries, query) : [];
   const tabsRef = useRef(null);
+
+  // "/" focuses the episode search from anywhere on the page (not while typing or inside the player)
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target;
+      if (t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return;
+      const input = document.getElementById('episode-search');
+      if (!input) return;
+      e.preventDefault();
+      input.focus();
+      input.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const [filter, setFilter] = useState('all'); // all | unwatched | favorites | best
   const [favorites, setFavorites] = useState([]);
 
@@ -168,10 +184,12 @@ export default function SeasonEpisodeSelector({
       <div className="relative mb-3">
         <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#a3a3ad] pointer-events-none" />
         <input
+          id="episode-search"
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Поиск серии: название, сюжет или 3x05"
+          onKeyDown={(e) => { if (e.key === 'Escape') { setQuery(''); e.currentTarget.blur(); } }}
           aria-label="Поиск по сериям всех сериалов"
           className="w-full h-11 pl-10 pr-4 rounded-xl bg-[#151518] border border-white/[0.07] focus:border-white/25 outline-none text-base sm:text-sm text-white placeholder:text-[#a3a3ad]"
         />
@@ -348,7 +366,7 @@ export default function SeasonEpisodeSelector({
                         : 'bg-white/15 text-white/90 border border-white/10'
                     }`}>
                       {epStatus.isNext ? (
-                        <><Clock className="w-3.5 h-3.5 stroke-[2.5]" /> Премьера 13 ноября</>
+                        <><Clock className="w-3.5 h-3.5 stroke-[2.5]" /> Премьера {epStatus.releaseDate}</>
                       ) : (
                         <><Lock className="w-3.5 h-3.5 text-white/60" /> Премьера {epStatus.releaseDate}</>
                       )}
@@ -378,7 +396,7 @@ export default function SeasonEpisodeSelector({
               {!isAvailable && (
                 <div className="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-amber-400/90">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                  {epStatus.isNext ? 'Следующая серия — выйдет 13 ноября (пятница)' : `Премьера: ${epStatus.fullReleaseDate}`}
+                  {epStatus.isNext ? `Следующая серия — выйдет ${epStatus.fullReleaseDate}` : `Премьера: ${epStatus.fullReleaseDate}`}
                 </div>
               )}
             </a>
