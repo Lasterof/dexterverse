@@ -10,8 +10,11 @@ export async function POST(request) {
     const body = await request.json();
     const { email, password } = body;
 
-    if (!email || !password) {
+    if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
       return NextResponse.json({ error: 'Введите email и пароль' }, { status: 400 });
+    }
+    if (email.length > 254 || password.length > 200) {
+      return NextResponse.json({ error: 'Неверный email или пароль' }, { status: 401 });
     }
 
     const ip = getClientIp(request);

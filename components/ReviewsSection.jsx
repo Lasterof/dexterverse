@@ -71,16 +71,16 @@ export default function ReviewsSection({ seriesTitle = 'Декстер', seriesS
           <span className="kn-section-icon"><MessageSquare className="w-4 h-4" /></span>
           <div>
             <h2 className="text-lg sm:text-xl font-bold text-white">
-              Отзывы зрителей {data.count > 0 && <span className="text-[#a3a3ad] font-semibold">({data.count})</span>}
+              Отзывы зрителей {data.count > 0 && <span className="text-muted font-semibold">({data.count})</span>}
             </h2>
-            <p className="text-xs text-[#a3a3ad]">Что думают о «{seriesTitle}» зрители этого сайта</p>
+            <p className="text-xs text-muted">Что думают о «{seriesTitle}» зрители этого сайта</p>
           </div>
         </div>
         {data.avg && (
           <div className="flex items-center gap-2 px-3 py-2 rounded-xl kn-surface shrink-0">
-            <Star className="w-5 h-5 fill-[#f5c518] text-[#f5c518]" />
+            <Star className="w-5 h-5 fill-imdb text-imdb" />
             <span className="text-xl font-[900] text-white">{data.avg}</span>
-            <span className="text-[11px] text-[#a3a3ad] leading-tight">из 10<br />{data.count} оценок</span>
+            <span className="text-[11px] text-muted leading-tight">из 10<br />{data.count} оценок</span>
           </div>
         )}
       </div>
@@ -89,7 +89,7 @@ export default function ReviewsSection({ seriesTitle = 'Декстер', seriesS
       {user ? (
         <form onSubmit={submit} className="kn-surface rounded-2xl p-4 sm:p-5 mb-6">
           <div className="flex flex-wrap items-center gap-3 mb-3">
-            <span className="text-xs text-[#a3a3ad]">Ваша оценка:</span>
+            <span className="text-xs text-muted">Ваша оценка:</span>
             <div className="flex items-center gap-0.5" onMouseLeave={() => setHover(0)}>
               {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
                 <button
@@ -101,7 +101,7 @@ export default function ReviewsSection({ seriesTitle = 'Декстер', seriesS
                   aria-label={`Оценка ${n}`}
                 >
                   <Star className={`w-4 h-4 sm:w-5 sm:h-5 transition-colors ${
-                    n <= (hover || rating) ? 'fill-[#f5c518] text-[#f5c518]' : 'text-[#3a3a48]'
+                    n <= (hover || rating) ? 'fill-imdb text-imdb' : 'text-[#3a3a48]'
                   }`} />
                 </button>
               ))}
@@ -114,16 +114,16 @@ export default function ReviewsSection({ seriesTitle = 'Декстер', seriesS
             maxLength={1500}
             rows={3}
             placeholder="Поделитесь впечатлениями о сериале или конкретной серии. Без спойлеров к финалам, пожалуйста :)"
-            className="w-full bg-[#0a0a0c] border border-white/[0.08] rounded-xl px-4 py-3 text-sm text-white placeholder-[#8a8a94] focus:outline-none focus:border-[#c8102e] resize-y"
+            className="w-full bg-ink border border-white/[0.08] rounded-xl px-4 py-3 text-sm text-white placeholder-dim focus:outline-none focus:border-blood resize-y"
           />
           <div className="flex items-center justify-between gap-3 mt-3">
-            <span className={`text-xs ${error ? 'text-rose-400' : 'text-[#8a8a94]'}`}>
+            <span className={`text-xs ${error ? 'text-rose-400' : 'text-dim'}`}>
               {error || `Публикуется от имени ${user.name || user.email.split('@')[0]}`}
             </span>
             <button
               type="submit"
               disabled={sending}
-              className="h-10 px-5 rounded-xl bg-[#c8102e] hover:bg-[#e3173a] disabled:opacity-50 text-white text-sm font-bold flex items-center gap-2 cursor-pointer shrink-0"
+              className="h-10 px-5 rounded-xl bg-blood hover:bg-blood-bright disabled:opacity-50 text-white text-sm font-bold flex items-center gap-2 cursor-pointer shrink-0"
             >
               <Send className="w-4 h-4" />
               {sending ? 'Отправка…' : 'Опубликовать'}
@@ -133,9 +133,9 @@ export default function ReviewsSection({ seriesTitle = 'Декстер', seriesS
       ) : (
         <button
           onClick={openLoginModal}
-          className="w-full kn-surface kn-surface-hover rounded-2xl p-5 mb-6 flex items-center justify-center gap-2 text-sm font-semibold text-[#d1d5db] cursor-pointer"
+          className="w-full kn-surface kn-surface-hover rounded-2xl p-5 mb-6 flex items-center justify-center gap-2 text-sm font-semibold text-soft cursor-pointer"
         >
-          <LogIn className="w-4 h-4 text-[#c8102e]" />
+          <LogIn className="w-4 h-4 text-blood" />
           Войдите, чтобы оставить отзыв и оценку
         </button>
       )}
@@ -143,12 +143,12 @@ export default function ReviewsSection({ seriesTitle = 'Декстер', seriesS
       {/* List */}
       {loading ? (
         <div className="grid gap-3">
-          {[0, 1].map((i) => <div key={i} className="h-24 rounded-2xl bg-[#151518] animate-pulse" />)}
+          {[0, 1].map((i) => <div key={i} className="h-24 rounded-2xl bg-surface animate-pulse" />)}
         </div>
       ) : data.reviews.length === 0 ? (
         <div className="kn-surface rounded-2xl p-8 text-center">
           <p className="text-white font-semibold">Пока нет ни одного отзыва</p>
-          <p className="text-xs text-[#a3a3ad] mt-1">Станьте первым, кто расскажет о «{seriesTitle}»</p>
+          <p className="text-xs text-muted mt-1">Станьте первым, кто расскажет о «{seriesTitle}»</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
@@ -156,12 +156,12 @@ export default function ReviewsSection({ seriesTitle = 'Декстер', seriesS
             <article key={r.id} className="kn-surface rounded-2xl p-4 sm:p-5">
               <div className="flex items-center justify-between gap-3 mb-2.5">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="w-9 h-9 rounded-full bg-[#c8102e]/15 text-[#ff4b72] grid place-items-center text-sm font-bold uppercase shrink-0">
+                  <span className="w-9 h-9 rounded-full bg-blood/15 text-blood-text grid place-items-center text-sm font-bold uppercase shrink-0">
                     {r.author[0]}
                   </span>
                   <div className="min-w-0">
                     <div className="text-sm font-semibold text-white truncate">{r.author}</div>
-                    <div className="text-[11px] text-[#a3a3ad]">{timeAgo(r.createdAt)}</div>
+                    <div className="text-[11px] text-muted">{timeAgo(r.createdAt)}</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
@@ -171,13 +171,13 @@ export default function ReviewsSection({ seriesTitle = 'Декстер', seriesS
                     <Star className="w-3 h-3 fill-current" /> {r.rating}
                   </span>
                   {(r.own || data.canModerate) && (
-                    <button onClick={() => remove(r.id)} className="p-1.5 rounded-lg text-[#8a8a94] hover:text-rose-400 hover:bg-white/[0.05] cursor-pointer" title="Удалить">
+                    <button onClick={() => remove(r.id)} className="p-1.5 rounded-lg text-dim hover:text-rose-400 hover:bg-white/[0.05] cursor-pointer" title="Удалить">
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   )}
                 </div>
               </div>
-              <p className="text-sm text-[#c9c9d0] leading-relaxed whitespace-pre-line break-words">{r.text}</p>
+              <p className="text-sm text-body leading-relaxed whitespace-pre-line break-words">{r.text}</p>
             </article>
           ))}
         </div>

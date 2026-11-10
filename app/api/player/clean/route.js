@@ -9,6 +9,10 @@ export async function GET(request) {
     const type = searchParams.get('type') || 'tv';
     const season = searchParams.get('season') || '1';
     const episode = searchParams.get('episode') || '1';
+    // These values are written into the page's script: accept only what an episode address can contain.
+    if (!/^tt\d{5,10}$/.test(imdb) || !/^\d{1,2}$/.test(season) || !/^\d{1,3}$/.test(episode)) {
+      return new Response('Bad request', { status: 400 });
+    }
     const voice = (searchParams.get('voice') || 'tvshows').toLowerCase().trim();
     const isMirror = searchParams.get('mirror') === '1';
 

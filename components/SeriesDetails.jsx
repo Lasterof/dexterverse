@@ -22,7 +22,7 @@ const CHANNEL = {
 function Row({ label, children }) {
   return (
     <div className="grid grid-cols-[120px_1fr] sm:grid-cols-[150px_1fr] gap-3 py-2.5 border-b border-white/[0.05] text-[13px]">
-      <span className="text-[#a3a3ad]">{label}</span>
+      <span className="text-muted">{label}</span>
       <span className="text-white font-medium min-w-0 break-words">{children}</span>
     </div>
   );
@@ -42,7 +42,7 @@ export default function SeriesDetails({ series, franchiseItem }) {
 
       <div className="flex flex-col md:flex-row gap-6 lg:gap-10">
         <div className="hidden md:block w-[200px] lg:w-[230px] shrink-0">
-          <div className="aspect-[2/3] rounded-2xl overflow-hidden border border-white/10 bg-[#1f1f24]">
+          <div className="aspect-[2/3] rounded-2xl overflow-hidden border border-white/10 bg-surface-2">
             {series.posterPath && (
               <img src={img(series.posterPath, 460)} alt={series.name} loading="lazy" className="w-full h-full object-cover" />
             )}
@@ -51,17 +51,17 @@ export default function SeriesDetails({ series, franchiseItem }) {
 
         <div className="flex-1 min-w-0">
           <h3 className="text-2xl sm:text-3xl font-[900] text-white tracking-tight">{series.name}</h3>
-          <p className="text-sm text-[#a3a3ad] mt-1">{series.originalName} • {franchiseItem?.period || series.year}</p>
+          <p className="text-sm text-muted mt-1">{series.originalName} • {franchiseItem?.period || series.year}</p>
 
           <div className="flex flex-wrap items-center gap-2 mt-4">
             {series.rating && (
-              <span className="flex items-center gap-1.5 bg-[#f5c518] text-black px-2 py-0.5 rounded-md text-xs font-black">
+              <span className="flex items-center gap-1.5 bg-imdb text-black px-2 py-0.5 rounded-md text-xs font-black">
                 <span className="text-[10px]">IMDb</span>{series.rating}
               </span>
             )}
             <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-white/10 text-white">FULL HD 1080P</span>
             {(series.genres || []).map((g) => (
-              <span key={g} className="px-2 py-0.5 rounded-md text-xs font-medium bg-white/[0.05] border border-white/[0.08] text-[#d1d5db] capitalize">{g}</span>
+              <span key={g} className="px-2 py-0.5 rounded-md text-xs font-medium bg-white/[0.05] border border-white/[0.08] text-soft capitalize">{g}</span>
             ))}
           </div>
 
@@ -80,7 +80,7 @@ export default function SeriesDetails({ series, franchiseItem }) {
             </div>
           </div>
 
-          <p className="mt-5 text-sm text-[#c9c9d0] leading-relaxed">{series.overview}</p>
+          <p className="mt-5 text-sm text-body leading-relaxed">{series.overview}</p>
         </div>
       </div>
 

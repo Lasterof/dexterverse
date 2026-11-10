@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { syncProgress, clearLocalProgress } from '@/lib/watchHistory';
+import { syncFavorites, clearLocalFavorites, subscribeFavorites } from '@/lib/favorites';
 
 const AuthContext = createContext(null);
 
@@ -64,11 +65,24 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!user?.id) return;
     syncProgress(user.id, true);
+    syncFavorites(user.id, true);
     const interval = setInterval(() => syncProgress(user.id), 60000);
-    const onHide = () => { if (document.visibilityState === 'hidden') syncProgress(user.id); };
+    const onHide = () => {
+      if (document.visibilityState !== 'hidden') return;
+      syncProgress(user.id);
+      syncFavorites(user.id);
+    };
     document.addEventListener('visibilitychange', onHide);
+    // Favourites change rarely: send each change shortly after it happens
+    let timer;
+    const unsubscribe = subscribeFavorites(() => {
+      clearTimeout(timer);
+      timer = setTimeout(() => syncFavorites(user.id), 1500);
+    });
     return () => {
       clearInterval(interval);
+      clearTimeout(timer);
+      unsubscribe();
       document.removeEventListener('visibilitychange', onHide);
     };
   }, [user?.id]);
@@ -178,13 +192,14 @@ export function AuthProvider({ children }) {
   }, []);
 
   const logout = useCallback(async () => {
-    await syncProgress(user?.id);
+    await Promise.all([syncProgress(user?.id), syncFavorites(user?.id)]);
     try {
       await fetch('/api/auth/logout', { method: 'POST' });
     } catch {}
 
     setUser(null);
     clearLocalProgress();
+    clearLocalFavorites();
     try {
       localStorage.removeItem('dexterverse_token');
       localStorage.removeItem('dexterverse_user');

@@ -5,6 +5,8 @@ import { sendVerificationEmail } from '@/lib/email';
 
 export const dynamic = 'force-dynamic';
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
 export async function POST(request) {
   try {
     if (!rateLimit(`register:${getClientIp(request)}`, 5, 60 * 60 * 1000)) {
@@ -14,18 +16,19 @@ export async function POST(request) {
     const body = await request.json();
     const { email, password, name } = body;
 
-    if (!email || !email.includes('@')) {
+    if (typeof email !== 'string' || email.length > 254 || !EMAIL_RE.test(email.trim())) {
       return NextResponse.json({ error: 'Пожалуйста, введите корректный email адрес' }, { status: 400 });
     }
 
-    if (!password || password.length < 6) {
-      return NextResponse.json({ error: 'Пароль должен содержать не менее 6 символов' }, { status: 400 });
+    // The upper bound keeps one request from making the server hash megabytes.
+    if (typeof password !== 'string' || password.length < 6 || password.length > 200) {
+      return NextResponse.json({ error: 'Пароль должен быть от 6 до 200 символов' }, { status: 400 });
     }
 
     const user = createUser({
       email,
       password,
-      name: name?.trim() || ''
+      name: typeof name === 'string' ? name.trim() : ''
     });
 
     // Everyone (admins included) confirms their email before the first session

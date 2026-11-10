@@ -12,12 +12,13 @@ import Footer from '@/components/Footer';
 import HarrysCodeModal from '@/components/HarrysCodeModal';
 import ContinueWatchingRow from '@/components/ContinueWatchingRow';
 import Reveal from '@/components/Reveal';
-import Toaster from '@/components/Toaster';
+import WatchOrder from '@/components/WatchOrder';
 import { FRANCHISE_INFO } from '@/data/dexterExtra';
 import dexterData from '@/data/dexterSeries.json';
 import { pathForSeries, seriesTitle, episodePath, episodeTitle } from '@/lib/seo';
 import { getLastSeriesState, saveSeriesState } from '@/lib/watchHistory';
 import { nextEpisode } from '@/lib/voices';
+import { track } from '@/lib/track';
 import { img } from '@/lib/img';
 import { isPlainClick } from '@/lib/seo';
 import { Play } from 'lucide-react';
@@ -147,21 +148,11 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
         window.history.replaceState(null, '', newUrl.pathname + newUrl.search);
 
         // Immediate real-time tracking for series switch
-        const payload = JSON.stringify({
+        track({
           type: 'view',
           url: pathForSeries(slug),
           title: title
         });
-        if (typeof navigator !== 'undefined' && navigator.sendBeacon) {
-          navigator.sendBeacon('/api/analytics/track', new Blob([payload], { type: 'application/json' }));
-        } else {
-          fetch('/api/analytics/track', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: payload,
-            keepalive: true
-          }).catch(() => {});
-        }
       } catch {}
     }
   };
@@ -202,23 +193,13 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
 
     if (typeof window !== 'undefined') {
       try {
-        const payload = JSON.stringify({
+        track({
           type: 'view',
           url: `${pathForSeries(slug)}?s=${seasonNum}&e=${episodeNum}`,
           title: `${seriesName} (Сезон ${seasonNum}, Серия ${episodeNum})`,
           season: seasonNum,
           episode: episodeNum
         });
-        if (typeof navigator !== 'undefined' && navigator.sendBeacon) {
-          navigator.sendBeacon('/api/analytics/track', new Blob([payload], { type: 'application/json' }));
-        } else {
-          fetch('/api/analytics/track', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: payload,
-            keepalive: true
-          }).catch(() => {});
-        }
       } catch {}
     }
 
@@ -271,18 +252,18 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
         }}
       />
 
-      <main className="flex-1 flex flex-col dexter-container pt-2 sm:pt-4">
+      <main id="main" tabIndex={-1} className="flex-1 flex flex-col dexter-container pt-2 sm:pt-4 outline-none">
         {episodeMode && (
           <section className="w-full mb-8">
             <h1 className="font-display text-[34px] sm:text-[44px] leading-[1.05] text-white">
               {currentSeries.name} — {selectedSeason} сезон, {selectedEpisode} серия
-              {currentEpisode?.name ? <span className="text-[#ff4b72]"> «{currentEpisode.name}»</span> : null}
+              {currentEpisode?.name ? <span className="text-blood-text"> «{currentEpisode.name}»</span> : null}
             </h1>
             {currentEpisode?.overview && (
-              <p className="mt-3 max-w-3xl text-sm sm:text-[15px] text-[#c4c6cf] leading-relaxed">{currentEpisode.overview}</p>
+              <p className="mt-3 max-w-3xl text-sm sm:text-[15px] text-body leading-relaxed">{currentEpisode.overview}</p>
             )}
             {currentEpisode?.air_date && (
-              <p className="mt-2 text-xs text-[#a3a3ad]">
+              <p className="mt-2 text-xs text-muted">
                 Премьера: {formatAirDate(currentEpisode.air_date)}
                 {currentEpisode.runtime ? ` · ${currentEpisode.runtime} мин` : ''}
               </p>
@@ -316,9 +297,9 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
               e.preventDefault();
               handleSelectEpisode(upNextRef.season, upNextRef.episode);
             }}
-            className="group w-full sm:-mt-6 mb-12 flex items-center gap-3 sm:gap-5 p-2.5 sm:p-3 rounded-2xl bg-[#151518] border border-white/[0.07] hover:border-[#c8102e]/60 transition-colors"
+            className="group w-full sm:-mt-6 mb-12 flex items-center gap-3 sm:gap-5 p-2.5 sm:p-3 rounded-2xl bg-surface border border-white/[0.07] hover:border-blood/60 transition-colors"
           >
-            <div className="relative w-28 sm:w-44 aspect-video shrink-0 rounded-xl overflow-hidden bg-[#1f1f24]">
+            <div className="relative w-28 sm:w-44 aspect-video shrink-0 rounded-xl overflow-hidden bg-surface-2">
               {(upNext.still_path || currentSeries.backdropPath) && (
                 <img
                   key={upNext.still_path}
@@ -332,11 +313,11 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[#ff4b72]">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-blood-text">
                 Следующая серия · {upNextRef.season}×{String(upNextRef.episode).padStart(2, '0')}
               </div>
               <div className="text-sm sm:text-base font-semibold text-white line-clamp-1 mt-0.5">{upNext.name}</div>
-              {upNext.overview && <p className="max-sm:hidden text-[12px] text-[#a3a3ad] line-clamp-1 mt-0.5">{upNext.overview}</p>}
+              {upNext.overview && <p className="max-sm:hidden text-[12px] text-muted line-clamp-1 mt-0.5">{upNext.overview}</p>}
             </div>
             <span className="dx-cta shrink-0 w-11 h-11 sm:w-auto sm:h-11 sm:px-5 rounded-full sm:rounded-xl grid sm:flex place-items-center items-center gap-2 text-sm font-bold">
               <Play className="w-4 h-4 fill-white" />
@@ -380,6 +361,10 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
         </Reveal>
 
         <Reveal className="w-full">
+          <WatchOrder seriesList={FRANCHISE_INFO} seriesData={dexterData} currentSlug={currentSlug} onSelectSeries={handleSelectSeries} />
+        </Reveal>
+
+        <Reveal className="w-full">
           <ReviewsSection seriesTitle={currentSeries.name} seriesSlug={currentSlug} />
         </Reveal>
       </main>
@@ -387,7 +372,6 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
       <Footer onSelectSeries={handleSelectSeries} />
 
       <HarrysCodeModal isOpen={isCodeOpen} onClose={() => setIsCodeOpen(false)} />
-      <Toaster />
     </div>
   );
 }

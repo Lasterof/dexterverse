@@ -147,18 +147,18 @@ export default function AdminUsersPage() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#0a0a0c] text-white flex items-center justify-center">
-        <div className="w-10 h-10 border-4 border-[#c8102e]/30 border-t-[#c8102e] rounded-full animate-spin" />
+      <div className="min-h-screen bg-ink text-white flex items-center justify-center">
+        <div className="w-10 h-10 border-4 border-blood/30 border-t-blood rounded-full animate-spin" />
       </div>
     );
   }
 
   if (!isAdmin) {
     return (
-      <div className="min-h-screen bg-[#0a0a0c] text-white flex flex-col items-center justify-center p-4">
-        <div className="max-w-md w-full bg-[#121215] border border-white/10 rounded-3xl p-8 text-center shadow-2xl">
-          <div className="w-16 h-16 rounded-2xl bg-[#c8102e]/10 border border-[#c8102e]/30 flex items-center justify-center mx-auto mb-4">
-            <ShieldCheck className="w-8 h-8 text-[#c8102e]" />
+      <div className="min-h-screen bg-ink text-white flex flex-col items-center justify-center p-4">
+        <div className="max-w-md w-full bg-ink-raised border border-white/10 rounded-3xl p-8 text-center shadow-2xl">
+          <div className="w-16 h-16 rounded-2xl bg-blood/10 border border-blood/30 flex items-center justify-center mx-auto mb-4">
+            <ShieldCheck className="w-8 h-8 text-blood" />
           </div>
           <h1 className="text-2xl font-black mb-2">Доступ ограничен</h1>
           <p className="text-sm text-gray-400 mb-6">
@@ -167,7 +167,7 @@ export default function AdminUsersPage() {
           <div className="flex flex-col gap-3">
             <button
               onClick={openLoginModal}
-              className="w-full py-3 rounded-xl bg-[#c8102e] hover:bg-[#ff1a47] font-bold text-sm shadow-lg shadow-[#c8102e]/30 transition-all cursor-pointer"
+              className="w-full py-3 rounded-xl bg-blood hover:bg-blood-bright font-bold text-sm shadow-lg shadow-blood/30 transition-all cursor-pointer"
             >
               Войти как администратор
             </button>
@@ -184,19 +184,19 @@ export default function AdminUsersPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0c] text-white pb-20">
+    <div className="min-h-screen bg-ink text-white pb-20">
       {/* Top Header */}
-      <header className="sticky top-0 z-40 bg-[#0a0a0c]/90 backdrop-blur-xl border-b border-white/[0.08] shadow-2xl">
+      <header className="sticky top-0 z-40 bg-ink/90 backdrop-blur-xl border-b border-white/[0.08] shadow-2xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#c8102e] to-[#600015] flex items-center justify-center shadow-lg shadow-[#c8102e]/30 border border-[#c8102e]/50">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-blood to-[#600015] flex items-center justify-center shadow-lg shadow-blood/30 border border-blood/50">
               <Users className="w-5 h-5 text-white" />
             </div>
             <div>
               <h1 className="text-base sm:text-xl font-black tracking-wide text-white">
                 Пользователи Dexterverse
               </h1>
-              <p className="text-[11px] text-[#a3a3ad] hidden sm:block">
+              <p className="text-[11px] text-muted hidden sm:block">
                 Управление зарегистрированными аккаунтами и ролями
               </p>
             </div>
@@ -205,7 +205,7 @@ export default function AdminUsersPage() {
           <div className="flex items-center gap-2">
             <Link
               href="/admin/analytics"
-              className="px-3.5 py-2 rounded-xl bg-[#c8102e]/15 hover:bg-[#c8102e]/25 border border-[#c8102e]/30 text-xs font-bold text-[#ff4b72] flex items-center gap-1.5 transition-all"
+              className="px-3.5 py-2 rounded-xl bg-blood/15 hover:bg-blood/25 border border-blood/30 text-xs font-bold text-blood-text flex items-center gap-1.5 transition-all"
             >
               <BarChart2 className="w-4 h-4" />
               <span>Аналитика Live</span>
@@ -234,37 +234,37 @@ export default function AdminUsersPage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 space-y-6">
         {/* Metric Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-          <div className="bg-[#121215] border border-white/[0.08] p-4 rounded-2xl">
+          <div className="bg-ink-raised border border-white/[0.08] p-4 rounded-2xl">
             <span className="text-[10px] uppercase font-bold text-gray-400">Всего аккаунтов</span>
             <div className="text-2xl sm:text-3xl font-black text-white mt-1">
               {stats?.totalUsers || users.length}
             </div>
           </div>
 
-          <div className="bg-[#121215] border border-emerald-500/20 p-4 rounded-2xl">
+          <div className="bg-ink-raised border border-emerald-500/20 p-4 rounded-2xl">
             <span className="text-[10px] uppercase font-bold text-emerald-400">Подтвержденных</span>
             <div className="text-2xl sm:text-3xl font-black text-emerald-400 mt-1">
               {stats?.verifiedUsers || 0}
             </div>
           </div>
 
-          <div className="bg-[#121215] border border-amber-500/20 p-4 rounded-2xl">
+          <div className="bg-ink-raised border border-amber-500/20 p-4 rounded-2xl">
             <span className="text-[10px] uppercase font-bold text-amber-400">Ожидают код</span>
             <div className="text-2xl sm:text-3xl font-black text-amber-400 mt-1">
               {stats?.unverifiedUsers || 0}
             </div>
           </div>
 
-          <div className="bg-[#121215] border border-[#c8102e]/30 p-4 rounded-2xl">
-            <span className="text-[10px] uppercase font-bold text-[#ff4b72]">Администраторов</span>
-            <div className="text-2xl sm:text-3xl font-black text-[#ff4b72] mt-1">
+          <div className="bg-ink-raised border border-blood/30 p-4 rounded-2xl">
+            <span className="text-[10px] uppercase font-bold text-blood-text">Администраторов</span>
+            <div className="text-2xl sm:text-3xl font-black text-blood-text mt-1">
               {stats?.adminCount || 1}
             </div>
           </div>
         </div>
 
         {/* Users Table */}
-        <div className="bg-[#121215] border border-white/[0.08] rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
+        <div className="bg-ink-raised border border-white/[0.08] rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-black text-white">Список пользователей</h2>
@@ -278,7 +278,7 @@ export default function AdminUsersPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Поиск по email или имени..."
-                className="w-full pl-9 pr-3 py-2 bg-white/[0.05] border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-[#c8102e]"
+                className="w-full pl-9 pr-3 py-2 bg-white/[0.05] border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-blood"
               />
             </div>
           </div>
@@ -316,7 +316,7 @@ export default function AdminUsersPage() {
                       </td>
                       <td className="py-3 px-3">
                         {u.isAdmin || u.role === 'admin' ? (
-                          <span className="px-2 py-0.5 rounded-md bg-[#c8102e]/20 text-[#ff4b72] border border-[#c8102e]/30 font-bold text-[10px] uppercase">
+                          <span className="px-2 py-0.5 rounded-md bg-blood/20 text-blood-text border border-blood/30 font-bold text-[10px] uppercase">
                             Admin
                           </span>
                         ) : (
@@ -356,7 +356,7 @@ export default function AdminUsersPage() {
                             title="Сделать админом / убрать админа"
                             className="p-1.5 rounded-lg bg-white/[0.05] hover:bg-white/10 text-gray-300 hover:text-white transition-colors cursor-pointer"
                           >
-                            <ShieldCheck className="w-3.5 h-3.5 text-[#ff4b72]" />
+                            <ShieldCheck className="w-3.5 h-3.5 text-blood-text" />
                           </button>
 
                           <button

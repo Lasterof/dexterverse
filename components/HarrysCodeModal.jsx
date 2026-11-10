@@ -1,79 +1,55 @@
 'use client';
 
 import React from 'react';
-import { X, BookOpen, ShieldAlert, CheckCircle, Skull } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
+import Modal from '@/components/Modal';
 import { HARRYS_CODE } from '@/data/dexterExtra';
 
 export default function HarrysCodeModal({ isOpen, onClose }) {
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div 
-        className="relative w-full max-w-2xl bg-[#101013] border border-[#c8102e]/40 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-[#c8102e]/20 max-h-[90vh] overflow-y-auto"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Close Button */}
-        <button
-          onClick={onClose}
-          className="absolute top-5 right-5 p-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#a3a3ad] hover:text-white transition-colors cursor-pointer"
-        >
-          <X className="w-5 h-5" />
-        </button>
-
-        {/* Modal Header */}
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-12 h-12 rounded-2xl bg-[#c8102e]/20 border border-[#c8102e]/40 flex items-center justify-center text-[#ff2a55]">
-            <BookOpen className="w-6 h-6" />
-          </div>
-          <div>
-            <h3 className="text-xl sm:text-2xl font-[900] text-white dexter-font">
-              КОДЕКС ГАРРИ МОРГАНА
-            </h3>
-            <p className="text-xs text-[#a3a3ad]">
-              Правила выживания и охоты, оставленные приемным отцом Декстеру
-            </p>
-          </div>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      labelledBy="harrys-code-title"
+      className="max-w-2xl bg-ink-raised border border-blood/40 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-blood/20"
+    >
+      <div className="flex items-center gap-3 mb-6 pr-12">
+        <div className="w-12 h-12 shrink-0 rounded-2xl bg-blood/20 border border-blood/40 grid place-items-center text-blood-text">
+          <BookOpen className="w-6 h-6" />
         </div>
-
-        {/* Rules List */}
-        <div className="space-y-4">
-          {HARRYS_CODE.map((rule) => (
-            <div
-              key={rule.number}
-              className="p-4 rounded-2xl bg-[#18181c] border border-white/[0.06] hover:border-[#c8102e]/40 transition-colors"
-            >
-              <div className="flex items-center justify-between gap-2 mb-1.5">
-                <div className="flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-lg bg-[#c8102e] text-white text-xs font-black flex items-center justify-center">
-                    {rule.number}
-                  </span>
-                  <h4 className="text-sm font-bold text-white">
-                    {rule.title}
-                  </h4>
-                </div>
-                <span className="text-[11px] font-semibold text-[#a3a3ad] italic hidden sm:block">
-                  «{rule.original}»
-                </span>
-              </div>
-              <p className="text-xs text-[#c9c9d0] leading-relaxed pl-8">
-                {rule.description}
-              </p>
-            </div>
-          ))}
-        </div>
-
-        {/* Footer Quote */}
-        <div className="mt-6 pt-5 border-t border-white/[0.08] text-center">
-          <p className="text-xs text-[#a3a3ad] italic">
-            «Я не могу изменить то, кто я есть. Но Гарри научил меня направлять это на тех, кто заслуживает смерти.»
+        <div>
+          <h2 id="harrys-code-title" className="font-display text-3xl sm:text-4xl leading-none text-white">
+            Кодекс Гарри Моргана
+          </h2>
+          <p className="text-[13px] text-muted mt-1">
+            Правила выживания и охоты, оставленные приёмным отцом Декстеру
           </p>
-          <span className="block text-[11px] font-bold text-[#c8102e] mt-1">
-            — Декстер Морган
-          </span>
         </div>
-
       </div>
-    </div>
+
+      <ol className="space-y-3">
+        {HARRYS_CODE.map((rule) => (
+          <li key={rule.number} className="p-4 rounded-2xl bg-surface border border-white/[0.06]">
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <div className="flex items-center gap-2.5">
+                <span className="w-6 h-6 shrink-0 rounded-lg bg-blood text-white text-xs font-black grid place-items-center" aria-hidden="true">
+                  {rule.number}
+                </span>
+                <h3 className="text-[15px] font-bold text-white">{rule.title}</h3>
+              </div>
+              <span lang="en" className="text-xs font-semibold text-muted italic hidden sm:block">«{rule.original}»</span>
+            </div>
+            <p className="text-[13px] text-body leading-relaxed pl-[34px]">{rule.description}</p>
+          </li>
+        ))}
+      </ol>
+
+      <figure className="mt-6 pt-5 border-t border-white/[0.08] text-center">
+        <blockquote className="text-[13px] text-muted italic">
+          «Я не могу изменить то, кто я есть. Но Гарри научил меня направлять это на тех, кто заслуживает смерти.»
+        </blockquote>
+        <figcaption className="text-xs font-bold text-blood-text mt-1">— Декстер Морган</figcaption>
+      </figure>
+    </Modal>
   );
 }

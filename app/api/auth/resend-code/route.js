@@ -10,7 +10,7 @@ export async function POST(request) {
     const body = await request.json();
     const { email } = body;
 
-    if (!email) {
+    if (typeof email !== 'string' || !email || email.length > 254) {
       return NextResponse.json({ error: 'Укажите email' }, { status: 400 });
     }
 
@@ -19,11 +19,17 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Слишком часто. Попробуйте через 15 минут.' }, { status: 429 });
     }
 
-    const { code, token, name } = generateNewVerificationCode(email);
-    await sendVerificationEmail({ email, code, token, name });
+    // Same answer whether or not the address has a pending account: this form must not
+    // tell a stranger which emails are registered.
+    try {
+      const { code, token, name } = generateNewVerificationCode(emailKey);
+      await sendVerificationEmail({ email: emailKey, code, token, name });
+    } catch (e) {
+      console.warn('resend-code skipped:', e.message);
+    }
 
-    return NextResponse.json({ success: true, message: 'Новый код отправлен на почту' });
+    return NextResponse.json({ success: true, message: 'Если почта ждёт подтверждения, мы отправили новый код' });
   } catch (error) {
-    return NextResponse.json({ error: error.message || 'Не удалось отправить код' }, { status: 400 });
+    return NextResponse.json({ error: 'Не удалось отправить код' }, { status: 400 });
   }
 }
