@@ -9,19 +9,19 @@ import Logo from '@/components/Logo';
 
 export default function Footer({ onSelectSeries }) {
   return (
-    <footer className="w-full border-t border-white/[0.07] py-12 text-xs text-[#9aabb3]">
+    <footer className="w-full border-t border-white/[0.07] py-12 text-xs text-[#a3a3ad]">
       <div className="dexter-container">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
           
           {/* Col 1: About */}
           <div className="space-y-3 md:col-span-2">
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-full overflow-hidden border border-[#e50938]/40 shrink-0">
+              <div className="w-6 h-6 rounded-full overflow-hidden border border-[#c8102e]/40 shrink-0">
                 <img src="/dexter-avatar.png" alt="Dexter" className="w-full h-full object-cover" />
               </div>
               <Logo className="h-[46px]" />
             </div>
-            <p className="text-xs text-[#9aabb3] leading-relaxed max-w-md">
+            <p className="text-xs text-[#a3a3ad] leading-relaxed max-w-md">
               Неофициальный фан-портал, посвященный культовой вселенной сериалов «Декстер», «Декстер: Новая кровь», «Декстер: Первородный грех» и «Декстер: Воскрешение». Все сезоны и серии в наивысшем качестве Full HD с выбором любимой озвучки без назойливой рекламы.
             </p>
             <div className="flex items-center gap-2 text-emerald-400 font-semibold text-[11px]">
@@ -85,7 +85,7 @@ export default function Footer({ onSelectSeries }) {
             ))}
           </nav>
           <p className="flex items-center gap-1.5">
-            Сделано с <Heart className="w-3.5 h-3.5 text-[#e50938] fill-[#e50938]" /> для фанатов сериала
+            Сделано с <Heart className="w-3.5 h-3.5 text-[#c8102e] fill-[#c8102e]" /> для фанатов сериала
           </p>
         </div>
 

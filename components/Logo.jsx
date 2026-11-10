@@ -15,7 +15,7 @@ export default function Logo({ className = '' }) {
   return (
     <svg className={`dx-logo ${className}`} viewBox="-24 -18 700 152" role="img" aria-label="DexterVerse">
       <g transform="skewX(-12)">
-        <g fill="#e50938">
+        <g fill="#c8102e">
           {place('DE', [0, 77])}
           <path d="M148 0H174L214 100H188Z" />
           {place('TER', [223, 294, 365])}
@@ -25,9 +25,9 @@ export default function Logo({ className = '' }) {
         </g>
         {/* Scalpel: the outline in the page colour separates it from the red stroke */}
         <path d="M212 -2L224 -16" stroke="#7f949d" strokeWidth="13" strokeLinecap="square" />
-        <path d="M203.4 -7Q162 50 142 112L220.6 3Z" fill="#e4eef2" stroke="#0d1a20" strokeWidth="5" paintOrder="stroke" />
+        <path d="M203.4 -7Q162 50 142 112L220.6 3Z" fill="#e4eef2" stroke="#0a0a0c" strokeWidth="5" paintOrder="stroke" />
       </g>
-      <path className="dx-logo-drop" d="M118 114C118 114 111 123 111 127A7 7 0 0 0 125 127C125 123 118 114 118 114Z" fill="#e50938" />
+      <path className="dx-logo-drop" d="M118 114C118 114 111 123 111 127A7 7 0 0 0 125 127C125 123 118 114 118 114Z" fill="#c8102e" />
     </svg>
   );
 }

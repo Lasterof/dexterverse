@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Play, Clock, Star, Check, ListVideo, Lock, Search } from 'lucide-react';
+import { Play, Clock, Star, Check, ListVideo, Lock, Search, Heart, Trophy, EyeOff } from 'lucide-react';
+import { getFavorites, toggleFavorite, favKey, FAV_EVENT } from '@/lib/favorites';
+import { toast } from '@/components/Toaster';
 import { searchEpisodes } from '@/lib/search';
 import { getAllProgress } from '@/lib/watchHistory';
 import { img } from '@/lib/img';
@@ -11,19 +13,28 @@ import { episodePath, isPlainClick } from '@/lib/seo';
 
 function EpisodeThumb({ src, fallback, alt }) {
   const [current, setCurrent] = useState(src || fallback);
-  useEffect(() => setCurrent(src || fallback), [src, fallback]);
+  const [loaded, setLoaded] = useState(false);
+  const imgRef = useRef(null);
+  useEffect(() => { setCurrent(src || fallback); setLoaded(false); }, [src, fallback]);
+  // a cached image can finish before React attaches onLoad
+  useEffect(() => { if (imgRef.current?.complete) setLoaded(true); }, [current]);
   if (!current) {
-    return <div className="w-full h-full grid place-items-center text-xs text-[#7c8e97] font-bold">DEXTER</div>;
+    return <div className="w-full h-full grid place-items-center text-xs text-[#8a8a94] font-bold">DEXTER</div>;
   }
   return (
-    <img
-      src={current}
-      alt={alt}
-      loading="lazy"
-      decoding="async"
-      onError={() => { if (current !== fallback) setCurrent(fallback); }}
-      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-    />
+    <>
+      {!loaded && <div className="absolute inset-0 dx-skeleton" aria-hidden="true" />}
+      <img
+        ref={imgRef}
+        src={current}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        onLoad={() => setLoaded(true)}
+        onError={() => setCurrent(current !== fallback ? fallback : '')}
+        className={`w-full h-full object-cover transition-[transform,opacity] duration-500 group-hover:scale-105 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+      />
+    </>
   );
 }
 
@@ -43,6 +54,15 @@ export default function SeasonEpisodeSelector({
   const searching = query.trim().length >= 2;
   const results = searching ? searchEpisodes(allSeries, query) : [];
   const tabsRef = useRef(null);
+  const [filter, setFilter] = useState('all'); // all | unwatched | favorites | best
+  const [favorites, setFavorites] = useState([]);
+
+  useEffect(() => {
+    const read = () => setFavorites(getFavorites());
+    read();
+    window.addEventListener(FAV_EVENT, read);
+    return () => window.removeEventListener(FAV_EVENT, read);
+  }, []);
 
   useEffect(() => {
     setProgressMap(getAllProgress());
@@ -59,6 +79,33 @@ export default function SeasonEpisodeSelector({
 
   const seasonNumbers = Array.from({ length: totalSeasons }, (_, i) => i + 1);
   const currentEpisodes = seasons[selectedSeason] || [];
+  const isFav = (ep) => favorites.includes(favKey(seriesSlug, ep.season_number, ep.episode_number));
+  const progOf = (ep) => progressMap[`${seriesSlug}_s${ep.season_number}_e${ep.episode_number}`];
+  const everyEpisode = Object.values(seasons).flat();
+  // "Лучшие" and "Избранное" look across all seasons of this series; the other filters stay inside the open season.
+  const crossSeason = filter === 'best' || filter === 'favorites';
+  const shownEpisodes =
+    filter === 'best'
+      ? everyEpisode
+          .filter((ep) => ep.vote_average && getEpisodeStatus(seriesSlug, ep.season_number, ep.episode_number).isReleased)
+          .sort((a, b) => b.vote_average - a.vote_average)
+          .slice(0, 12)
+      : filter === 'favorites'
+        ? everyEpisode.filter(isFav)
+        : filter === 'unwatched'
+          ? currentEpisodes.filter((ep) => !progOf(ep)?.isCompleted)
+          : currentEpisodes;
+  const FILTERS = [
+    { id: 'all', label: 'Все серии' },
+    { id: 'unwatched', label: 'Не просмотрено', Icon: EyeOff },
+    { id: 'favorites', label: favorites.length ? `Избранное · ${favorites.length}` : 'Избранное', Icon: Heart },
+    { id: 'best', label: 'Лучшие по IMDb', Icon: Trophy }
+  ];
+  const emptyText = {
+    unwatched: 'В этом сезоне всё просмотрено.',
+    favorites: 'Пока пусто. Нажмите на сердце на карточке серии, чтобы сохранить её здесь.',
+    best: 'Для этого сериала пока нет оценок серий.'
+  }[filter];
   const fallbackThumb = img(backdropFallback, 500);
 
   return (
@@ -68,12 +115,12 @@ export default function SeasonEpisodeSelector({
           <span className="kn-section-icon"><ListVideo className="w-4 h-4" /></span>
           <div>
             <h2 className="text-lg sm:text-xl font-bold text-white">Сезоны и серии</h2>
-            <p className="text-xs text-[#9aabb3]">{selectedSeason} сезон · {currentEpisodes.length} серий</p>
+            <p className="text-xs text-[#a3a3ad]">{selectedSeason} сезон · {currentEpisodes.length} серий</p>
           </div>
         </div>
 
         {totalSeasons > 1 && (
-          <div ref={tabsRef} className="flex items-center gap-1 p-1 rounded-xl bg-[#14252d] border border-white/[0.07] overflow-x-auto no-scrollbar max-w-full">
+          <div ref={tabsRef} className="flex items-center gap-1 p-1 rounded-xl bg-[#151518] border border-white/[0.07] overflow-x-auto no-scrollbar max-w-full">
             {seasonNumbers.map((s) => {
               const isSelected = selectedSeason === s;
               return (
@@ -83,12 +130,12 @@ export default function SeasonEpisodeSelector({
                   data-active={isSelected}
                   onClick={(e) => { if (isPlainClick(e)) { e.preventDefault(); onSelectSeason(s); } }}
                   className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
-                    isSelected ? 'bg-white text-black' : 'text-[#9aabb3] hover:text-white'
+                    isSelected ? 'bg-white text-black' : 'text-[#a3a3ad] hover:text-white'
                   }`}
                 >
                   <span>Сезон {s}</span>
                   {seriesSlug === 'resurrection' && s === 2 && !isSelected && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#e50938]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#c8102e]" />
                   )}
                 </a>
               );
@@ -105,34 +152,47 @@ export default function SeasonEpisodeSelector({
             </span>
             <div>
               <div className="text-xs font-bold text-amber-300">1 сезон ещё не вышел в онлайн-прокат</div>
-              <div className="text-[11px] text-[#9aabb3]">Серии находятся в производстве. Вы можете посмотреть доступный 2 сезон прямо сейчас.</div>
+              <div className="text-[11px] text-[#a3a3ad]">Серии находятся в производстве. Вы можете посмотреть доступный 2 сезон прямо сейчас.</div>
             </div>
           </div>
           <button
             type="button"
             onClick={() => onSelectSeason(2)}
-            className="px-3.5 py-1.5 rounded-lg bg-[#e50938] text-white text-xs font-bold self-start sm:self-auto hover:bg-[#ff1e4d] transition-all cursor-pointer whitespace-nowrap shadow-md shadow-[#e50938]/30"
+            className="px-3.5 py-1.5 rounded-lg bg-[#c8102e] text-white text-xs font-bold self-start sm:self-auto hover:bg-[#ff1e4d] transition-all cursor-pointer whitespace-nowrap shadow-md shadow-[#c8102e]/30"
           >
             Смотреть 2 сезон ▶
           </button>
         </div>
       )}
 
-      <div className="relative mb-5">
-        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9aabb3] pointer-events-none" />
+      <div className="relative mb-3">
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#a3a3ad] pointer-events-none" />
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Поиск серии: название, сюжет или 3x05"
           aria-label="Поиск по сериям всех сериалов"
-          className="w-full h-11 pl-10 pr-4 rounded-xl bg-[#14252d] border border-white/[0.07] focus:border-white/25 outline-none text-base sm:text-sm text-white placeholder:text-[#9aabb3]"
+          className="w-full h-11 pl-10 pr-4 rounded-xl bg-[#151518] border border-white/[0.07] focus:border-white/25 outline-none text-base sm:text-sm text-white placeholder:text-[#a3a3ad]"
         />
       </div>
 
+      <div className={`flex gap-2 overflow-x-auto no-scrollbar -mx-[var(--page-edge)] px-[var(--page-edge)] sm:mx-0 sm:px-0 mb-5 ${searching ? 'hidden' : ''}`} role="group" aria-label="Фильтр серий">
+        {FILTERS.map(({ id, label, Icon }) => (
+          <button key={id} type="button" className="dx-chip" aria-pressed={filter === id} onClick={() => setFilter(id)}>
+            {Icon && <Icon className="w-3.5 h-3.5" />}
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {!searching && shownEpisodes.length === 0 && emptyText && (
+        <p className="py-10 text-center text-sm text-[#a3a3ad]">{emptyText}</p>
+      )}
+
       {searching && (
         <div className="space-y-1">
-          {results.length === 0 && <p className="py-6 text-center text-sm text-[#9aabb3]">Ничего не нашлось. Попробуйте другое слово.</p>}
+          {results.length === 0 && <p className="py-6 text-center text-sm text-[#a3a3ad]">Ничего не нашлось. Попробуйте другое слово.</p>}
           {results.map((r) => {
             const status = getEpisodeStatus(r.slug, r.season, r.episode);
             return (
@@ -148,16 +208,16 @@ export default function SeasonEpisodeSelector({
                 }}
                 className="group flex gap-3 p-2 rounded-2xl hover:bg-white/[0.04] transition-colors"
               >
-                <div className="w-28 sm:w-36 aspect-video shrink-0 rounded-xl overflow-hidden bg-[#14252d]">
+                <div className="w-28 sm:w-36 aspect-video shrink-0 rounded-xl overflow-hidden bg-[#151518]">
                   <EpisodeThumb src={img(r.still_path, 300)} fallback={fallbackThumb} alt="" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-[11px] font-semibold text-[#9aabb3]">
+                  <div className="text-[11px] font-semibold text-[#a3a3ad]">
                     {r.seriesName} · {r.season}×{String(r.episode).padStart(2, '0')}
                     {!status.isReleased && <span className="text-amber-400"> · Выйдет {status.releaseDate}</span>}
                   </div>
                   <h3 className="text-sm font-semibold text-white group-hover:text-[#ff4b72] line-clamp-1">{r.name}</h3>
-                  <p className="text-[12px] text-[#9aabb3] line-clamp-2 mt-0.5 leading-relaxed">{r.overview}</p>
+                  <p className="text-[12px] text-[#a3a3ad] line-clamp-2 mt-0.5 leading-relaxed">{r.overview}</p>
                 </div>
               </a>
             );
@@ -165,33 +225,36 @@ export default function SeasonEpisodeSelector({
         </div>
       )}
 
-      <div className={`grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 ${searching ? 'hidden' : ''}`}>
-        {currentEpisodes.map((ep) => {
-          const isPlaying = selectedSeason === ep.season_number && selectedEpisode === ep.episode_number;
-          const prog = progressMap[`${seriesSlug}_s${selectedSeason}_e${ep.episode_number}`];
+      <div key={`${seriesSlug}-${selectedSeason}-${filter}`} className={`dx-grid-in grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-6 sm:gap-x-5 sm:gap-y-7 ${searching ? 'hidden' : ''}`}>
+        {shownEpisodes.map((ep, index) => {
+          const epSeason = ep.season_number;
+          const fav = isFav(ep);
+          const isPlaying = selectedSeason === epSeason && selectedEpisode === ep.episode_number;
+          const prog = progOf(ep);
           const isWatched = prog?.isCompleted;
           const progressPercent = prog?.percent || 0;
-          const epStatus = getEpisodeStatus(seriesSlug, selectedSeason, ep.episode_number);
+          const epStatus = getEpisodeStatus(seriesSlug, epSeason, ep.episode_number);
           const isAvailable = epStatus.isReleased;
 
           return (
             <a
-              key={ep.episode_number}
-              href={episodePath(seriesSlug, selectedSeason, ep.episode_number)}
+              key={`${epSeason}-${ep.episode_number}`}
+              style={{ '--i': Math.min(index, 11) }}
+              href={episodePath(seriesSlug, epSeason, ep.episode_number)}
               aria-disabled={!isAvailable || undefined}
               onClick={(e) => {
                 if (!isPlainClick(e)) return; // ctrl/cmd/middle click opens the episode page in a new tab
                 e.preventDefault();
                 if (!isAvailable) return;
-                onSelectEpisode(selectedSeason, ep.episode_number);
+                onSelectEpisode(epSeason, ep.episode_number);
               }}
-              className={`group text-left transition-all ${
+              className={`dx-card group text-left ${
                 !isAvailable ? 'cursor-not-allowed opacity-75' : 'cursor-pointer'
               }`}
             >
-              <div className={`relative aspect-video w-full rounded-2xl overflow-hidden bg-[#14252d] border transition-all ${
+              <div className={`relative aspect-video w-full rounded-2xl overflow-hidden bg-[#151518] border transition-all ${
                 isPlaying 
-                  ? 'border-[#e50938] ring-2 ring-[#e50938]/35' 
+                  ? 'border-[#c8102e] ring-2 ring-[#c8102e]/35' 
                   : !isAvailable
                     ? 'border-white/[0.04]'
                     : 'border-white/[0.07] group-hover:border-white/25'
@@ -202,9 +265,9 @@ export default function SeasonEpisodeSelector({
                 {/* Status Badges */}
                 {isAvailable ? (
                   <span className={`absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md text-[11px] font-bold ${
-                    isPlaying ? 'bg-[#e50938] text-white' : 'bg-black/65 backdrop-blur-sm text-white'
+                    isPlaying ? 'bg-[#c8102e] text-white' : 'bg-black/65 backdrop-blur-sm text-white'
                   }`}>
-                    {isPlaying ? '▶ Сейчас' : `Серия ${ep.episode_number}`}
+                    {isPlaying ? '▶ Сейчас' : crossSeason ? `С${epSeason} · Серия ${ep.episode_number}` : `Серия ${ep.episode_number}`}
                   </span>
                 ) : epStatus.isNext ? (
                   <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500 text-black flex items-center gap-1 shadow-md shadow-amber-500/25">
@@ -216,8 +279,30 @@ export default function SeasonEpisodeSelector({
                   </span>
                 )}
 
+                {isAvailable && (
+                  <button
+                    type="button"
+                    aria-pressed={fav}
+                    aria-label={fav ? 'Убрать из избранного' : 'Добавить в избранное'}
+                    title={fav ? 'В избранном' : 'В избранное'}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      const now = toggleFavorite(seriesSlug, epSeason, ep.episode_number);
+                      toast(now ? 'Серия добавлена в избранное' : 'Серия убрана из избранного');
+                    }}
+                    className={`absolute z-10 top-1.5 right-1.5 w-9 h-9 rounded-full grid place-items-center backdrop-blur-sm transition-all cursor-pointer active:scale-90 ${
+                      fav
+                        ? 'bg-[#c8102e] text-white opacity-100'
+                        : 'bg-black/60 text-white hover:bg-black/80 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100'
+                    }`}
+                  >
+                    <Heart className={`w-4 h-4 ${fav ? 'fill-current' : ''}`} />
+                  </button>
+                )}
+
                 {isWatched && !isPlaying && isAvailable && (
-                  <span className="absolute top-2.5 right-2.5 flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500 text-black">
+                  <span className="absolute top-2.5 right-12 flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500 text-black">
                     <Check className="w-3 h-3 stroke-[3]" /> Просмотрено
                   </span>
                 )}
@@ -250,8 +335,8 @@ export default function SeasonEpisodeSelector({
 
                 {/* Hover action overlay */}
                 {isAvailable ? (
-                  <div className="absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100 transition-opacity">
-                    <span className="w-11 h-11 rounded-full bg-[#e50938] grid place-items-center shadow-lg shadow-[#e50938]/40">
+                  <div className="absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                    <span className="w-11 h-11 rounded-full bg-[#c8102e] scale-75 group-hover:scale-100 transition-transform duration-300 grid place-items-center shadow-lg shadow-[#c8102e]/40">
                       <Play className="w-4 h-4 fill-white text-white ml-0.5" />
                     </span>
                   </div>
@@ -273,7 +358,7 @@ export default function SeasonEpisodeSelector({
 
                 {progressPercent > 0 && isAvailable && (
                   <div className="absolute bottom-0 inset-x-0 h-1 bg-white/20">
-                    <div className={`h-full ${isWatched ? 'bg-emerald-400' : 'bg-[#e50938]'}`} style={{ width: `${progressPercent}%` }} />
+                    <div className={`h-full ${isWatched ? 'bg-emerald-400' : 'bg-[#c8102e]'}`} style={{ width: `${progressPercent}%` }} />
                   </div>
                 )}
               </div>
@@ -287,7 +372,7 @@ export default function SeasonEpisodeSelector({
               }`}>
                 {ep.episode_number}. {ep.name}
               </h3>
-              <p className="text-[12px] text-[#9aabb3] line-clamp-2 mt-1 leading-relaxed">
+              <p className="text-[12px] text-[#a3a3ad] line-clamp-2 mt-1 leading-relaxed">
                 {ep.overview || 'Описание серии скоро появится.'}
               </p>
               {!isAvailable && (

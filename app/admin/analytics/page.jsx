@@ -23,7 +23,7 @@ const COMPARE_LABEL = {
 };
 
 const SERIES_COLORS = {
-  views: { stroke: '#e50938', fill: 'rgba(229,9,56,0.16)', label: 'Просмотры' },
+  views: { stroke: '#c8102e', fill: 'rgba(200, 16, 46,0.16)', label: 'Просмотры' },
   visitors: { stroke: '#38bdf8', fill: 'rgba(56,189,248,0.10)', label: 'Посетители' },
   plays: { stroke: '#10b981', fill: 'rgba(16,185,129,0.12)', label: 'Запуски' }
 };
@@ -56,7 +56,7 @@ function delta(cur, prev) {
 // ---------------- small building blocks ----------------
 function Card({ title, icon: Icon, children, className = '', right }) {
   return (
-    <section className={`rounded-2xl bg-[#14252d] border border-white/[0.07] p-4 sm:p-5 ${className}`}>
+    <section className={`rounded-2xl bg-[#151518] border border-white/[0.07] p-4 sm:p-5 ${className}`}>
       {title && (
         <header className="flex items-center justify-between gap-3 mb-4">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -93,11 +93,11 @@ function Sparkline({ data, color }) {
 
 function Kpi({ icon: Icon, label, value, suffix = '', cur, prev, spark, color, hint, compare }) {
   const d = delta(cur, prev);
-  const tone = d.tone === 'up' ? 'text-emerald-400 bg-emerald-500/10' : d.tone === 'down' ? 'text-rose-400 bg-rose-500/10' : 'text-[#9aabb3] bg-white/[0.05]';
+  const tone = d.tone === 'up' ? 'text-emerald-400 bg-emerald-500/10' : d.tone === 'down' ? 'text-rose-400 bg-rose-500/10' : 'text-[#a3a3ad] bg-white/[0.05]';
   return (
-    <div className="rounded-2xl bg-[#14252d] border border-white/[0.07] p-4 flex flex-col gap-2 min-w-0">
+    <div className="rounded-2xl bg-[#151518] border border-white/[0.07] p-4 flex flex-col gap-2 min-w-0">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#9aabb3] truncate">{label}</span>
+        <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#a3a3ad] truncate">{label}</span>
         <Icon className="w-4 h-4 shrink-0" style={{ color }} />
       </div>
       <div className="flex items-end gap-2">
@@ -105,13 +105,13 @@ function Kpi({ icon: Icon, label, value, suffix = '', cur, prev, spark, color, h
         <span className={`mb-0.5 px-1.5 py-0.5 rounded-md text-[11px] font-bold tabular-nums ${tone}`} title={`Было: ${fmt(prev)}${suffix} — ${compare}`}>{d.text}</span>
       </div>
       <Sparkline data={spark} color={color} />
-      <span className="text-[11px] text-[#7c8e97] truncate">{hint}</span>
+      <span className="text-[11px] text-[#8a8a94] truncate">{hint}</span>
     </div>
   );
 }
 
-function BarList({ items, total, color = '#e50938', render, empty = 'Пока нет данных' }) {
-  if (!items || !items.length) return <p className="text-xs text-[#7c8e97] py-6 text-center">{empty}</p>;
+function BarList({ items, total, color = '#c8102e', render, empty = 'Пока нет данных' }) {
+  if (!items || !items.length) return <p className="text-xs text-[#8a8a94] py-6 text-center">{empty}</p>;
   const max = Math.max(...items.map((i) => i.value), 1);
   const sum = total ?? items.reduce((s, i) => s + i.value, 0);
   return (
@@ -123,7 +123,7 @@ function BarList({ items, total, color = '#e50938', render, empty = 'Пока н
             <span className="text-[#e5e7eb] truncate min-w-0">{render ? render(it) : it.name}</span>
             <span className="shrink-0 tabular-nums text-white font-semibold">
               {fmt(it.value)}
-              <span className="ml-1.5 text-[11px] font-medium text-[#7c8e97]">{sum ? Math.round((it.value / sum) * 100) : 0}%</span>
+              <span className="ml-1.5 text-[11px] font-medium text-[#8a8a94]">{sum ? Math.round((it.value / sum) * 100) : 0}%</span>
             </span>
           </div>
         </li>
@@ -181,7 +181,7 @@ function TrafficChart({ chart, visible }) {
 
   return (
     <div className="flex gap-3">
-      <div className="hidden sm:flex flex-col justify-between text-[10px] text-[#7c8e97] tabular-nums py-1 h-[260px]">
+      <div className="hidden sm:flex flex-col justify-between text-[10px] text-[#8a8a94] tabular-nums py-1 h-[260px]">
         {[...ticks].reverse().map((t, i) => <span key={`${t}-${i}`}>{fmt(t)}</span>)}
       </div>
       <div className="flex-1 min-w-0">
@@ -231,7 +231,7 @@ function TrafficChart({ chart, visible }) {
           {h !== null && (
             <div
               data-tooltip-index={h}
-              className="absolute top-2 z-10 pointer-events-none min-w-[170px] rounded-xl bg-[#1e333d]/95 backdrop-blur border border-white/10 shadow-2xl px-3 py-2.5"
+              className="absolute top-2 z-10 pointer-events-none min-w-[170px] rounded-xl bg-[#1f1f24]/95 backdrop-blur border border-white/10 shadow-2xl px-3 py-2.5"
               style={{ left: `${(x(h) / W) * 100}%`, transform: `translateX(${h > n / 2 ? 'calc(-100% - 12px)' : '12px'})` }}
             >
               <div className="text-xs font-bold text-white mb-1.5">
@@ -240,14 +240,14 @@ function TrafficChart({ chart, visible }) {
               </div>
               {Object.keys(SERIES_COLORS).map((k) => (
                 <div key={k} className="flex items-center justify-between gap-4 text-xs py-0.5">
-                  <span className="flex items-center gap-1.5 text-[#bfcdd3]"><span className="w-2 h-2 rounded-full" style={{ background: SERIES_COLORS[k].stroke }} />{SERIES_COLORS[k].label}</span>
+                  <span className="flex items-center gap-1.5 text-[#c9c9d0]"><span className="w-2 h-2 rounded-full" style={{ background: SERIES_COLORS[k].stroke }} />{SERIES_COLORS[k].label}</span>
                   <span className="font-bold text-white tabular-nums">{fmt(chart[k][h])}</span>
                 </div>
               ))}
             </div>
           )}
         </div>
-        <div className="relative h-5 mt-2 text-[10px] text-[#7c8e97]">
+        <div className="relative h-5 mt-2 text-[10px] text-[#8a8a94]">
           {chart.labels.map((l, i) =>
             i % labelEvery === 0 || i === n - 1 ? (
               <span
@@ -277,12 +277,12 @@ function HourBars({ hours }) {
       <div className="flex items-end gap-[3px] h-28">
         {hours.map((v, i) => (
           <div key={i} className="flex-1 h-full flex items-end group relative">
-            <div className={`w-full rounded-t-[3px] ${i === nowH ? 'bg-[#e50938]' : 'bg-white/[0.14] group-hover:bg-white/30'}`} style={{ height: `${Math.max(v ? 6 : 2, (v / max) * 100)}%` }} />
-            <span className="absolute -top-6 left-1/2 -translate-x-1/2 hidden group-hover:block text-[10px] bg-[#1e333d] border border-white/10 rounded px-1.5 py-0.5 text-white whitespace-nowrap z-10">{String(i).padStart(2, '0')}:00 — {v}</span>
+            <div className={`w-full rounded-t-[3px] ${i === nowH ? 'bg-[#c8102e]' : 'bg-white/[0.14] group-hover:bg-white/30'}`} style={{ height: `${Math.max(v ? 6 : 2, (v / max) * 100)}%` }} />
+            <span className="absolute -top-6 left-1/2 -translate-x-1/2 hidden group-hover:block text-[10px] bg-[#1f1f24] border border-white/10 rounded px-1.5 py-0.5 text-white whitespace-nowrap z-10">{String(i).padStart(2, '0')}:00 — {v}</span>
           </div>
         ))}
       </div>
-      <div className="flex justify-between text-[10px] text-[#7c8e97] mt-1.5 tabular-nums"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
+      <div className="flex justify-between text-[10px] text-[#8a8a94] mt-1.5 tabular-nums"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
     </div>
   );
 }
@@ -388,7 +388,7 @@ export default function AdminAnalyticsPage() {
   // ---------- gates ----------
   if (authLoading || (loading && !data && !authExpired && isAdmin)) {
     return (
-      <div className="min-h-screen bg-[#0d1a20] p-6">
+      <div className="min-h-screen bg-[#0a0a0c] p-6">
         <div className="max-w-7xl mx-auto space-y-4 animate-pulse">
           <div className="h-10 w-72 rounded-xl bg-white/[0.05]" />
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">{[0, 1, 2, 3, 4].map((i) => <div key={i} className="h-36 rounded-2xl bg-white/[0.04]" />)}</div>
@@ -400,16 +400,16 @@ export default function AdminAnalyticsPage() {
 
   if (!isAdmin || authExpired) {
     return (
-      <div className="min-h-screen bg-[#0d1a20] text-white grid place-items-center p-4">
-        <div className="max-w-sm w-full rounded-3xl bg-[#14252d] border border-white/[0.08] p-7 text-center">
-          <div className="w-14 h-14 rounded-2xl bg-[#e50938]/15 text-[#ff4b72] grid place-items-center mx-auto mb-4"><Lock className="w-6 h-6" /></div>
+      <div className="min-h-screen bg-[#0a0a0c] text-white grid place-items-center p-4">
+        <div className="max-w-sm w-full rounded-3xl bg-[#151518] border border-white/[0.08] p-7 text-center">
+          <div className="w-14 h-14 rounded-2xl bg-[#c8102e]/15 text-[#ff4b72] grid place-items-center mx-auto mb-4"><Lock className="w-6 h-6" /></div>
           <h1 className="text-xl font-bold">{authExpired ? 'Сессия устарела' : 'Доступ ограничен'}</h1>
-          <p className="text-sm text-[#9aabb3] mt-2">
+          <p className="text-sm text-[#a3a3ad] mt-2">
             {authExpired ? 'Сервер не принял вход. Войдите заново — статистика никуда не делась.' : 'Аналитика доступна только администраторам.'}
           </p>
           <button
             onClick={async () => { if (authExpired) await logout(); openLoginModal(); }}
-            className="mt-6 w-full h-11 rounded-xl bg-[#e50938] hover:bg-[#ff1a4a] font-bold text-sm cursor-pointer"
+            className="mt-6 w-full h-11 rounded-xl bg-[#c8102e] hover:bg-[#e3173a] font-bold text-sm cursor-pointer"
           >
             Войти как администратор
           </button>
@@ -426,15 +426,15 @@ export default function AdminAnalyticsPage() {
   const totalVisitors = k.visitors || 0;
 
   return (
-    <div className="min-h-screen bg-[#0d1a20] text-white pb-16">
+    <div className="min-h-screen bg-[#0a0a0c] text-white pb-16">
       {/* Top bar */}
-      <header className="sticky top-0 z-40 bg-[#0d1a20]/85 backdrop-blur-xl border-b border-white/[0.06]">
+      <header className="sticky top-0 z-40 bg-[#0a0a0c]/85 backdrop-blur-xl border-b border-white/[0.06]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <Link href="/" className="w-9 h-9 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] grid place-items-center shrink-0" title="На сайт"><ArrowLeft className="w-4 h-4" /></Link>
             <div className="min-w-0">
               <h1 className="text-base sm:text-lg font-bold truncate">Аналитика</h1>
-              <p className="text-[11px] text-[#7c8e97] truncate hidden sm:block">Казахстан (UTC+5) · боты и сканеры исключены</p>
+              <p className="text-[11px] text-[#8a8a94] truncate hidden sm:block">Казахстан (UTC+5) · боты и сканеры исключены</p>
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -450,25 +450,25 @@ export default function AdminAnalyticsPage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 space-y-4">
         {/* Controls */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-[#14252d] border border-white/[0.07]" role="tablist">
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-[#151518] border border-white/[0.07]" role="tablist">
             {RANGES.map((r) => (
               <button
                 key={r.id}
                 role="tab"
                 aria-selected={range === r.id}
                 onClick={() => setRange(r.id)}
-                className={`px-3.5 h-8 rounded-lg text-[13px] font-semibold transition-colors cursor-pointer ${range === r.id ? 'bg-white text-black' : 'text-[#9aabb3] hover:text-white'}`}
+                className={`px-3.5 h-8 rounded-lg text-[13px] font-semibold transition-colors cursor-pointer ${range === r.id ? 'bg-white text-black' : 'text-[#a3a3ad] hover:text-white'}`}
               >
                 {r.label}
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-2 text-xs text-[#9aabb3]">
+          <div className="flex items-center gap-2 text-xs text-[#a3a3ad]">
             <span className="sm:hidden flex items-center gap-1.5 text-emerald-400 font-semibold"><Radio className="w-3.5 h-3.5" />{fmt(data?.online?.now || 0)} онлайн</span>
             <span className="hidden sm:inline tabular-nums">обновлено {data ? new Date(data.generatedAt).toLocaleTimeString('ru-RU') : '—'}</span>
             <button
               onClick={() => setAutoRefresh((v) => !v)}
-              className={`h-8 px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${autoRefresh ? 'border-emerald-500/30 text-emerald-400 bg-emerald-500/10' : 'border-white/[0.08] text-[#9aabb3]'}`}
+              className={`h-8 px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${autoRefresh ? 'border-emerald-500/30 text-emerald-400 bg-emerald-500/10' : 'border-white/[0.08] text-[#a3a3ad]'}`}
               title="Автообновление каждые 20 секунд"
             >
               {autoRefresh ? <Radio className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
@@ -485,7 +485,7 @@ export default function AdminAnalyticsPage() {
         {/* KPIs */}
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
           <Kpi icon={Users} label="Посетители" value={fmt(k.visitors)} cur={k.visitors} prev={p.visitors} spark={chart?.visitors} color="#38bdf8" compare={compare} hint={`${String(k.pagesPerVisitor ?? 0).replace('.', ',')} стр. на посетителя`} />
-          <Kpi icon={Eye} label="Просмотры" value={fmt(k.views)} cur={k.views} prev={p.views} spark={chart?.views} color="#e50938" compare={compare} hint="открытия страниц" />
+          <Kpi icon={Eye} label="Просмотры" value={fmt(k.views)} cur={k.views} prev={p.views} spark={chart?.views} color="#c8102e" compare={compare} hint="открытия страниц" />
           <Kpi icon={Play} label="Запуски серий" value={fmt(k.plays)} cur={k.plays} prev={p.plays} spark={chart?.plays} color="#10b981" compare={compare} hint={`${fmt(k.watchers)} зрителей нажали Play`} />
           <Kpi icon={Target} label="Конверсия в Play" value={String(k.conversion ?? 0).replace('.', ',')} suffix="%" cur={k.conversion} prev={p.conversion} color="#f5a623" compare={compare} hint="доля посетителей, начавших смотреть" />
           <div className="col-span-2 lg:col-span-1 grid"><Kpi icon={UserPlus} label="Новые" value={fmt(k.newVisitors)} cur={k.newVisitors} prev={p.newVisitors} color="#a78bfa" compare={compare} hint={`${fmt(k.returningVisitors)} вернулись снова`} /></div>
@@ -501,7 +501,7 @@ export default function AdminAnalyticsPage() {
                 <button
                   key={key}
                   onClick={() => setVisible((v) => ({ ...v, [key]: !v[key] }))}
-                  className={`flex items-center gap-1.5 h-7 px-2.5 rounded-lg text-xs font-semibold transition-opacity cursor-pointer ${visible[key] ? 'bg-white/[0.06] text-white' : 'text-[#7c8e97] opacity-60'}`}
+                  className={`flex items-center gap-1.5 h-7 px-2.5 rounded-lg text-xs font-semibold transition-opacity cursor-pointer ${visible[key] ? 'bg-white/[0.06] text-white' : 'text-[#8a8a94] opacity-60'}`}
                   aria-pressed={visible[key]}
                   title={c.label}
                 >
@@ -513,7 +513,7 @@ export default function AdminAnalyticsPage() {
           }
         >
           {chart ? <TrafficChart chart={chart} visible={visible} /> : <div className="h-64" />}
-          <p className="text-[11px] text-[#7c8e97] mt-3">Сравнение {compare}. Наведите на график, чтобы увидеть точные значения.</p>
+          <p className="text-[11px] text-[#8a8a94] mt-3">Сравнение {compare}. Наведите на график, чтобы увидеть точные значения.</p>
         </Card>
 
         {/* Content */}
@@ -526,10 +526,10 @@ export default function AdminAnalyticsPage() {
                   <li key={s.slug}>
                     <div className="flex items-center justify-between text-[13px] mb-1 gap-2">
                       <span className="text-white font-medium truncate">{s.name}</span>
-                      <span className="text-[#9aabb3] tabular-nums shrink-0"><b className="text-white">{fmt(s.views)}</b> просм. · <b className="text-emerald-400">{fmt(s.plays)}</b> запусков</span>
+                      <span className="text-[#a3a3ad] tabular-nums shrink-0"><b className="text-white">{fmt(s.views)}</b> просм. · <b className="text-emerald-400">{fmt(s.plays)}</b> запусков</span>
                     </div>
                     <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
-                      <div className="h-full rounded-full bg-[#e50938]" style={{ width: `${(s.views / maxV) * 100}%` }} />
+                      <div className="h-full rounded-full bg-[#c8102e]" style={{ width: `${(s.views / maxV) * 100}%` }} />
                     </div>
                   </li>
                 );
@@ -547,7 +547,7 @@ export default function AdminAnalyticsPage() {
 
           <Card title="Источники трафика" icon={Share2}>
             <BarList items={data?.sources} total={totalVisitors} color="#38bdf8" />
-            <p className="text-[10px] text-[#7c8e97] mt-3">
+            <p className="text-[10px] text-[#8a8a94] mt-3">
               {data?.meta?.detailedSince
                 ? `Источники, страны и уникальные посетители точно считаются с ${new Date(data.meta.detailedSince).toLocaleDateString('ru-RU')}.`
                 : 'Источники и страны начнут собираться после выкладки этого обновления.'}
@@ -563,7 +563,7 @@ export default function AdminAnalyticsPage() {
               color="#a78bfa"
               render={(it) => {
                 const I = DEVICE_ICON[it.name] || Monitor;
-                return <span className="flex items-center gap-2"><I className="w-3.5 h-3.5 text-[#9aabb3]" />{it.name}</span>;
+                return <span className="flex items-center gap-2"><I className="w-3.5 h-3.5 text-[#a3a3ad]" />{it.name}</span>;
               }}
             />
           </Card>
@@ -586,7 +586,7 @@ export default function AdminAnalyticsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <Card title="Активность по часам" icon={Clock}>
             <HourBars hours={data?.hours || new Array(24).fill(0)} />
-            <p className="text-[11px] text-[#7c8e97] mt-2">Просмотры за период по часу суток; красным — текущий час.</p>
+            <p className="text-[11px] text-[#8a8a94] mt-2">Просмотры за период по часу суток; красным — текущий час.</p>
           </Card>
           <Card title="Плееры" icon={Server}>
             <BarList items={data?.servers} color="#10b981" empty="Запусков за период нет" />
@@ -607,23 +607,23 @@ export default function AdminAnalyticsPage() {
           }
         >
           <div className="flex flex-col sm:flex-row gap-2 mb-3">
-            <div className="flex items-center gap-1 p-1 rounded-xl bg-[#0f1d24] border border-white/[0.06] overflow-x-auto no-scrollbar">
+            <div className="flex items-center gap-1 p-1 rounded-xl bg-[#0e0e11] border border-white/[0.06] overflow-x-auto no-scrollbar">
               {[['all', 'Все'], ['play', 'Запуски'], ['view', 'Просмотры'], ['mobile', 'С телефона'], ['new', 'Новые']].map(([id, label]) => (
                 <button key={id} onClick={() => { setFeedFilter(id); setFeedLimit(30); }}
-                  className={`px-3 h-7 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer ${feedFilter === id ? 'bg-white text-black' : 'text-[#9aabb3] hover:text-white'}`}>
+                  className={`px-3 h-7 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer ${feedFilter === id ? 'bg-white text-black' : 'text-[#a3a3ad] hover:text-white'}`}>
                   {label}
                 </button>
               ))}
             </div>
-            <label className="flex-1 flex items-center gap-2 h-9 px-3 rounded-xl bg-[#0f1d24] border border-white/[0.06] focus-within:border-white/20">
-              <Search className="w-3.5 h-3.5 text-[#7c8e97]" />
+            <label className="flex-1 flex items-center gap-2 h-9 px-3 rounded-xl bg-[#0e0e11] border border-white/[0.06] focus-within:border-white/20">
+              <Search className="w-3.5 h-3.5 text-[#8a8a94]" />
               <input value={query} onChange={(e) => { setQuery(e.target.value); setFeedLimit(30); }} placeholder="IP, сериал, 3x7, страна, браузер, источник…"
-                className="flex-1 bg-transparent text-sm text-white placeholder-[#7c8e97] outline-none min-w-0" />
+                className="flex-1 bg-transparent text-sm text-white placeholder-[#8a8a94] outline-none min-w-0" />
             </label>
           </div>
 
           {feed.length === 0 ? (
-            <p className="text-xs text-[#7c8e97] py-8 text-center">Нет событий по фильтру</p>
+            <p className="text-xs text-[#8a8a94] py-8 text-center">Нет событий по фильтру</p>
           ) : (
             <ul className="divide-y divide-white/[0.05]">
               {feed.slice(0, feedLimit).map((e) => {
@@ -631,7 +631,7 @@ export default function AdminAnalyticsPage() {
                 const showEp = e.isSeries && (e.type === 'play' || /[?&]e=/.test(e.url || ''));
                 return (
                   <li key={e.id} className="flex items-center gap-3 py-2.5">
-                    <span className={`w-8 h-8 rounded-lg grid place-items-center shrink-0 ${e.type === 'play' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-white/[0.05] text-[#9aabb3]'}`}>
+                    <span className={`w-8 h-8 rounded-lg grid place-items-center shrink-0 ${e.type === 'play' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-white/[0.05] text-[#a3a3ad]'}`}>
                       {e.type === 'play' ? <Play className="w-3.5 h-3.5 fill-current" /> : <Eye className="w-3.5 h-3.5" />}
                     </span>
                     <div className="flex-1 min-w-0">
@@ -640,16 +640,16 @@ export default function AdminAnalyticsPage() {
                           {e.series}{showEp ? ` · ${e.season}×${String(e.episode).padStart(2, '0')}` : ''}
                         </span>
                         {e.isNew && <span className="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300">новый</span>}
-                        {e.voice && <span className="shrink-0 hidden md:inline text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white/[0.06] text-[#bfcdd3]">{e.voice}</span>}
+                        {e.voice && <span className="shrink-0 hidden md:inline text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white/[0.06] text-[#c9c9d0]">{e.voice}</span>}
                       </div>
-                      <div className="flex items-center gap-x-2 gap-y-0.5 flex-wrap text-[11px] text-[#9aabb3] mt-0.5">
+                      <div className="flex items-center gap-x-2 gap-y-0.5 flex-wrap text-[11px] text-[#a3a3ad] mt-0.5">
                         <span className="flex items-center gap-1"><DevIcon className="w-3 h-3" />{e.os} · {e.browser}</span>
                         {e.country && <span className="flex items-center gap-1"><CountryCode code={e.country} /></span>}
                         {e.source && <span className="text-sky-400">↗ {e.source}</span>}
-                        <span className="font-mono text-[#7c8e97]">{e.ip}</span>
+                        <span className="font-mono text-[#8a8a94]">{e.ip}</span>
                       </div>
                     </div>
-                    <span className="text-[11px] text-[#7c8e97] shrink-0 tabular-nums" title={new Date(e.at).toLocaleString('ru-RU')}>{timeAgo(e.at)}</span>
+                    <span className="text-[11px] text-[#8a8a94] shrink-0 tabular-nums" title={new Date(e.at).toLocaleString('ru-RU')}>{timeAgo(e.at)}</span>
                   </li>
                 );
               })}
@@ -663,7 +663,7 @@ export default function AdminAnalyticsPage() {
         </Card>
 
         {data?.meta && (
-          <p className="text-[11px] text-[#7c8e97] text-center">
+          <p className="text-[11px] text-[#8a8a94] text-center">
             В базе {fmt(data.meta.storedEvents)} событий{data.meta.oldestEvent ? ` с ${new Date(data.meta.oldestEvent).toLocaleDateString('ru-RU')}` : ''}. Хранятся последние 40 000.
           </p>
         )}

@@ -25,13 +25,13 @@ export default function FranchiseBanner({ seriesList = [], seriesData = {}, curr
           <span className="kn-section-icon"><Layers className="w-4 h-4" /></span>
           <div>
             <h2 className="text-lg sm:text-xl font-bold text-white">Вселенная Декстера</h2>
-            <p className="text-xs text-[#9aabb3]">Оригинал, сиквелы и приквел — выберите сериал</p>
+            <p className="text-xs text-[#a3a3ad]">Оригинал, сиквелы и приквел — выберите сериал</p>
           </div>
         </div>
-        <span className="hidden sm:inline text-xs text-[#9aabb3]">{seriesList.length} проекта</span>
+        <span className="hidden sm:inline text-xs text-[#a3a3ad]">{seriesList.length} проекта</span>
       </div>
 
-      <div className="flex gap-3 sm:gap-5 overflow-x-auto no-scrollbar swipe-track -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 lg:grid lg:grid-cols-4 lg:overflow-visible">
+      <div className="flex gap-3 sm:gap-5 overflow-x-auto no-scrollbar swipe-track -mx-[var(--page-edge)] px-[var(--page-edge)] scroll-px-[var(--page-edge)] sm:mx-0 sm:px-0 pb-1 lg:grid lg:grid-cols-4 lg:overflow-visible">
         {seriesList.map((item) => {
           const data = seriesData[item.slug] || {};
           const isActive = currentSlug === item.slug;
@@ -42,9 +42,9 @@ export default function FranchiseBanner({ seriesList = [], seriesData = {}, curr
               onClick={inPageClick(() => onSelectSeries(item.slug))}
               className="group block text-left shrink-0 w-[40vw] max-w-[190px] sm:w-[190px] lg:w-auto sm:max-w-none cursor-pointer snap-start"
             >
-              <div className={`relative aspect-[2/3] lg:aspect-[16/10] rounded-2xl overflow-hidden bg-[#14252d] border transition-all duration-300 ${
+              <div className={`relative aspect-[2/3] lg:aspect-[16/10] rounded-2xl overflow-hidden bg-[#151518] border transition-all duration-300 ${
                 isActive
-                  ? 'border-[#e50938] ring-2 ring-[#e50938]/40 shadow-xl shadow-[#e50938]/20'
+                  ? 'border-[#c8102e] ring-2 ring-[#c8102e]/40 shadow-xl shadow-[#c8102e]/20'
                   : 'border-white/[0.07] group-hover:border-white/25 group-hover:-translate-y-1'
               }`}>
                 {data.posterPath && (
@@ -71,7 +71,7 @@ export default function FranchiseBanner({ seriesList = [], seriesData = {}, curr
                 )}
 
                 {isActive ? (
-                  <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-[#e50938] text-white text-[10px] font-bold uppercase tracking-wide">
+                  <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-[#c8102e] text-white text-[10px] font-bold uppercase tracking-wide">
                     Смотрите сейчас
                   </span>
                 ) : item.slug === 'resurrection' ? (
@@ -87,7 +87,7 @@ export default function FranchiseBanner({ seriesList = [], seriesData = {}, curr
                 )}
 
                 <div className="absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100 transition-opacity">
-                  <span className="w-12 h-12 rounded-full bg-[#e50938] grid place-items-center shadow-lg shadow-[#e50938]/40">
+                  <span className="w-12 h-12 rounded-full bg-[#c8102e] grid place-items-center shadow-lg shadow-[#c8102e]/40">
                     <Play className="w-5 h-5 fill-white text-white ml-0.5" />
                   </span>
                 </div>
@@ -98,7 +98,7 @@ export default function FranchiseBanner({ seriesList = [], seriesData = {}, curr
               }`}>
                 {item.title}
               </h3>
-              <p className="text-[12px] text-[#9aabb3] mt-0.5">
+              <p className="text-[12px] text-[#a3a3ad] mt-0.5">
                 {item.period} • {item.seasons}
               </p>
             </a>

@@ -104,10 +104,10 @@ export default function AuthModal() {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
       <div 
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-md bg-[#12212a] border border-white/10 rounded-2xl p-6 sm:p-8 shadow-2xl overflow-hidden"
+        className="relative w-full max-w-md bg-[#121215] border border-white/10 rounded-2xl p-6 sm:p-8 shadow-2xl overflow-hidden"
       >
         {/* Glow Line on Top */}
-        <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#e50938] via-[#ff2a55] to-[#e50938]" />
+        <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#c8102e] via-[#ff2a55] to-[#c8102e]" />
 
         {/* Close Button */}
         <button
@@ -119,15 +119,15 @@ export default function AuthModal() {
 
         {/* Modal Header */}
         <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#e50938]/15 border border-[#e50938]/30 mb-3 shadow-lg shadow-[#e50938]/20">
-            <ShieldCheck className="w-6 h-6 text-[#e50938]" />
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#c8102e]/15 border border-[#c8102e]/30 mb-3 shadow-lg shadow-[#c8102e]/20">
+            <ShieldCheck className="w-6 h-6 text-[#c8102e]" />
           </div>
           <h2 className="text-xl sm:text-2xl font-black text-white">
             {activeTab === 'login' && 'Вход в аккаунт'}
             {activeTab === 'register' && 'Регистрация'}
             {activeTab === 'verify' && 'Подтверждение почты'}
           </h2>
-          <p className="text-xs text-[#9aabb3] mt-1">
+          <p className="text-xs text-[#a3a3ad] mt-1">
             {activeTab === 'login' && 'Войдите для доступа к истории и панели управления'}
             {activeTab === 'register' && 'Создайте аккаунт в фан-портале Декстера'}
             {activeTab === 'verify' && `Введите код, отправленный на ${email}`}
@@ -142,7 +142,7 @@ export default function AuthModal() {
               onClick={() => { setActiveTab('login'); setError(''); }}
               className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${
                 activeTab === 'login'
-                  ? 'bg-[#e50938] text-white shadow-md'
+                  ? 'bg-[#c8102e] text-white shadow-md'
                   : 'text-gray-400 hover:text-white'
               }`}
             >
@@ -153,7 +153,7 @@ export default function AuthModal() {
               onClick={() => { setActiveTab('register'); setError(''); }}
               className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${
                 activeTab === 'register'
-                  ? 'bg-[#e50938] text-white shadow-md'
+                  ? 'bg-[#c8102e] text-white shadow-md'
                   : 'text-gray-400 hover:text-white'
               }`}
             >
@@ -186,7 +186,7 @@ export default function AuthModal() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Декстер Морган"
-                  className="w-full pl-10 pr-4 py-2.5 bg-white/[0.05] border border-white/10 rounded-xl text-white text-sm focus:outline-none focus:border-[#e50938] transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 bg-white/[0.05] border border-white/10 rounded-xl text-white text-sm focus:outline-none focus:border-[#c8102e] transition-colors"
                 />
               </div>
             </div>
@@ -204,7 +204,7 @@ export default function AuthModal() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="morgan@dexterverse.online"
-                    className="w-full pl-10 pr-4 py-2.5 bg-white/[0.05] border border-white/10 rounded-xl text-white text-sm focus:outline-none focus:border-[#e50938] transition-colors"
+                    className="w-full pl-10 pr-4 py-2.5 bg-white/[0.05] border border-white/10 rounded-xl text-white text-sm focus:outline-none focus:border-[#c8102e] transition-colors"
                   />
                 </div>
               </div>
@@ -219,7 +219,7 @@ export default function AuthModal() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full pl-10 pr-10 py-2.5 bg-white/[0.05] border border-white/10 rounded-xl text-white text-sm focus:outline-none focus:border-[#e50938] transition-colors"
+                    className="w-full pl-10 pr-10 py-2.5 bg-white/[0.05] border border-white/10 rounded-xl text-white text-sm focus:outline-none focus:border-[#c8102e] transition-colors"
                   />
                   <button
                     type="button"
@@ -245,7 +245,7 @@ export default function AuthModal() {
                 value={verificationCode}
                 onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, ''))}
                 placeholder="123456"
-                className="w-full text-center tracking-[8px] font-mono text-2xl py-3 bg-white/[0.05] border border-[#e50938]/40 rounded-xl text-white focus:outline-none focus:border-[#e50938] transition-colors"
+                className="w-full text-center tracking-[8px] font-mono text-2xl py-3 bg-white/[0.05] border border-[#c8102e]/40 rounded-xl text-white focus:outline-none focus:border-[#c8102e] transition-colors"
               />
               <div className="mt-3 text-center">
                 {canResend ? (
@@ -269,7 +269,7 @@ export default function AuthModal() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-3 rounded-xl bg-[#e50938] hover:bg-[#ff1a47] text-white font-bold text-sm shadow-lg shadow-[#e50938]/30 transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 cursor-pointer"
+            className="w-full py-3 rounded-xl bg-[#c8102e] hover:bg-[#ff1a47] text-white font-bold text-sm shadow-lg shadow-[#c8102e]/30 transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 cursor-pointer"
           >
             {submitting ? 'Загрузка...' : (
               activeTab === 'login' ? 'Войти' : 

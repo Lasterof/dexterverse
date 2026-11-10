@@ -148,11 +148,11 @@ export default function DexterNativePlayer({
     const customLoadingHtml = `
       <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;">
         <div style="width:48px;height:48px;position:relative;animation:bloodBeat 1.2s ease-in-out infinite;">
-          <svg viewBox="0 0 24 24" fill="#e50938" style="width:100%;height:100%;filter:drop-shadow(0 0 16px rgba(229,9,56,0.8));">
+          <svg viewBox="0 0 24 24" fill="#c8102e" style="width:100%;height:100%;filter:drop-shadow(0 0 16px rgba(200, 16, 46,0.8));">
             <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
           </svg>
         </div>
-        <div style="font-size:11px;font-weight:900;letter-spacing:0.15em;color:#ff4d6d;text-transform:uppercase;text-shadow:0 0 10px rgba(229,9,56,0.5);">
+        <div style="font-size:11px;font-weight:900;letter-spacing:0.15em;color:#ff4d6d;text-transform:uppercase;text-shadow:0 0 10px rgba(200, 16, 46,0.5);">
           Тёмный попутчик загружает серию...
         </div>
       </div>
@@ -203,8 +203,8 @@ export default function DexterNativePlayer({
             artInstanceRef.current.subtitle.show = true;
             const ccBtn = containerRef.current?.querySelector('.art-control-cc-subtitles .art-cc-btn');
             if (ccBtn) {
-              ccBtn.style.border = '1px solid #e50938';
-              ccBtn.style.background = 'rgba(229,9,56,0.25)';
+              ccBtn.style.border = '1px solid #c8102e';
+              ccBtn.style.background = 'rgba(200, 16, 46,0.25)';
               ccBtn.style.color = '#ff4d6d';
             }
           } else if (artInstanceRef.current?.subtitle) {
@@ -273,7 +273,7 @@ export default function DexterNativePlayer({
       url: videoSource,
       type: isHls ? 'm3u8' : 'mp4',
       poster: poster || '',
-      theme: '#e50938',
+      theme: '#c8102e',
       volume: 0.8,
       isLive: false,
       muted: false,
@@ -291,7 +291,7 @@ export default function DexterNativePlayer({
         {
           name: 'cc-subtitles',
           position: 'right',
-          html: `<span class="art-cc-btn" style="font-weight:900;font-size:10px;padding:2px 6px;border-radius:4px;border:1px solid ${isOrigVoice && hasCc ? '#e50938' : 'rgba(255,255,255,0.4)'};background:${isOrigVoice && hasCc ? 'rgba(229,9,56,0.25)' : 'transparent'};color:${isOrigVoice && hasCc ? '#ff4d6d' : '#fff'};display:inline-flex;align-items:center;justify-content:center;cursor:pointer;line-height:1.2;transition:all 0.2s ease;">CC</span>`,
+          html: `<span class="art-cc-btn" style="font-weight:900;font-size:10px;padding:2px 6px;border-radius:4px;border:1px solid ${isOrigVoice && hasCc ? '#c8102e' : 'rgba(255,255,255,0.4)'};background:${isOrigVoice && hasCc ? 'rgba(200, 16, 46,0.25)' : 'transparent'};color:${isOrigVoice && hasCc ? '#ff4d6d' : '#fff'};display:inline-flex;align-items:center;justify-content:center;cursor:pointer;line-height:1.2;transition:all 0.2s ease;">CC</span>`,
           selector: [
             { default: !isOrigVoice || defaultCcIdx === -1, html: 'Выключено', url: '' },
             ...(hasCc ? allCc.map((c, idx) => ({ 
@@ -328,7 +328,7 @@ export default function DexterNativePlayer({
                 art.notice.show = 'Субтитры выключены';
               }
             }
-            return `<span class="art-cc-btn" style="font-weight:900;font-size:10px;padding:2px 6px;border-radius:4px;border:1px solid ${item.url ? '#e50938' : 'rgba(255,255,255,0.4)'};background:${item.url ? 'rgba(229,9,56,0.25)' : 'transparent'};color:${item.url ? '#ff4d6d' : '#fff'};display:inline-flex;align-items:center;justify-content:center;cursor:pointer;line-height:1.2;transition:all 0.2s ease;">CC</span>`;
+            return `<span class="art-cc-btn" style="font-weight:900;font-size:10px;padding:2px 6px;border-radius:4px;border:1px solid ${item.url ? '#c8102e' : 'rgba(255,255,255,0.4)'};background:${item.url ? 'rgba(200, 16, 46,0.25)' : 'transparent'};color:${item.url ? '#ff4d6d' : '#fff'};display:inline-flex;align-items:center;justify-content:center;cursor:pointer;line-height:1.2;transition:all 0.2s ease;">CC</span>`;
           },
           mounted: function ($control) {
             const onDocClick = (e) => {
@@ -598,10 +598,10 @@ export default function DexterNativePlayer({
         art.layers.add({
           name: 'next-episode',
           style: { position: 'absolute', right: '16px', bottom: '72px', maxWidth: 'calc(100% - 32px)', width: '320px', padding: '14px', borderRadius: '14px', background: 'rgba(9,9,13,.92)', border: '1px solid rgba(255,255,255,.12)', color: '#fff', fontSize: '13px', lineHeight: '1.35', zIndex: 100 },
-          html: `<div style="font-size:11px;color:#9aabb3;font-weight:700">Следующая серия через <span data-left>${left}</span> с</div>
+          html: `<div style="font-size:11px;color:#a3a3ad;font-weight:700">Следующая серия через <span data-left>${left}</span> с</div>
             <div data-name style="margin:4px 0 10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
             <div style="display:flex;gap:8px">
-              <button data-act="go" style="flex:1;height:34px;border:0;border-radius:9px;background:#e50938;color:#fff;font-weight:700;cursor:pointer">Смотреть</button>
+              <button data-act="go" style="flex:1;height:34px;border:0;border-radius:9px;background:#c8102e;color:#fff;font-weight:700;cursor:pointer">Смотреть</button>
               <button data-act="stop" style="flex:1;height:34px;border:0;border-radius:9px;background:rgba(255,255,255,.12);color:#fff;font-weight:700;cursor:pointer">Отмена</button>
             </div>`,
           mounted: ($el) => {
@@ -790,7 +790,7 @@ export default function DexterNativePlayer({
           backdrop-filter: blur(16px) !important;
           border: 1px solid rgba(255, 255, 255, 0.12) !important;
           border-radius: 10px !important;
-          box-shadow: 0 12px 36px rgba(0, 0, 0, 0.85), 0 0 20px rgba(229, 9, 56, 0.25) !important;
+          box-shadow: 0 12px 36px rgba(0, 0, 0, 0.85), 0 0 20px rgba(200, 16, 46, 0.25) !important;
           padding: 6px !important;
           min-width: 175px !important;
           z-index: 100 !important;
@@ -832,30 +832,30 @@ export default function DexterNativePlayer({
         }
 
         .art-control-selector .art-selector-list .art-selector-item:hover {
-          background: rgba(229, 9, 56, 0.18) !important;
+          background: rgba(200, 16, 46, 0.18) !important;
           color: #ffffff !important;
         }
 
         .art-control-selector .art-selector-list .art-selector-item.art-current {
-          background: rgba(229, 9, 56, 0.25) !important;
+          background: rgba(200, 16, 46, 0.25) !important;
           color: #ff335c !important;
           font-weight: 700 !important;
-          border-left: 3px solid #e50938 !important;
+          border-left: 3px solid #c8102e !important;
         }
       `}} />
 
       {/* Loading Overlay before video stream connects */}
       {loading && (
-        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#0d1a20]/95 backdrop-blur-md">
+        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#0a0a0c]/95 backdrop-blur-md">
           <div className="w-14 h-14 relative mb-3" style={{ animation: 'bloodBeat 1.2s ease-in-out infinite' }}>
-            <svg viewBox="0 0 24 24" fill="#e50938" className="w-full h-full drop-shadow-[0_0_15px_#e50938]">
+            <svg viewBox="0 0 24 24" fill="#c8102e" className="w-full h-full drop-shadow-[0_0_15px_#c8102e]">
               <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
             </svg>
           </div>
           <div className="text-xs uppercase font-black tracking-[0.2em] text-white">
             Инициализация Dexter PRO...
           </div>
-          <div className="text-[11px] text-[#9aabb3] mt-1.5 flex items-center gap-1.5">
+          <div className="text-[11px] text-[#a3a3ad] mt-1.5 flex items-center gap-1.5">
             <Volume2 className="w-3.5 h-3.5 text-[#ff4d6d]" />
             <span>Подготовка студии: <b className="text-[#ff4d6d]">{voiceLabels[voice] || voice.toUpperCase()}</b></span>
           </div>
@@ -864,16 +864,16 @@ export default function DexterNativePlayer({
 
       {/* Error Overlay */}
       {error && !loading && (
-        <div className="absolute inset-0 z-[1000] flex flex-col items-center justify-center bg-[#0d1a20] p-6 text-center">
-          <AlertCircle className="w-12 h-12 text-[#e50938] mb-3 drop-shadow-[0_0_12px_#e50938]" />
+        <div className="absolute inset-0 z-[1000] flex flex-col items-center justify-center bg-[#0a0a0c] p-6 text-center">
+          <AlertCircle className="w-12 h-12 text-[#c8102e] mb-3 drop-shadow-[0_0_12px_#c8102e]" />
           <h4 className="text-sm font-bold text-white mb-1">Ошибка подключения к видеопотоку</h4>
-          <p className="text-xs text-[#9aabb3] max-w-md mb-4">{error}</p>
+          <p className="text-xs text-[#a3a3ad] max-w-md mb-4">{error}</p>
           <button
             onClick={() => {
               setError(null);
               setRetryCount((n) => n + 1);
             }}
-            className="px-4 py-2 rounded-xl bg-[#e50938] text-white text-xs font-bold flex items-center gap-2 hover:bg-[#ff1e4d] transition-all cursor-pointer shadow-lg shadow-[#e50938]/30"
+            className="px-4 py-2 rounded-xl bg-[#c8102e] text-white text-xs font-bold flex items-center gap-2 hover:bg-[#ff1e4d] transition-all cursor-pointer shadow-lg shadow-[#c8102e]/30"
           >
             <RotateCw className="w-3.5 h-3.5" />
             <span>Перезагрузить поток</span>
@@ -891,7 +891,7 @@ export default function DexterNativePlayer({
             backgroundPosition: 'center'
           }}
         >
-          <div className="absolute inset-0 bg-[#0a151a]/92 backdrop-blur-md" />
+          <div className="absolute inset-0 bg-[#060607]/92 backdrop-blur-md" />
           <div className="relative z-10 max-w-lg mx-auto flex flex-col items-center">
             <div className="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-4 shadow-xl shadow-amber-500/10">
               <Clock className="w-8 h-8" />
@@ -902,7 +902,7 @@ export default function DexterNativePlayer({
             <h3 className="text-xl sm:text-2xl font-black text-white mb-2">
               {title} — {season} сезон
             </h3>
-            <p className="text-xs sm:text-sm text-[#9aabb3] mb-6 leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#a3a3ad] mb-6 leading-relaxed">
               Серии {season} сезона ещё не загружены и находятся в производстве. Озвучки и видеопотоки появятся сразу после релиза.
             </p>
             {seriesSlug === 'resurrection' && (
@@ -913,7 +913,7 @@ export default function DexterNativePlayer({
                   else if (onEpisodeChange) onEpisodeChange(2, 1);
                   if (onVoiceChange) onVoiceChange('hdrezka');
                 }}
-                className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#e50938] to-[#ff2a55] text-white text-sm font-bold flex items-center gap-2.5 hover:brightness-110 transition-all cursor-pointer shadow-xl shadow-[#e50938]/40"
+                className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#c8102e] to-[#ff2a55] text-white text-sm font-bold flex items-center gap-2.5 hover:brightness-110 transition-all cursor-pointer shadow-xl shadow-[#c8102e]/40"
               >
                 <Play className="w-4 h-4 fill-white" />
                 <span>Смотреть вышедший 2 сезон (серия 1)</span>
@@ -936,12 +936,12 @@ export default function DexterNativePlayer({
         >
           {/* Dark Red Cinematic Vignette */}
           <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/70 backdrop-blur-[2px]" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(229,9,56,0.12)_0%,rgba(0,0,0,0.85)_100%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(200, 16, 46,0.12)_0%,rgba(0,0,0,0.85)_100%)]" />
 
           {/* Top Left: Miami Police Evidence Badge */}
-          <div className="absolute top-4 left-4 sm:top-6 sm:left-6 max-sm:hidden flex items-center gap-2 px-3 py-1.5 rounded-lg bg-black/70 backdrop-blur-md border border-[#e50938]/30 shadow-lg">
-            <span className="w-2 h-2 rounded-full bg-[#e50938] animate-ping" />
-            <span className="text-[10px] font-black uppercase tracking-widest text-[#e50938]">
+          <div className="absolute top-4 left-4 sm:top-6 sm:left-6 max-sm:hidden flex items-center gap-2 px-3 py-1.5 rounded-lg bg-black/70 backdrop-blur-md border border-[#c8102e]/30 shadow-lg">
+            <span className="w-2 h-2 rounded-full bg-[#c8102e] animate-ping" />
+            <span className="text-[10px] font-black uppercase tracking-widest text-[#c8102e]">
               MIAMI METRO HOMICIDE • EVIDENCE ARCHIVE
             </span>
             <span className="text-[10px] text-white/50 hidden sm:inline">•</span>
@@ -950,7 +950,7 @@ export default function DexterNativePlayer({
 
           {/* Top Right: Quality & No-Ads Badges */}
           <div className="absolute top-2.5 right-2.5 sm:top-6 sm:right-6 flex items-center gap-2">
-            <span className="text-[10px] font-black uppercase px-2.5 py-1 rounded-md bg-[#e50938] text-white shadow-md shadow-[#e50938]/40">
+            <span className="text-[10px] font-black uppercase px-2.5 py-1 rounded-md bg-[#c8102e] text-white shadow-md shadow-[#c8102e]/40">
               1080p Full HD
             </span>
             <span className="text-[10px] font-black uppercase px-2 py-1 rounded-md bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
@@ -964,7 +964,7 @@ export default function DexterNativePlayer({
             
             {/* Massive Glowing Neon Blood Play Button */}
             <div 
-              className="w-14 h-14 sm:w-24 sm:h-24 shrink-0 rounded-full bg-gradient-to-tr from-[#990022] to-[#e50938] flex items-center justify-center text-white mb-2 sm:mb-4 transition-all duration-300 transform group-hover:scale-110 cursor-pointer shadow-2xl"
+              className="w-14 h-14 sm:w-24 sm:h-24 shrink-0 rounded-full bg-gradient-to-tr from-[#990022] to-[#c8102e] flex items-center justify-center text-white mb-2 sm:mb-4 transition-all duration-300 transform group-hover:scale-110 cursor-pointer shadow-2xl"
               style={{ animation: 'bloodPulseWave 2s infinite' }}
             >
               <Play className="w-6 h-6 sm:w-11 sm:h-11 fill-white ml-1 sm:ml-1.5 drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]" />
@@ -982,7 +982,7 @@ export default function DexterNativePlayer({
             </div>
 
             {/* Primary Action Button: "Нажмите для воспроизведения" or "Продолжить просмотр" */}
-            <div className={`${savedProgress ? 'flex' : 'max-sm:hidden flex'} text-[11px] sm:text-sm text-white font-extrabold tracking-wider uppercase px-3 py-1 sm:px-4 sm:py-2 rounded-xl bg-gradient-to-r from-[#e50938]/30 via-[#e50938]/40 to-[#e50938]/30 border border-[#e50938]/60 shadow-lg shadow-[#e50938]/30 sm:mb-2 transition-all group-hover:scale-105 items-center justify-center gap-2`}>
+            <div className={`${savedProgress ? 'flex' : 'max-sm:hidden flex'} text-[11px] sm:text-sm text-white font-extrabold tracking-wider uppercase px-3 py-1 sm:px-4 sm:py-2 rounded-xl bg-gradient-to-r from-[#c8102e]/30 via-[#c8102e]/40 to-[#c8102e]/30 border border-[#c8102e]/60 shadow-lg shadow-[#c8102e]/30 sm:mb-2 transition-all group-hover:scale-105 items-center justify-center gap-2`}>
               <Play className="w-3.5 h-3.5 fill-white" />
               <span>
                 {savedProgress 
@@ -999,7 +999,7 @@ export default function DexterNativePlayer({
           </div>
 
           {/* Bottom Ambient Line */}
-          <div className="absolute bottom-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-[#e50938] to-transparent opacity-60" />
+          <div className="absolute bottom-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-[#c8102e] to-transparent opacity-60" />
         </div>
       )}
 

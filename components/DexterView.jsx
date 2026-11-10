@@ -10,6 +10,9 @@ import SeriesDetails from '@/components/SeriesDetails';
 import ReviewsSection from '@/components/ReviewsSection';
 import Footer from '@/components/Footer';
 import HarrysCodeModal from '@/components/HarrysCodeModal';
+import ContinueWatchingRow from '@/components/ContinueWatchingRow';
+import Reveal from '@/components/Reveal';
+import Toaster from '@/components/Toaster';
 import { FRANCHISE_INFO } from '@/data/dexterExtra';
 import dexterData from '@/data/dexterSeries.json';
 import { pathForSeries, seriesTitle, episodePath, episodeTitle } from '@/lib/seo';
@@ -180,13 +183,16 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
   };
 
   // Handle selecting an episode
-  const handleSelectEpisode = (seasonNum, episodeNum) => {
+  const handleSelectEpisode = (seasonNum, episodeNum, slugOverride) => {
+    // When the series was switched in the same tick, currentSlug in this closure is still the old one.
+    const slug = slugOverride || currentSlug;
+    const seriesName = (dexterData[slug] || currentSeries).name;
     setSelectedSeason(seasonNum);
     setSelectedEpisode(episodeNum);
-    saveSeriesState(currentSlug, { season: seasonNum, episode: episodeNum });
+    saveSeriesState(slug, { season: seasonNum, episode: episodeNum });
     if (typeof window !== 'undefined') {
       try {
-        goToEpisodeUrl(currentSlug, seasonNum, episodeNum);
+        goToEpisodeUrl(slug, seasonNum, episodeNum);
       } catch {}
     }
 
@@ -194,8 +200,8 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
       try {
         const payload = JSON.stringify({
           type: 'view',
-          url: `${pathForSeries(currentSlug)}?s=${seasonNum}&e=${episodeNum}`,
-          title: `${currentSeries.name} (Сезон ${seasonNum}, Серия ${episodeNum})`,
+          url: `${pathForSeries(slug)}?s=${seasonNum}&e=${episodeNum}`,
+          title: `${seriesName} (Сезон ${seasonNum}, Серия ${episodeNum})`,
           season: seasonNum,
           episode: episodeNum
         });
@@ -253,7 +259,7 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
         onTrailerClick={handleTrailerClick}
         onContinueWatching={(targetSlug, seasonNum, episodeNum) => {
           if (targetSlug && targetSlug !== currentSlug) handleSelectSeries(targetSlug);
-          handleSelectEpisode(seasonNum, episodeNum);
+          handleSelectEpisode(seasonNum, episodeNum, targetSlug);
         }}
       />
 
@@ -268,7 +274,7 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
               <p className="mt-3 max-w-3xl text-sm sm:text-[15px] text-[#c4c6cf] leading-relaxed">{currentEpisode.overview}</p>
             )}
             {currentEpisode?.air_date && (
-              <p className="mt-2 text-xs text-[#9aabb3]">
+              <p className="mt-2 text-xs text-[#a3a3ad]">
                 Премьера: {formatAirDate(currentEpisode.air_date)}
                 {currentEpisode.runtime ? ` · ${currentEpisode.runtime} мин` : ''}
               </p>
@@ -296,6 +302,14 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
 
         {/* Phones get the player first; from lg the series cards go back on top */}
         <div className="w-full lg:-order-1">
+          <ContinueWatchingRow
+            allSeries={dexterData}
+            currentSlug={currentSlug}
+            onOpen={(slug, seasonNum, episodeNum) => {
+              if (slug !== currentSlug) handleSelectSeries(slug);
+              handleSelectEpisode(seasonNum, episodeNum, slug);
+            }}
+          />
           <FranchiseBanner
             seriesList={FRANCHISE_INFO}
             seriesData={dexterData}
@@ -316,14 +330,19 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
           allSeries={dexterData}
         />
 
-        <SeriesDetails series={currentSeries} franchiseItem={franchiseItem} />
+        <Reveal className="w-full">
+          <SeriesDetails series={currentSeries} franchiseItem={franchiseItem} />
+        </Reveal>
 
-        <ReviewsSection seriesTitle={currentSeries.name} seriesSlug={currentSlug} />
+        <Reveal className="w-full">
+          <ReviewsSection seriesTitle={currentSeries.name} seriesSlug={currentSlug} />
+        </Reveal>
       </main>
 
       <Footer onSelectSeries={handleSelectSeries} />
 
       <HarrysCodeModal isOpen={isCodeOpen} onClose={() => setIsCodeOpen(false)} />
+      <Toaster />
     </div>
   );
 }
