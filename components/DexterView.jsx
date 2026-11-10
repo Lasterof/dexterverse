@@ -256,7 +256,7 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
         // An episode page is for watching: the player comes first, the series backdrop only tints the top
         <div className="absolute inset-x-0 top-0 h-[520px] -z-20 overflow-hidden pointer-events-none" aria-hidden="true">
           {currentSeries.backdropPath && (
-            <img src={img(currentSeries.backdropPath, 1280)} alt="" className="w-full h-full object-cover object-[center_20%] opacity-25 blur-sm" />
+            <img src={img(currentSeries.backdropPath, 480)} alt="" decoding="async" fetchPriority="low" className="w-full h-full object-cover object-[center_20%] opacity-25 blur-sm" />
           )}
           <div className="absolute inset-0 bg-gradient-to-b from-ink/60 via-ink/80 to-ink" />
         </div>
