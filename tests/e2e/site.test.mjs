@@ -278,3 +278,32 @@ test('an airing season: unreleased cards are locked, show dates, and cannot be o
   assert.deepEqual(await axe(page), []);
   await close();
 });
+
+test('episode page: player first, breadcrumbs, one h1, actions; nothing to rate before release', { skip }, async () => {
+  const { page, errors, close } = await open('/dexter/season-1/episode-3');
+  assert.equal(await page.locator('h1').count(), 1);
+  assert.match(await page.locator('h1').innerText(), /Декстер — 1 сезон, 3 серия «Черри со льдом»/);
+  assert.deepEqual(
+    (await page.locator('nav[aria-label="Навигационная цепочка"] li').allInnerTexts()).map((t) => t.trim()),
+    ['DexterVerse', 'Декстер', '1 сезон', '3 серия']
+  );
+  // The video is on the first screen, above the title
+  const player = await page.locator('#player').boundingBox();
+  const title = await page.locator('h1').boundingBox();
+  assert.ok(player.y < 200, `player starts at ${player.y}`);
+  assert.ok(title.y > player.y, 'title sits under the player');
+
+  await page.locator('section[aria-labelledby="episode-title"] button', { hasText: 'В избранное' }).click();
+  await page.locator('section[aria-labelledby="episode-title"] button[aria-pressed="true"]', { hasText: 'В избранном' }).waitFor();
+  await page.locator('section[aria-labelledby="episode-title"] button', { hasText: 'Отметить просмотренной' }).click();
+  await page.locator('section[aria-labelledby="episode-title"] button[aria-pressed="true"]', { hasText: 'Просмотрено' }).waitFor();
+  assert.deepEqual(await axe(page), []);
+  assert.deepEqual(errors, []);
+
+  await page.goto(site.base + '/resurrection/season-2/episode-5', { waitUntil: 'networkidle' });
+  const head = page.locator('section[aria-labelledby="episode-title"]');
+  assert.match(await head.innerText(), /Премьера: 27 ноября 2026/);
+  assert.ok(!/IMDb/.test(await head.innerText()), 'no rating for an episode nobody has seen');
+  assert.equal(await head.locator('button', { hasText: 'В избранное' }).count(), 0);
+  await close();
+});

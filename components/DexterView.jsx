@@ -16,6 +16,8 @@ import WatchOrder from '@/components/WatchOrder';
 import { FRANCHISE_INFO } from '@/data/dexterExtra';
 import dexterData from '@/data/dexterSeries.json';
 import UpNextCard from '@/components/UpNextCard';
+import EpisodeHeader, { EpisodeBreadcrumbs } from '@/components/EpisodeHeader';
+import { img } from '@/lib/img';
 import { pathForSeries, seriesTitle, episodePath, episodeTitle } from '@/lib/seo';
 import { getLastSeriesState, saveSeriesState } from '@/lib/watchHistory';
 import { nextEpisode } from '@/lib/voices';
@@ -33,13 +35,6 @@ const REVERSE_URL_MAP = {
   'original-sin': 'original-sin',
   'originalsin': 'original-sin',
   'resurrection': 'resurrection'
-};
-
-// Parsed by hand: new Date('YYYY-MM-DD') shifts the day across time zones and breaks hydration.
-const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
-const formatAirDate = (iso) => {
-  const [y, m, d] = String(iso).split('-').map(Number);
-  return y && m && d ? `${d} ${MONTHS[m - 1]} ${y}` : iso;
 };
 
 const getSeriesTitle = (slug) => {
@@ -229,8 +224,27 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
     handleWatchClick();
   };
 
+  const discoveryRows = (
+    <>
+          <ContinueWatchingRow
+            allSeries={dexterData}
+            currentSlug={currentSlug}
+            onOpen={(slug, seasonNum, episodeNum) => {
+              if (slug !== currentSlug) handleSelectSeries(slug);
+              handleSelectEpisode(seasonNum, episodeNum, slug);
+            }}
+          />
+          <FranchiseBanner
+            seriesList={FRANCHISE_INFO}
+            seriesData={dexterData}
+            currentSlug={currentSlug}
+            onSelectSeries={handleSelectSeries}
+          />
+    </>
+  );
+
   return (
-    <div suppressHydrationWarning className="min-h-screen flex flex-col text-white">
+    <div suppressHydrationWarning className="relative min-h-screen flex flex-col text-white">
       <Header
         currentSlug={currentSlug}
         onSelectSeries={handleSelectSeries}
@@ -238,36 +252,37 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
         seriesList={FRANCHISE_INFO}
       />
 
-      {/* Full-bleed cinematic hero (KinoNova style) */}
-      <HeroSection
-        series={currentSeries}
-        franchiseItem={franchiseItem}
-        titleAs={episodeMode ? 'p' : 'h1'}
-        onWatchClick={handleWatchClick}
-        onTrailerClick={handleTrailerClick}
-        onContinueWatching={(targetSlug, seasonNum, episodeNum) => {
-          if (targetSlug && targetSlug !== currentSlug) handleSelectSeries(targetSlug);
-          handleSelectEpisode(seasonNum, episodeNum, targetSlug);
-        }}
-      />
+      {episodeMode ? (
+        // An episode page is for watching: the player comes first, the series backdrop only tints the top
+        <div className="absolute inset-x-0 top-0 h-[520px] -z-20 overflow-hidden pointer-events-none" aria-hidden="true">
+          {currentSeries.backdropPath && (
+            <img src={img(currentSeries.backdropPath, 1280)} alt="" className="w-full h-full object-cover object-[center_20%] opacity-25 blur-sm" />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-b from-ink/60 via-ink/80 to-ink" />
+        </div>
+      ) : (
+        <HeroSection
+          series={currentSeries}
+          franchiseItem={franchiseItem}
+          onWatchClick={handleWatchClick}
+          onTrailerClick={handleTrailerClick}
+          onContinueWatching={(targetSlug, seasonNum, episodeNum) => {
+            if (targetSlug && targetSlug !== currentSlug) handleSelectSeries(targetSlug);
+            handleSelectEpisode(seasonNum, episodeNum, targetSlug);
+          }}
+        />
+      )}
 
       <main id="main" tabIndex={-1} className="flex-1 flex flex-col dexter-container pt-2 sm:pt-4 outline-none">
         {episodeMode && (
-          <section className="w-full mb-8">
-            <h1 className="font-display text-[34px] sm:text-[44px] leading-[1.05] text-white">
-              {currentSeries.name} — {selectedSeason} сезон, {selectedEpisode} серия
-              {currentEpisode?.name ? <span className="text-blood-text"> «{currentEpisode.name}»</span> : null}
-            </h1>
-            {currentEpisode?.overview && (
-              <p className="mt-3 max-w-3xl text-sm sm:text-[15px] text-body leading-relaxed">{currentEpisode.overview}</p>
-            )}
-            {currentEpisode?.air_date && (
-              <p className="mt-2 text-xs text-muted">
-                Премьера: {formatAirDate(currentEpisode.air_date)}
-                {currentEpisode.runtime ? ` · ${currentEpisode.runtime} мин` : ''}
-              </p>
-            )}
-          </section>
+          <EpisodeBreadcrumbs
+            series={currentSeries}
+            seriesSlug={currentSlug}
+            season={selectedSeason}
+            episode={selectedEpisode}
+            onSelectSeries={handleSelectSeries}
+            onSelectSeason={handleSelectSeason}
+          />
         )}
 
         <PlayerSection
@@ -288,25 +303,14 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
           poster={currentEpisode?.still_path || currentSeries.backdropPath || currentSeries.posterPath}
         />
 
-        {upNext && <UpNextCard seriesSlug={currentSlug} episode={upNext} fallback={currentSeries.backdropPath} onOpen={handleSelectEpisode} />}
+        {episodeMode && (
+          <EpisodeHeader series={currentSeries} seriesSlug={currentSlug} season={selectedSeason} episode={selectedEpisode} data={currentEpisode} />
+        )}
 
-        {/* Phones get the player first; from lg the series cards go back on top */}
-        <div className="w-full lg:-order-1">
-          <ContinueWatchingRow
-            allSeries={dexterData}
-            currentSlug={currentSlug}
-            onOpen={(slug, seasonNum, episodeNum) => {
-              if (slug !== currentSlug) handleSelectSeries(slug);
-              handleSelectEpisode(seasonNum, episodeNum, slug);
-            }}
-          />
-          <FranchiseBanner
-            seriesList={FRANCHISE_INFO}
-            seriesData={dexterData}
-            currentSlug={currentSlug}
-            onSelectSeries={handleSelectSeries}
-          />
-        </div>
+        {upNext && <UpNextCard seriesSlug={currentSlug} episode={upNext} fallback={currentSeries.backdropPath} onOpen={handleSelectEpisode} tight={!episodeMode} />}
+
+        {/* Series page: the rows sit above the player on desktop, below it on phones. Episode page: after the episode list. */}
+        {!episodeMode && <div className="w-full lg:-order-1">{discoveryRows}</div>}
 
         {/* key: a search or a filter from one series makes no sense in the next */}
         <SeasonEpisodeSelector
@@ -321,6 +325,8 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
           backdropFallback={currentSeries.backdropPath}
           allSeries={dexterData}
         />
+
+        {episodeMode && <div className="w-full">{discoveryRows}</div>}
 
         <Reveal className="w-full">
           <SeriesDetails series={currentSeries} franchiseItem={franchiseItem} />

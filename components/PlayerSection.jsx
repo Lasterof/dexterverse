@@ -221,6 +221,8 @@ export default function PlayerSection({
   const hasPrev = selectedEpisode > 1;
   const hasNext = selectedEpisode < totalEpisodesInSeason && nextEpStatus.isReleased;
 
+  // The premiere notice is text, not a 16:9 frame: on phones it takes the height it needs
+  const unreleased = !currentEpStatus.isReleased && !showTrailer;
   const nativeActive = activeServer === 'dexter_clean' && !showTrailer && currentEpStatus.isReleased;
   const firstReleased = (seasons[selectedSeason] || []).find((e) => getEpisodeStatus(seriesSlug, selectedSeason, e.episode_number).isReleased);
 
@@ -306,7 +308,7 @@ export default function PlayerSection({
         </div>
 
         {/* Video. First in the card on every screen, and never taller than the window: the controls stay in view. */}
-        <div className={`relative isolate z-0 -order-1 w-full bg-black overflow-hidden sm:rounded-t-3xl aspect-video ${theatreMode ? 'max-h-[calc(100dvh-13rem)]' : 'lg:max-h-[calc(100dvh-var(--header-h)-11.5rem)] lg:min-h-[360px]'}`}>
+        <div className={`relative isolate z-0 -order-1 w-full bg-black overflow-hidden sm:rounded-t-3xl ${unreleased ? 'sm:aspect-video' : 'aspect-video'} ${theatreMode ? 'max-h-[calc(100dvh-13rem)]' : 'lg:max-h-[calc(100dvh-var(--header-h)-11.5rem)] lg:min-h-[360px]'}`}>
           {showTrailer && trailerUrl ? (
             <iframe
               src={trailerUrl}
@@ -316,7 +318,7 @@ export default function PlayerSection({
               allowFullScreen
             />
           ) : !currentEpStatus.isReleased ? (
-            <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#14141e] via-[#0d0d14] to-ink-deep select-none">
+            <div className="sm:absolute sm:inset-0 flex flex-col items-center justify-center px-6 py-8 text-center bg-gradient-to-b from-surface via-ink to-ink-deep">
               <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/25 grid place-items-center mb-4 text-amber-400 shadow-xl shadow-amber-500/10">
                 <Clock className="w-8 h-8 stroke-[1.8]" />
               </div>

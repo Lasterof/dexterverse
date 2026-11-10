@@ -27,6 +27,14 @@ export default function Header({
     return () => document.removeEventListener('mousedown', close);
   }, [menuOpen]);
 
+  // Phones and tablets: keep the current series' tab in view in the scrolling row
+  const tabsRef = useRef(null);
+  useEffect(() => {
+    const box = tabsRef.current;
+    const el = box?.querySelector('[aria-current="page"]');
+    if (box && el) box.scrollTo({ left: el.offsetLeft - box.clientWidth / 2 + el.clientWidth / 2 });
+  }, [currentSlug]);
+
   const displayName = user ? (user.name || user.email?.split('@')[0] || 'Профиль') : '';
 
   return (
@@ -169,7 +177,7 @@ export default function Header({
 
       {/* Mobile / tablet: all four series always visible, no truncated dropdown */}
       <nav aria-label="Сериалы" className="xl:hidden border-t border-white/[0.05]">
-        <div className="flex gap-1.5 overflow-x-auto no-scrollbar px-[var(--page-edge)] py-1.5">
+        <div ref={tabsRef} className="relative flex gap-1.5 overflow-x-auto no-scrollbar px-[var(--page-edge)] py-1.5">
           {seriesList.map((item) => {
             const isActive = currentSlug === item.slug;
             return (

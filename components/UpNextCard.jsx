@@ -6,7 +6,7 @@ import { episodePath, isPlainClick } from '@/lib/seo';
 import { EpisodeThumb } from '@/components/EpisodeCard';
 
 /** "Next episode" under the player: a link to that episode's page, a plain click plays it in place. */
-export default function UpNextCard({ seriesSlug, episode, fallback = '', onOpen }) {
+export default function UpNextCard({ seriesSlug, episode, fallback = '', onOpen, tight = true }) {
   const season = episode.season_number;
   const number = episode.episode_number;
   return (
@@ -17,7 +17,7 @@ export default function UpNextCard({ seriesSlug, episode, fallback = '', onOpen 
         e.preventDefault();
         onOpen?.(season, number);
       }}
-      className="group w-full sm:-mt-6 mb-12 flex items-center gap-3 sm:gap-5 p-2.5 sm:p-3 rounded-2xl bg-surface border border-white/[0.07] hover:border-blood/60 transition-colors"
+      className={`group w-full ${tight ? 'sm:-mt-6' : ''} mb-12 flex items-center gap-3 sm:gap-5 p-2.5 sm:p-3 rounded-2xl bg-surface border border-white/[0.07] hover:border-blood/60 transition-colors`}
     >
       <div className="relative w-28 sm:w-44 aspect-video shrink-0 rounded-xl overflow-hidden bg-surface-2">
         <EpisodeThumb key={episode.still_path || fallback} src={episode.still_path} fallback={fallback} width={400} />
