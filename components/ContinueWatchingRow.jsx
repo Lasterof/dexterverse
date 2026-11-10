@@ -46,7 +46,7 @@ export default function ContinueWatchingRow({ allSeries = {}, currentSlug, onOpe
                 className="block rounded-2xl"
               >
                 <div className="relative aspect-video rounded-2xl overflow-hidden bg-surface border border-white/[0.07] group-hover:border-white/25 transition-colors">
-                  <EpisodeThumb src={ep?.still_path} fallback={series.backdropPath} />
+                  <EpisodeThumb key={ep?.still_path || series.backdropPath} src={ep?.still_path} fallback={series.backdropPath} />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
                   <span className="absolute inset-0 grid place-items-center" aria-hidden="true">
                     <span className="w-12 h-12 rounded-full bg-black/55 border border-white/25 grid place-items-center group-hover:bg-blood group-hover:border-blood transition-colors">

@@ -7,11 +7,10 @@ import { img } from '@/lib/img';
 
 /** A still with a shimmer while it loads and a quiet placeholder if it never does. */
 export function EpisodeThumb({ src, fallback, alt = '', width = 500 }) {
-  const first = src || fallback;
-  const [current, setCurrent] = useState(first);
+  // Callers give this component a key per image, so a new image starts from a clean state
+  const [current, setCurrent] = useState(src || fallback);
   const [loaded, setLoaded] = useState(false);
   const imgRef = useRef(null);
-  useEffect(() => { setCurrent(src || fallback); setLoaded(false); }, [src, fallback]);
   // a cached image can finish before React attaches onLoad
   useEffect(() => { if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) setLoaded(true); }, [current]);
 
@@ -80,7 +79,7 @@ export default function EpisodeCard({
         <div className={`relative aspect-video w-[44%] shrink-0 self-start min-[480px]:w-full rounded-xl min-[480px]:rounded-2xl overflow-hidden bg-surface border transition-colors ${
           isPlaying ? 'border-blood ring-2 ring-blood/35' : available ? 'border-white/[0.07] group-hover:border-white/25' : 'border-white/[0.04]'
         }`}>
-          <EpisodeThumb src={ep.still_path} fallback={fallbackThumb} />
+          <EpisodeThumb key={ep.still_path || fallbackThumb} src={ep.still_path} fallback={fallbackThumb} />
           <div className={`absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/25 ${available ? '' : 'bg-black/45'}`} />
 
           {available ? (

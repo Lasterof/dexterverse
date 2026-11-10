@@ -76,7 +76,7 @@ export default function DexterNativePlayer({
   const startOverRef = useRef(false);
   // Callbacks change identity on every parent render; the player is built once per stream.
   const cb = useRef({});
-  cb.current = { onVoiceChange, onPlay, onAutoNext, onPrevEpisode, onQuality };
+  useEffect(() => { cb.current = { onVoiceChange, onPlay, onAutoNext, onPrevEpisode, onQuality }; });
 
   const [retryCount, setRetryCount] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -523,8 +523,9 @@ export default function DexterNativePlayer({
       artRef.current = null;
       art.destroy(false);
     };
-    // Rebuilt once per stream. A voice change either brings a new stream (new streamInfo) or,
-    // inside one multi-audio stream, switches the audio track in the effect below.
+    // Rebuilt once per stream, on purpose: the other values belong to the episode the stream was
+    // fetched for. A voice change either brings a new stream or switches the audio track below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [streamInfo]);
 
   // A voice change inside one multi-audio stream is just another audio track

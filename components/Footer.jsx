@@ -35,7 +35,7 @@ export default function Footer({ onSelectSeries }) {
           </div>
 
           <nav aria-label="Сериалы и профиль">
-            <h2 className={`${heading} !font-sans !tracking-wider`}>Сериалы</h2>
+            <h3 className={heading}>Сериалы</h3>
             <ul>
               {FRANCHISE_INFO.map((f) => (
                 <li key={f.slug}>
@@ -49,7 +49,7 @@ export default function Footer({ onSelectSeries }) {
           </nav>
 
           <div>
-            <h2 className={`${heading} !font-sans !tracking-wider`}>Озвучки</h2>
+            <h3 className={heading}>Озвучки</h3>
             <ul className="space-y-2 pt-1">
               {VOICE_NAMES.map((v) => (
                 <li key={v.id}>{v.name} <span className="text-dim">· {v.kind.toLowerCase()}</span></li>

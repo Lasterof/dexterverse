@@ -56,9 +56,6 @@ export default function SeasonEpisodeSelector({
     if (box && el) box.scrollTo({ left: el.offsetLeft - box.clientWidth / 2 + el.clientWidth / 2, behavior: 'smooth' });
   }, [selectedSeason]);
 
-  // A filter chosen in one series makes no sense in the next
-  useEffect(() => { setFilter('all'); }, [seriesSlug]);
-
   const seasonNumbers = Array.from({ length: totalSeasons }, (_, i) => i + 1);
   const currentEpisodes = seasons[selectedSeason] || [];
   const everyEpisode = useMemo(() => Object.values(seasons).flat(), [seasons]);
@@ -200,7 +197,7 @@ export default function SeasonEpisodeSelector({
                     className="group flex gap-3 p-2 rounded-2xl hover:bg-white/[0.04] transition-colors"
                   >
                     <div className="relative w-28 sm:w-36 aspect-video shrink-0 rounded-xl overflow-hidden bg-surface">
-                      <EpisodeThumb src={r.still_path} fallback={backdropFallback} width={300} />
+                      <EpisodeThumb key={r.still_path || backdropFallback} src={r.still_path} fallback={backdropFallback} width={300} />
                     </div>
                     <div className="min-w-0">
                       <div className="text-xs font-semibold text-muted">

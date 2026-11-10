@@ -9,19 +9,20 @@ import PlayerSection from '@/components/PlayerSection';
 import SeriesDetails from '@/components/SeriesDetails';
 import ReviewsSection from '@/components/ReviewsSection';
 import Footer from '@/components/Footer';
-import HarrysCodeModal from '@/components/HarrysCodeModal';
+import dynamic from 'next/dynamic';
 import ContinueWatchingRow from '@/components/ContinueWatchingRow';
 import Reveal from '@/components/Reveal';
 import WatchOrder from '@/components/WatchOrder';
 import { FRANCHISE_INFO } from '@/data/dexterExtra';
 import dexterData from '@/data/dexterSeries.json';
+import UpNextCard from '@/components/UpNextCard';
 import { pathForSeries, seriesTitle, episodePath, episodeTitle } from '@/lib/seo';
 import { getLastSeriesState, saveSeriesState } from '@/lib/watchHistory';
 import { nextEpisode } from '@/lib/voices';
 import { track } from '@/lib/track';
-import { img } from '@/lib/img';
-import { isPlainClick } from '@/lib/seo';
-import { Play } from 'lucide-react';
+
+// Opened by a few visitors: its code is fetched on first use
+const HarrysCodeModal = dynamic(() => import('@/components/HarrysCodeModal'));
 
 const REVERSE_URL_MAP = {
   'dexter': 'dexter',
@@ -53,11 +54,9 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
   const [selectedSeason, setSelectedSeason] = useState(initialSeason || 1);
   const [selectedEpisode, setSelectedEpisode] = useState(initialEpisode || 1);
   const [isCodeOpen, setIsCodeOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const [trailerSignal, setTrailerSignal] = useState(0);
 
   useEffect(() => {
-    setMounted(true);
     if (episodeMode) {
       saveSeriesState(initialSlug, { season: initialSeason, episode: initialEpisode });
       return;
@@ -222,7 +221,7 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
   const franchiseItem = FRANCHISE_INFO.find((f) => f.slug === currentSlug);
   const upNextRef = nextEpisode(currentSlug, currentSeries.seasons || {}, selectedSeason, selectedEpisode);
   const upNext = upNextRef
-    ? (currentSeries.seasons?.[upNextRef.season] || []).find((e) => e.episode_number === upNextRef.episode)
+    ? (currentSeries.seasons?.[upNextRef.season] || []).find((e) => e.episode_number === upNextRef.episode) || null
     : null;
 
   const handleTrailerClick = () => {
@@ -289,42 +288,7 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
           poster={currentEpisode?.still_path || currentSeries.backdropPath || currentSeries.posterPath}
         />
 
-        {upNextRef && upNext && (
-          <a
-            href={episodePath(currentSlug, upNextRef.season, upNextRef.episode)}
-            onClick={(e) => {
-              if (!isPlainClick(e)) return;
-              e.preventDefault();
-              handleSelectEpisode(upNextRef.season, upNextRef.episode);
-            }}
-            className="group w-full sm:-mt-6 mb-12 flex items-center gap-3 sm:gap-5 p-2.5 sm:p-3 rounded-2xl bg-surface border border-white/[0.07] hover:border-blood/60 transition-colors"
-          >
-            <div className="relative w-28 sm:w-44 aspect-video shrink-0 rounded-xl overflow-hidden bg-surface-2">
-              {(upNext.still_path || currentSeries.backdropPath) && (
-                <img
-                  key={upNext.still_path}
-                  src={img(upNext.still_path || currentSeries.backdropPath, 400)}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              )}
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-blood-text">
-                Следующая серия · {upNextRef.season}×{String(upNextRef.episode).padStart(2, '0')}
-              </div>
-              <div className="text-sm sm:text-base font-semibold text-white line-clamp-1 mt-0.5">{upNext.name}</div>
-              {upNext.overview && <p className="max-sm:hidden text-[12px] text-muted line-clamp-1 mt-0.5">{upNext.overview}</p>}
-            </div>
-            <span className="dx-cta shrink-0 w-11 h-11 sm:w-auto sm:h-11 sm:px-5 rounded-full sm:rounded-xl grid sm:flex place-items-center items-center gap-2 text-sm font-bold">
-              <Play className="w-4 h-4 fill-white" />
-              <span className="max-sm:hidden">Смотреть</span>
-            </span>
-          </a>
-        )}
+        {upNext && <UpNextCard seriesSlug={currentSlug} episode={upNext} fallback={currentSeries.backdropPath} onOpen={handleSelectEpisode} />}
 
         {/* Phones get the player first; from lg the series cards go back on top */}
         <div className="w-full lg:-order-1">
@@ -344,7 +308,9 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
           />
         </div>
 
+        {/* key: a search or a filter from one series makes no sense in the next */}
         <SeasonEpisodeSelector
+          key={currentSlug}
           seriesSlug={currentSlug}
           seasons={currentSeries.seasons || {}}
           totalSeasons={currentSeries.numberOfSeasons || 1}
@@ -371,7 +337,7 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
 
       <Footer onSelectSeries={handleSelectSeries} />
 
-      <HarrysCodeModal isOpen={isCodeOpen} onClose={() => setIsCodeOpen(false)} />
+      {isCodeOpen && <HarrysCodeModal isOpen onClose={() => setIsCodeOpen(false)} />}
     </div>
   );
 }
