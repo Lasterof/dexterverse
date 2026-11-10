@@ -6,31 +6,58 @@ import vm from 'vm';
 import { getEpisodeStatus } from '@/lib/voices';
 import { episodePath, findEpisode } from '@/lib/seo';
 import { SITE_URL } from '@/lib/site';
+import { rateLimit, getClientIp } from '@/lib/rateLimit';
+import dexterData from '@/data/dexterSeries.json';
 
 export const dynamic = 'force-dynamic';
 
-// Simple in-memory cache for extracted streams (1 hour TTL)
+// Extracted upstream streams, 1 hour each. Keys are real episodes only, so the map stays small.
 const streamCache = new Map();
+
+const TG_STREAM_FILES = ['/var/www/dexterverse_data/telegram_streams.json', path.resolve(process.cwd(), 'data', 'telegram_streams.json')];
+const jsonCache = new Map();
+
+// The uploads list is read on every player start: parse it again only when the file changed.
+function readJsonCached(file) {
+  let stat;
+  try { stat = fs.statSync(file); } catch { return null; }
+  const hit = jsonCache.get(file);
+  if (hit && hit.mtimeMs === stat.mtimeMs && hit.size === stat.size) return hit.data;
+  const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+  jsonCache.set(file, { mtimeMs: stat.mtimeMs, size: stat.size, data });
+  return data;
+}
+
+const bad = (error, status = 400) => NextResponse.json({ success: false, error }, { status });
 
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
-    const imdb = (searchParams.get('imdb') || 'tt0773262').trim();
     const series = (searchParams.get('series') || 'dexter').toLowerCase().trim();
-    const season = parseInt(searchParams.get('season') || '1', 10);
-    const episode = parseInt(searchParams.get('episode') || '1', 10);
+    // `series` picks files and object keys below: only the four known slugs get through.
+    if (!Object.hasOwn(dexterData, series)) return bad('Unknown series');
+    const seasonParam = searchParams.get('season') || '1';
+    const episodeParam = searchParams.get('episode') || '1';
+    if (!/^\d{1,2}$/.test(seasonParam) || !/^\d{1,3}$/.test(episodeParam)) return bad('Bad season or episode');
+    const season = Number(seasonParam);
+    const episode = Number(episodeParam);
+    // The id comes from our own catalogue, never from the query: it goes into an upstream URL.
+    const imdb = dexterData[series].imdbId;
     const defaultVoiceParam = series === 'resurrection' ? 'hdrezka' : 'tvshows';
-    const voice = (searchParams.get('voice') || defaultVoiceParam).toLowerCase().trim();
+    const voiceParam = (searchParams.get('voice') || defaultVoiceParam).toLowerCase().trim();
+    const voice = /^[\w-]{1,32}$/.test(voiceParam) ? voiceParam : defaultVoiceParam;
 
     // Action: return uploaded voices for series and season
     const action = searchParams.get('action');
 
+    if (!rateLimit(`stream:${getClientIp(request)}`, 120, 60_000)) return bad('Too many requests', 429);
+
     // Resurrection episodes a viewer can really open: uploaded and past the release gate.
     // The admin bot polls this, so it follows the site's current code without a restart.
     if (action === 'released') {
-      const file = ['/var/www/dexterverse_data/telegram_streams.json', path.resolve(process.cwd(), 'data', 'telegram_streams.json')].find((p) => fs.existsSync(p));
+      const file = TG_STREAM_FILES.find((p) => fs.existsSync(p));
       const slug = 'resurrection';
-      const seasons = file ? JSON.parse(fs.readFileSync(file, 'utf8'))?.[slug] || {} : {};
+      const seasons = file ? readJsonCached(file)?.[slug] || {} : {};
       const episodes = Object.entries(seasons).flatMap(([s, eps]) =>
         Object.entries(eps || {})
           .filter(([e, data]) => Object.keys(data || {}).some((k) => k !== 'subtitles') && getEpisodeStatus(slug, Number(s), Number(e)).isReleased)
@@ -48,13 +75,9 @@ export async function GET(request) {
     if (action === 'voices') {
       const voicesSet = new Set();
       try {
-        const tgStreamsPaths = [
-          '/var/www/dexterverse_data/telegram_streams.json',
-          path.resolve(process.cwd(), 'data', 'telegram_streams.json')
-        ];
-        for (const p of tgStreamsPaths) {
-          if (fs.existsSync(p)) {
-            const tgData = JSON.parse(fs.readFileSync(p, 'utf8'));
+        for (const p of TG_STREAM_FILES) {
+          const tgData = readJsonCached(p);
+          if (tgData) {
             const seasonData = tgData?.[series]?.[String(season)];
             if (seasonData) {
               for (const ep of Object.values(seasonData)) {
@@ -76,16 +99,14 @@ export async function GET(request) {
       });
     }
 
+    if (!findEpisode(series, season, episode)) return bad('Episode not found', 404);
+    if (!getEpisodeStatus(series, season, episode).isReleased) return bad('Episode is not released yet', 404);
+
     // 1. Check Telegram Streams (TG-Streamer) first
     try {
-      const tgStreamsPaths = [
-        '/var/www/dexterverse_data/telegram_streams.json',
-        path.resolve(process.cwd(), 'data', 'telegram_streams.json')
-      ];
-      for (const p of tgStreamsPaths) {
-        if (fs.existsSync(p)) {
-          const raw = fs.readFileSync(p, 'utf8');
-          const tgData = JSON.parse(raw);
+      for (const p of TG_STREAM_FILES) {
+        const tgData = readJsonCached(p);
+        if (tgData) {
           const epData = tgData?.[series]?.[String(season)]?.[String(episode)];
           if (epData) {
             // Pick requested voice or find closest available video stream (excluding subtitles)
@@ -161,10 +182,8 @@ export async function GET(request) {
 
     // 2. Check custom streams JSON
     try {
-      const customPath = path.resolve(process.cwd(), 'data', 'dexterCustomStreams.json');
-      if (fs.existsSync(customPath)) {
-        const raw = fs.readFileSync(customPath, 'utf8');
-        const customData = JSON.parse(raw);
+      const customData = readJsonCached(path.resolve(process.cwd(), 'data', 'dexterCustomStreams.json'));
+      if (customData) {
         const epCustom = customData?.[series]?.[String(season)]?.[String(episode)];
         if (epCustom) {
           const voiceCustom = epCustom[voice] || epCustom.streams?.[voice];
@@ -256,7 +275,8 @@ export async function GET(request) {
     });
 
     if (!res.ok) {
-      return NextResponse.json({ success: false, error: 'Upstream returned ' + res.status }, { status: 502 });
+      // 410 is passed through: the player tells "gone, use the mirror" from "try again"
+      return NextResponse.json({ success: false, error: 'Upstream returned ' + res.status }, { status: res.status === 410 || res.status === 404 ? res.status : 502 });
     }
 
     const text = await res.text();
@@ -294,7 +314,8 @@ export async function GET(request) {
       return NextResponse.json({ success: false, error: `Season ${season} not found` }, { status: 404 });
     }
 
-    const ep = s.episodes.find((item) => String(item.episode) === String(episode)) || s.episodes[0];
+    // No fallback to another episode: a wrong video under the right title is worse than an error.
+    const ep = s.episodes.find((item) => String(item.episode) === String(episode));
     if (!ep || !ep.hls) {
       return NextResponse.json({ success: false, error: `Episode ${episode} not found` }, { status: 404 });
     }
@@ -317,6 +338,8 @@ export async function GET(request) {
       ...resultData
     });
   } catch (err) {
-    return NextResponse.json({ success: false, error: err.message }, { status: 500 });
+    console.error('stream lookup failed:', err);
+    const timedOut = err?.name === 'TimeoutError' || err?.name === 'AbortError';
+    return NextResponse.json({ success: false, error: timedOut ? 'Upstream timed out' : 'Stream lookup failed' }, { status: timedOut ? 504 : 500 });
   }
 }

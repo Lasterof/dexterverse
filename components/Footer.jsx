@@ -2,93 +2,70 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Heart, ShieldCheck, Tv, Film } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { INFO_PAGES } from '@/lib/site';
 import { pathForSeries, inPageClick } from '@/lib/seo';
+import { FRANCHISE_INFO } from '@/data/dexterExtra';
+import { ALL_VOICES } from '@/lib/voices';
 import Logo from '@/components/Logo';
+
+const heading = 'text-[13px] font-black uppercase tracking-wider text-white mb-3';
+const link = 'inline-block py-1 text-muted hover:text-white transition-colors';
+
+// Every voice the catalogue knows, in the order the player lists them
+const VOICE_NAMES = ['tvshows', 'hdrezka', 'lostfilm', 'novafilm', 'multi', 'fox', 'original'].map((id) => ALL_VOICES[id]).filter(Boolean);
 
 export default function Footer({ onSelectSeries }) {
   return (
-    <footer className="w-full border-t border-white/[0.07] py-12 text-xs text-[#9aabb3]">
-      <div className="dexter-container">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
-          
-          {/* Col 1: About */}
-          <div className="space-y-3 md:col-span-2">
+    <footer className="w-full border-t border-white/[0.07] pt-12 pb-10 text-[13px] text-muted">
+      <div className="dexter-container !py-0">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-10 mb-10">
+          <div className="col-span-2 space-y-3">
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-full overflow-hidden border border-[#e50938]/40 shrink-0">
-                <img src="/dexter-avatar.png" alt="Dexter" className="w-full h-full object-cover" />
-              </div>
+              <img src="/dexter-avatar-64.webp" alt="" width={24} height={24} className="w-6 h-6 rounded-full object-cover border border-blood/40 shrink-0" />
               <Logo className="h-[46px]" />
             </div>
-            <p className="text-xs text-[#9aabb3] leading-relaxed max-w-md">
-              Неофициальный фан-портал, посвященный культовой вселенной сериалов «Декстер», «Декстер: Новая кровь», «Декстер: Первородный грех» и «Декстер: Воскрешение». Все сезоны и серии в наивысшем качестве Full HD с выбором любимой озвучки без назойливой рекламы.
+            <p className="leading-relaxed max-w-md">
+              Неофициальный фан-портал вселенной «Декстера»: оригинальный сериал, «Новая кровь», «Первородный грех» и «Воскрешение». Все серии с выбором озвучки и без рекламы.
             </p>
-            <div className="flex items-center gap-2 text-emerald-400 font-semibold text-[11px]">
-              <ShieldCheck className="w-4 h-4" />
-              <span>Защищенный плеер без всплывающих окон и казино</span>
-            </div>
+            <p className="flex items-center gap-2 text-emerald-300 font-semibold">
+              <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Плеер без всплывающих окон и рекламы казино</span>
+            </p>
           </div>
 
-          {/* Col 2: Fast Navigation */}
+          <nav aria-label="Сериалы и профиль">
+            <h3 className={heading}>Сериалы</h3>
+            <ul>
+              {FRANCHISE_INFO.map((f) => (
+                <li key={f.slug}>
+                  <a href={pathForSeries(f.slug)} onClick={inPageClick(() => onSelectSeries(f.slug))} className={link}>
+                    {f.title} <span className="text-dim">· {f.period}</span>
+                  </a>
+                </li>
+              ))}
+              <li><Link href="/profile" className={link}>Профиль и история</Link></li>
+            </ul>
+          </nav>
+
           <div>
-            <h4 className="text-xs font-black uppercase tracking-wider text-white mb-3">
-              Сериалы франшизы
-            </h4>
-            <ul className="space-y-2">
-              <li>
-                <a href={pathForSeries('dexter')} onClick={inPageClick(() => onSelectSeries('dexter'))} className="hover:text-white transition-colors cursor-pointer text-left">
-                  Декстер (Оригинал 1–8 сезоны)
-                </a>
-              </li>
-              <li>
-                <a href={pathForSeries('new-blood')} onClick={inPageClick(() => onSelectSeries('new-blood'))} className="hover:text-white transition-colors cursor-pointer text-left">
-                  Декстер: Новая кровь (2021)
-                </a>
-              </li>
-              <li>
-                <a href={pathForSeries('original-sin')} onClick={inPageClick(() => onSelectSeries('original-sin'))} className="hover:text-white transition-colors cursor-pointer text-left">
-                  Декстер: Первородный грех (2024)
-                </a>
-              </li>
-              <li>
-                <a href={pathForSeries('resurrection')} onClick={inPageClick(() => onSelectSeries('resurrection'))} className="hover:text-white transition-colors cursor-pointer text-left">
-                  Декстер: Воскрешение (2025)
-                </a>
-              </li>
+            <h3 className={heading}>Озвучки</h3>
+            <ul className="space-y-2 pt-1">
+              {VOICE_NAMES.map((v) => (
+                <li key={v.id}>{v.name} <span className="text-dim">· {v.kind.toLowerCase()}</span></li>
+              ))}
             </ul>
           </div>
-
-          {/* Col 3: Voiceovers & Quality */}
-          <div>
-            <h4 className="text-xs font-black uppercase tracking-wider text-white mb-3">
-              Доступные озвучки
-            </h4>
-            <ul className="space-y-1.5 text-[11px]">
-              <li className="text-white">TVShows (дубляж)</li>
-              <li>LostFilm</li>
-              <li>NovaFilm</li>
-              <li>Fox Crime</li>
-              <li>Многоголосый закадровый</li>
-              <li>Оригинал + русские и английские субтитры</li>
-            </ul>
-          </div>
-
         </div>
 
-        {/* Bottom copyright */}
-        <div className="pt-6 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px]">
-          <p>© {new Date().getFullYear()} DexterVerse — Портал для истинных поклонников Тёмного попутчика.</p>
-          <nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
+        <div className="pt-6 border-t border-white/[0.06] flex flex-col md:flex-row items-center justify-between gap-4">
+          <p>© {new Date().getFullYear()} DexterVerse. Фан-проект, не связан с правообладателями сериала.</p>
+          <nav aria-label="О сайте" className="flex flex-wrap items-center justify-center gap-x-4">
             {INFO_PAGES.map((p) => (
-              <Link key={p.href} href={p.href} className="hover:text-white transition-colors">{p.title}</Link>
+              <Link key={p.href} href={p.href} className={link}>{p.title}</Link>
             ))}
           </nav>
-          <p className="flex items-center gap-1.5">
-            Сделано с <Heart className="w-3.5 h-3.5 text-[#e50938] fill-[#e50938]" /> для фанатов сериала
-          </p>
         </div>
-
       </div>
     </footer>
   );

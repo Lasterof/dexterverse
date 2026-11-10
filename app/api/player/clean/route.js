@@ -9,6 +9,10 @@ export async function GET(request) {
     const type = searchParams.get('type') || 'tv';
     const season = searchParams.get('season') || '1';
     const episode = searchParams.get('episode') || '1';
+    // These values are written into the page's script: accept only what an episode address can contain.
+    if (!/^tt\d{5,10}$/.test(imdb) || !/^\d{1,2}$/.test(season) || !/^\d{1,3}$/.test(episode)) {
+      return new Response('Bad request', { status: 400 });
+    }
     const voice = (searchParams.get('voice') || 'tvshows').toLowerCase().trim();
     const isMirror = searchParams.get('mirror') === '1';
 
@@ -55,9 +59,9 @@ export async function GET(request) {
   <title>Dexter Player PRO</title>
   <style>
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0d1a20; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    #loader { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #0d1a20; color: #fff; z-index: 100; transition: opacity 0.3s; }
-    .spinner { width: 44px; height: 44px; border: 3px solid rgba(229, 9, 56, 0.2); border-top-color: #e50938; border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 12px; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0a0a0c; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    #loader { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #0a0a0c; color: #fff; z-index: 100; transition: opacity 0.3s; }
+    .spinner { width: 44px; height: 44px; border: 3px solid rgba(200, 16, 46, 0.2); border-top-color: #c8102e; border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 12px; }
     @keyframes spin { to { transform: rotate(360deg); } }
   </style>
   <script>
@@ -157,7 +161,7 @@ export async function GET(request) {
 
       // If all upstream clean targets fail, show clean notification
       if (loader) {
-        loader.innerHTML = '<div style="padding:20px;text-align:center;"><div style="color:#e50938;font-size:16px;font-weight:bold;margin-bottom:8px;">Серия обрабатывается сервером</div><div style="color:#9ca3af;font-size:12px;">Попробуйте обновить плеер кнопкой перезагрузки</div></div>';
+        loader.innerHTML = '<div style="padding:20px;text-align:center;"><div style="color:#c8102e;font-size:16px;font-weight:bold;margin-bottom:8px;">Серия обрабатывается сервером</div><div style="color:#9ca3af;font-size:12px;">Попробуйте обновить плеер кнопкой перезагрузки</div></div>';
       }
     })();
   </script>
@@ -176,7 +180,7 @@ export async function GET(request) {
     });
   } catch (err) {
     return new Response(
-      '<!DOCTYPE html><html><body style="background:#0d1a20;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center;"><div style="padding:20px;"><h3 style="color:#e50938;">Ошибка загрузки видео</h3></div></body></html>',
+      '<!DOCTYPE html><html><body style="background:#0a0a0c;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center;"><div style="padding:20px;"><h3 style="color:#c8102e;">Ошибка загрузки видео</h3></div></body></html>',
       { status: 500, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
     );
   }

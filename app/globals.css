@@ -1,50 +1,56 @@
 @import "tailwindcss";
 
-:root {
-  /* KinoNova design tokens */
-  --bg-main: #0d1a20;
-  --bg-surface: #14252d;
-  --bg-surface-elevated: #1e333d;
-  --accent: #e50938;
-  --accent-hover: #ff1a4a;
-  --accent-soft: rgba(229, 9, 56, 0.15);
-  --accent-glow: rgba(229, 9, 56, 0.35);
-  --gold: #f5a623;
-  --green: #10b981;
-  --text-main: #ffffff;
-  --text-muted: #9aabb3;
-  --border: rgba(255, 255, 255, 0.07);
-  --border-hover: rgba(229, 9, 56, 0.4);
-  --page-edge: 14px;
+/* ---------- Design tokens ----------
+   One palette for the whole site. Components use the Tailwind names
+   (bg-surface, text-muted, border-blood/40 …); plain CSS uses the variables. */
+@theme {
+  --color-ink: #0a0a0c;          /* page background */
+  --color-ink-deep: #060607;     /* below the page: player letterbox, footers of overlays */
+  --color-ink-raised: #111114;   /* modals */
+  --color-well: #0e0e11;         /* inset controls */
+  --color-surface: #151518;      /* cards and panels */
+  --color-surface-2: #1f1f24;    /* hovered / nested surface */
+  --color-surface-3: #2e2e35;
+  --color-blood: #c8102e;        /* the accent: fills, borders, progress */
+  --color-blood-bright: #e3173a; /* hover of the accent */
+  --color-blood-text: #ff5a76;   /* accent as text on dark (AA on every surface above) */
+  --color-body: #c9c9d0;         /* long text */
+  --color-soft: #d1d5db;         /* secondary text on controls */
+  --color-muted: #a3a3ad;        /* captions */
+  --color-dim: #8f8f99;          /* least important text that still has to pass AA */
+  --color-imdb: #f5c518;
+
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-display-face), var(--font-inter), sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@media (min-width: 640px) { :root { --page-edge: 20px; } }
+:root {
+  --page-edge: 14px;
+  --border: rgba(255, 255, 255, 0.07);
+  --header-h: 107px; /* two-row header on phones and tablets */
+}
+@media (min-width: 640px) { :root { --page-edge: 20px; --header-h: 113px; } }
 @media (min-width: 1024px) { :root { --page-edge: 32px; } }
 /* From laptops up the side margins are wide enough to show the room behind the content. */
-@media (min-width: 1280px) { :root { --page-edge: clamp(72px, 7.5vw, 170px); } }
+@media (min-width: 1280px) { :root { --page-edge: clamp(64px, 6.5vw, 150px); --header-h: 70px; } }
 
-* {
-  box-sizing: border-box;
+* { box-sizing: border-box; }
+
+html {
+  background-color: var(--color-ink);
+  scroll-padding-top: calc(var(--header-h) + 16px);
+  -webkit-text-size-adjust: 100%;
 }
-
-/* Desktop sleek scaling (KinoNova). Not on admin pages: CSS zoom breaks the
-   pointer math of canvas/SVG widgets (the analytics chart picked the wrong day). */
-@media (min-width: 1025px) {
-  html:not(:has([data-no-zoom])) { zoom: 0.9; }
-  @supports not (zoom: 0.9) {
-    html { font-size: 90%; }
-  }
-}
-
-html { background-color: var(--bg-main); }
 
 html, body {
   margin: 0;
   padding: 0;
   width: 100%;
   max-width: 100%;
-  color: var(--text-main);
-  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #fff;
+  font-family: var(--font-sans);
   min-height: 100vh;
   overflow-x: clip; /* not "hidden": that makes body a scroll container and breaks the sticky header */
   -webkit-font-smoothing: antialiased;
@@ -55,19 +61,84 @@ html, body {
   input, select, textarea { font-size: 16px !important; }
 }
 
-/* Surfaces */
+::selection { background: rgba(200, 16, 46, 0.55); color: #fff; }
+
+:focus-visible {
+  outline: 2px solid var(--color-blood-text);
+  outline-offset: 2px;
+}
+
+.dx-skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 300;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #fff;
+  color: #000;
+  font-size: 14px;
+  font-weight: 700;
+  transform: translateY(-200%);
+}
+.dx-skip-link:focus { transform: none; }
+
+/* Sleek scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--color-ink); }
+::-webkit-scrollbar-thumb { background: #2a2a30; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #3a3a42; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ---------- Layout ---------- */
+
+.dexter-container {
+  max-width: 1750px;
+  margin: 0 auto;
+  padding: 16px var(--page-edge);
+  width: 100%;
+}
+@media (min-width: 640px) { .dexter-container { padding-block: 24px; } }
+@media (min-width: 1024px) { .dexter-container { padding-block: 28px; } }
+
+/* Horizontal rows that bleed to the screen edge on phones and snap card by card */
+.swipe-track {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
+}
+.dx-bleed {
+  margin-inline: calc(var(--page-edge) * -1);
+  padding-inline: var(--page-edge);
+  scroll-padding-inline: var(--page-edge);
+}
+@media (min-width: 640px) {
+  .dx-bleed { margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; }
+}
+
+/* ---------- Surfaces and type ---------- */
+
 .kn-surface {
-  background: var(--bg-surface);
+  background: var(--color-surface);
   border: 1px solid var(--border);
 }
-.kn-surface-hover {
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
+.kn-surface-hover { transition: background 0.25s var(--ease-out-expo), border-color 0.25s, box-shadow 0.25s; }
 .kn-surface-hover:hover {
-  background: var(--bg-surface-elevated);
-  border-color: var(--border-hover);
-  box-shadow: 0 10px 30px rgba(229, 9, 56, 0.15);
+  background: var(--color-surface-2);
+  border-color: rgba(200, 16, 46, 0.4);
+  box-shadow: 0 10px 30px rgba(200, 16, 46, 0.15);
 }
+
+/* Tall condensed type for titles */
+.font-display,
+.dexter-container h2 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.012em;
+}
+.dexter-container h2 { font-size: 1.85rem; line-height: 1.1; }
 
 /* Section heading marker: one of Dexter's glass blood slides */
 .kn-section-icon {
@@ -88,68 +159,35 @@ html, body {
   width: 12px;
   height: 12px;
   transform: translate(-50%, -50%);
-  background: #c9112f;
+  background: var(--color-blood);
   border-radius: 62% 38% 55% 45% / 48% 60% 40% 52%;
-  box-shadow: 7px 1px 0 -4px #c9112f, -6px -2px 0 -4.5px #c9112f;
+  box-shadow: 7px 1px 0 -4px var(--color-blood), -6px -2px 0 -4.5px var(--color-blood);
 }
 
-.no-scrollbar::-webkit-scrollbar { display: none; }
-.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-.swipe-track {
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-x: contain;
-  scroll-behavior: smooth;
-  scroll-snap-type: x proximity;
+/* Small glass slide with a label, next to the logo */
+.dx-slide-label {
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px 0 8px;
+  border-radius: 2px;
+  background: linear-gradient(105deg, rgba(210, 235, 242, 0.2), rgba(210, 235, 242, 0.06) 55%, rgba(210, 235, 242, 0.15));
+  border: 1px solid rgba(210, 235, 242, 0.3);
+  color: #dce9ee;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dx-slide-label::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--color-blood);
+  border-radius: 62% 38% 55% 45% / 48% 60% 40% 52%;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.animate-fade-in { animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
-
-/* Dexter title font style */
-.dexter-font {
-  font-family: var(--font-cinzel), serif;
-  letter-spacing: 0.12em;
-}
-
-/* Custom Sleek Scrollbar */
-::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
-}
-::-webkit-scrollbar-track {
-  background: #0d1a20;
-}
-::-webkit-scrollbar-thumb {
-  background: #23404b;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #2f525f;
-}
-
-/* Standardized Page Container */
-.dexter-container {
-  max-width: 1750px;
-  margin: 0 auto;
-  padding: 16px var(--page-edge);
-  width: 100%;
-}
-@media (min-width: 640px) {
-  .dexter-container {
-    padding-block: 24px;
-  }
-}
-@media (min-width: 1024px) {
-  .dexter-container {
-    padding-block: 28px;
-  }
-}
-
-/* The kill room: plastic sheeting and spatter down both sides, behind all content.
+/* ---------- The kill room ----------
+   Plastic sheeting and spatter down both sides, behind all content.
    Body stays transparent and the hero backdrop sits below this layer, so it shows over the hero too. */
 .dx-room {
   position: fixed;
@@ -175,13 +213,13 @@ html, body {
   to { opacity: 0.9; transform: scale(1); }
 }
 @media (max-width: 767px) {
+  /* Narrow strips on phones: a quarter-size file is enough */
   .dx-room {
+    background-image: url(/room/plastic-left-sm.webp), url(/room/plastic-right-sm.webp);
     background-size: 30vw 100%, 30vw 100%;
     opacity: 0.75;
   }
-  .dx-room::after {
-    background-size: 36vw 100%, 36vw 100%;
-  }
+  .dx-room::after { background-size: 36vw 100%, 36vw 100%; }
 }
 
 .dx-logo {
@@ -199,42 +237,285 @@ html, body {
   100% { transform: none; opacity: 1; }
 }
 
-/* Small glass slide with a label, next to the logo */
-.dx-slide-label {
+/* ---------- Motion ---------- */
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in { animation: fadeIn 0.35s var(--ease-out-expo) both; }
+
+@keyframes dxRise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Scroll reveal. "idle" (server render, no JS) stays visible. */
+.dx-reveal { transition: opacity 0.7s var(--ease-out-expo), transform 0.7s var(--ease-out-expo); }
+.dx-reveal[data-reveal="hidden"] { opacity: 0; transform: translateY(26px); }
+
+/* Hero: slow push-in on the backdrop, film grain, vignette, staggered copy */
+@keyframes dxKenBurns {
+  from { transform: scale(1.08); }
+  to { transform: scale(1); }
+}
+@keyframes dxFade { from { opacity: 0; } to { opacity: 1; } }
+.dx-hero-img { animation: dxKenBurns 14s var(--ease-out-expo) both, dxFade 0.9s ease-out both; transform-origin: 70% 30%; }
+.dx-hero-vignette { background: radial-gradient(120% 90% at 70% 30%, transparent 35%, rgba(6, 6, 7, 0.72) 100%); }
+.dx-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+.dx-stagger > * { animation: dxRise 0.7s var(--ease-out-expo) both; }
+.dx-stagger > *:nth-child(1) { animation-delay: 0.05s; }
+.dx-stagger > *:nth-child(2) { animation-delay: 0.13s; }
+.dx-stagger > *:nth-child(3) { animation-delay: 0.21s; }
+.dx-stagger > *:nth-child(4) { animation-delay: 0.29s; }
+.dx-stagger > *:nth-child(5) { animation-delay: 0.37s; }
+.dx-stagger > *:nth-child(n+6) { animation-delay: 0.45s; }
+
+/* Cards: lift on hover (pointer devices only), press on touch */
+.dx-card { display: block; transition: transform 0.3s var(--ease-out-expo); }
+@media (hover: hover) { .dx-card:hover { transform: translateY(-4px); } }
+.dx-card:active { transform: scale(0.985); }
+@keyframes dxCardIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+.dx-grid-in > * { animation: dxCardIn 0.45s var(--ease-out-expo) both; animation-delay: calc(var(--i, 0) * 35ms); }
+
+/* Skeleton shimmer under thumbnails while the image loads */
+@keyframes dxShimmer { to { background-position: -200% 0; } }
+.dx-skeleton {
+  background: linear-gradient(100deg, var(--color-surface) 30%, #24242a 50%, var(--color-surface) 70%) 0 0 / 200% 100%;
+  animation: dxShimmer 1.4s linear infinite;
+}
+
+/* Modal: backdrop fades, panel rises */
+.dx-modal-backdrop { animation: dxFade 0.2s ease-out both; }
+.dx-modal-panel { animation: dxRise 0.3s var(--ease-out-expo) both; }
+
+/* ---------- Controls ---------- */
+
+/* Primary call to action */
+.dx-cta {
+  background: linear-gradient(180deg, #dc1436, #a90d26);
+  color: #fff;
+  box-shadow: 0 10px 30px -8px rgba(200, 16, 46, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: transform 0.2s var(--ease-out-expo), box-shadow 0.2s, filter 0.2s;
+}
+.dx-cta:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 14px 36px -8px rgba(200, 16, 46, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.22); }
+.dx-cta:active { transform: scale(0.97); }
+
+/* Filter chips */
+.dx-chip {
+  flex-shrink: 0;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 24px;
-  padding: 0 9px 0 8px;
-  border-radius: 2px;
-  background: linear-gradient(105deg, rgba(210, 235, 242, 0.2), rgba(210, 235, 242, 0.06) 55%, rgba(210, 235, 242, 0.15));
-  border: 1px solid rgba(210, 235, 242, 0.3);
-  color: #dce9ee;
-  font-size: 11px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 13px;
   font-weight: 600;
-  white-space: nowrap;
+  color: var(--color-muted);
+  background: var(--color-surface);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s, border-color 0.2s;
 }
-.dx-slide-label::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  background: #c9112f;
-  border-radius: 62% 38% 55% 45% / 48% 60% 40% 52%;
+.dx-chip:hover { color: #fff; border-color: rgba(255, 255, 255, 0.22); }
+.dx-chip[aria-pressed="true"] { color: #fff; background: rgba(200, 16, 46, 0.18); border-color: rgba(200, 16, 46, 0.7); }
+
+/* Toasts */
+.dx-toaster {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.dx-toast {
+  padding: 10px 16px 10px 14px;
+  border-radius: 12px;
+  background: rgba(24, 24, 28, 0.94);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-left: 3px solid var(--color-blood);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  max-width: calc(100vw - 32px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  animation: dxRise 0.3s var(--ease-out-expo) both;
 }
 
-/* Tall condensed type for titles */
-.font-display,
-.dexter-container h2 {
-  font-family: var(--font-display), var(--font-inter), sans-serif;
-  font-weight: 800;
-  letter-spacing: 0.012em;
-}
-.dexter-container h2 { font-size: 1.85rem; line-height: 1.1; }
+/* ---------- Player (Artplayer skin) ---------- */
 
-:focus-visible {
-  outline: 2px solid #ff4b72;
-  outline-offset: 2px;
+@keyframes bloodBeat {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(200, 16, 46, 0.6)); }
+  50% { transform: scale(1.18); filter: drop-shadow(0 0 25px rgba(200, 16, 46, 1)); }
+}
+@keyframes bloodPulseWave {
+  0% { box-shadow: 0 0 0 0 rgba(200, 16, 46, 0.75); }
+  70% { box-shadow: 0 0 0 24px rgba(200, 16, 46, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(200, 16, 46, 0); }
 }
 
+/* Our own cover carries the play button and the spinner until playback starts */
+.cover-active .art-loading { display: none !important; }
+.art-video-player .art-state { display: none !important; }
+
+/* No thin progress line while the controls are hidden */
+.art-video-player.art-mini-progress-bar .art-bottom,
+.art-video-player:not(.art-control-show) .art-bottom {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Subtitles: large, bold, readable on any frame; they move up when the controls show */
+.art-video-player .art-subtitle {
+  font-size: clamp(20px, 2.5vw, 36px) !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  letter-spacing: 0.015em !important;
+  text-shadow:
+    0 2px 4px #000,
+    0 0 10px rgba(0, 0, 0, 0.95),
+    -1px -1px 0 #000,
+    1px -1px 0 #000,
+    -1px 1px 0 #000,
+    1px 1px 0 #000 !important;
+  padding: 0 5% !important;
+  bottom: 26px !important;
+  transition: bottom 0.25s ease !important;
+}
+.art-video-player.art-control-show .art-subtitle { bottom: calc(var(--art-control-height, 50px) + 20px) !important; }
+.art-video-player.art-fullscreen .art-subtitle,
+.art-video-player.art-fullscreen-web .art-subtitle {
+  font-size: clamp(28px, 3.2vw, 48px) !important;
+  bottom: 34px !important;
+}
+.art-video-player.art-fullscreen.art-control-show .art-subtitle,
+.art-video-player.art-fullscreen-web.art-control-show .art-subtitle { bottom: 75px !important; }
+
+video::cue {
+  font-size: 1.5em;
+  font-weight: 600;
+  line-height: 1.35;
+  background-color: rgba(0, 0, 0, 0.65);
+  color: #fff;
+}
+
+/* Subtitle menu on the control bar */
+.art-control-selector {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.art-control-selector .art-selector-list {
+  display: flex !important;
+  flex-direction: column !important;
+  position: absolute !important;
+  bottom: calc(var(--art-control-height, 46px) + 6px) !important;
+  right: -15px !important;
+  left: auto !important;
+  background: rgba(14, 14, 20, 0.96) !important;
+  backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.85) !important;
+  padding: 6px !important;
+  min-width: 175px !important;
+  z-index: 100 !important;
+  opacity: 0 !important;
+  transform: translateY(8px) scale(0.96) !important;
+  pointer-events: none !important;
+  transition: opacity 0.2s, transform 0.2s var(--ease-out-expo) !important;
+}
+/* Hover bridge to keep the menu open while the pointer travels to it */
+.art-control-selector .art-selector-list::after {
+  content: '' !important;
+  position: absolute !important;
+  bottom: -10px !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 10px !important;
+}
+.art-control-selector:hover .art-selector-list,
+.art-control-selector.art-selector-open .art-selector-list {
+  opacity: 1 !important;
+  transform: none !important;
+  pointer-events: auto !important;
+}
+.art-control-selector .art-selector-list .art-selector-item {
+  display: flex !important;
+  align-items: center !important;
+  padding: 8px 14px !important;
+  border-radius: 6px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: var(--color-soft) !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+}
+.art-control-selector .art-selector-list .art-selector-item:hover { background: rgba(200, 16, 46, 0.18) !important; color: #fff !important; }
+.art-control-selector .art-selector-list .art-selector-item.art-current {
+  background: rgba(200, 16, 46, 0.25) !important;
+  color: var(--color-blood-text) !important;
+  font-weight: 700 !important;
+  border-left: 3px solid var(--color-blood) !important;
+}
+
+/* The CC button on the control bar */
+.art-cc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s, border-color 0.2s;
+}
+.art-cc-btn[data-on="true"] { border-color: var(--color-blood); background: rgba(200, 16, 46, 0.25); color: var(--color-blood-text); }
+
+/* Keyboard-shortcut sheet and seek feedback drawn over the video */
+.dx-player-flash {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  pointer-events: none;
+  animation: dxFlash 0.6s ease-out both;
+}
+@keyframes dxFlash {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+  20% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;
@@ -243,98 +524,5 @@ html, body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-/* Blood Drop Glow Animation */
-@keyframes pulseBlood {
-  0%, 100% {
-    box-shadow: 0 0 15px rgba(229, 9, 56, 0.3), 0 0 30px rgba(229, 9, 56, 0.15);
-  }
-  50% {
-    box-shadow: 0 0 25px rgba(229, 9, 56, 0.55), 0 0 50px rgba(229, 9, 56, 0.3);
-  }
-}
-
-.blood-glow {
-  animation: pulseBlood 3s infinite ease-in-out;
-}
-
-/* Glassmorphism panel */
-.glass-panel {
-  background: rgba(18, 33, 42, 0.78);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.glass-panel:hover {
-  border-color: rgba(229, 9, 56, 0.25);
-}
-
-/* Blood slide badge */
-.blood-slide-badge {
-  position: relative;
-  border-left: 3px solid #e50938;
-}
-
-/* Dexter Player Animations */
-@keyframes bloodBeat {
-  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(229,9,56,0.6)); }
-  50% { transform: scale(1.18); filter: drop-shadow(0 0 25px rgba(229,9,56,1)); }
-}
-
-@keyframes bloodPulseWave {
-  0% { box-shadow: 0 0 0 0 rgba(229, 9, 56, 0.75); }
-  70% { box-shadow: 0 0 0 24px rgba(229, 9, 56, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(229, 9, 56, 0); }
-}
-
-.cover-active .art-loading {
-  display: none !important;
-}
-
-/* Completely remove Artplayer default white center play button */
-.art-video-player .art-state,
-.art-video-player .art-mask .art-state,
-.art-video-player.art-mask-show .art-state,
-.art-mask-show .art-state,
-.art-state {
-  display: none !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-  visibility: hidden !important;
-  width: 0 !important;
-  height: 0 !important;
-}
-
-/* Subtitles 1.5x larger, bold & readable */
-.art-video-player .art-subtitle,
-.art-subtitle {
-  font-size: clamp(24px, 2.5vw, 36px) !important;
-  font-weight: 600 !important;
-  line-height: 1.35 !important;
-  letter-spacing: 0.015em !important;
-  text-shadow: 
-    0 2px 4px rgba(0, 0, 0, 1),
-    0 0 10px rgba(0, 0, 0, 0.95),
-    -1px -1px 0 #000,
-    1px -1px 0 #000,
-    -1px 1px 0 #000,
-    1px 1px 0 #000 !important;
-  padding: 0 5% !important;
-  bottom: calc(var(--art-control-height, 50px) + 20px) !important;
-}
-
-.art-video-player.art-fullscreen .art-subtitle,
-.art-video-player.art-fullscreen-web .art-subtitle {
-  font-size: clamp(32px, 3.2vw, 48px) !important;
-  bottom: 75px !important;
-}
-
-video::cue {
-  font-size: 1.5em !important;
-  font-weight: 600 !important;
-  line-height: 1.35 !important;
-  background-color: rgba(0, 0, 0, 0.65) !important;
-  color: #ffffff !important;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9) !important;
+  .dx-reveal[data-reveal="hidden"] { opacity: 1; transform: none; }
 }

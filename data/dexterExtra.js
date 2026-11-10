@@ -1,5 +1,5 @@
 // data/dexterExtra.js
-// Dexter Lore, Harry's Code, Soundtracks & Franchise Timeline
+// Dexter lore: Harry's Code and the franchise list
 
 export const HARRYS_CODE = [
   {
@@ -37,44 +37,6 @@ export const HARRYS_CODE = [
     title: 'Никаких компроматов',
     original: 'Leave No Trace',
     description: 'Упаковывай всё в пластиковые мешки, уходи в море на катере «Слайс оф Лайф» (Slice of Life) и сбрасывай груз в Гольфстрим.'
-  }
-];
-
-export const SOUNDTRACKS = [
-  {
-    id: 1,
-    title: 'Dexter Main Title (Morning Routine)',
-    artist: 'Rolfe Kent',
-    duration: '1:41',
-    type: 'Интро сериала'
-  },
-  {
-    id: 2,
-    title: 'Blood Theme (Cello Theme)',
-    artist: 'Daniel Licht',
-    duration: '2:26',
-    type: 'Главная тема Декстера'
-  },
-  {
-    id: 3,
-    title: 'Tonight\'s the Night',
-    artist: 'Daniel Licht',
-    duration: '1:33',
-    type: 'Тёмный попутчик'
-  },
-  {
-    id: 4,
-    title: 'Astoria',
-    artist: 'Daniel Licht',
-    duration: '2:14',
-    type: 'Меланхолия Майами'
-  },
-  {
-    id: 5,
-    title: 'Hide Your Tears',
-    artist: 'Daniel Licht',
-    duration: '1:36',
-    type: 'Драматическая тема'
   }
 ];
 

@@ -9,7 +9,7 @@ export async function POST(request) {
     const body = await request.json();
     const { email, code } = body;
 
-    if (!email || !code) {
+    if (typeof email !== 'string' || typeof code !== 'string' || !email || !code) {
       return NextResponse.json({ error: 'Введите email и код подтверждения' }, { status: 400 });
     }
 

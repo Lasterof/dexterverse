@@ -8,7 +8,7 @@ export default function Error({ reset }) {
       <button
         type="button"
         onClick={() => reset()}
-        className="h-11 px-6 rounded-xl bg-[#e50938] hover:bg-[#ff1a4a] text-white text-sm font-bold cursor-pointer transition-colors"
+        className="h-11 px-6 rounded-xl bg-blood hover:bg-blood-bright text-white text-sm font-bold cursor-pointer transition-colors"
       >
         Обновить
       </button>
