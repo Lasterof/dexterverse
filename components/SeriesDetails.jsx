@@ -4,6 +4,7 @@ import React from 'react';
 import { Info } from 'lucide-react';
 import CastCarousel from '@/components/CastCarousel';
 import { img } from '@/lib/img';
+import { getAvailableVoices } from '@/lib/voices';
 
 const CREATORS = {
   dexter: 'Джеймс Манос мл., Клайд Филлипс',
@@ -21,9 +22,9 @@ const CHANNEL = {
 
 function Row({ label, children }) {
   return (
-    <div className="grid grid-cols-[120px_1fr] sm:grid-cols-[150px_1fr] gap-3 py-2.5 border-b border-white/[0.05] text-[13px]">
-      <span className="text-muted">{label}</span>
-      <span className="text-white font-medium min-w-0 break-words">{children}</span>
+    <div className="grid grid-cols-[120px_1fr] sm:grid-cols-[150px_1fr] gap-3 py-2.5 border-b border-white/[0.05] text-sm">
+      <dt className="text-muted">{label}</dt>
+      <dd className="text-white font-medium min-w-0 break-words">{children}</dd>
     </div>
   );
 }
@@ -32,19 +33,21 @@ function Row({ label, children }) {
 export default function SeriesDetails({ series, franchiseItem }) {
   if (!series) return null;
   const castNames = (series.cast || []).slice(0, 5).map((c) => c.name).join(', ');
+  // The same list the player offers for this series, so the two never disagree
+  const voices = getAvailableVoices(series.slug, 1).map((v) => v.name).join(', ');
 
   return (
-    <section className="w-full mb-12 kn-surface rounded-3xl p-4 sm:p-6 lg:p-8">
+    <section className="w-full mb-12 kn-surface rounded-3xl p-4 sm:p-6 lg:p-8" aria-labelledby="about-title">
       <div className="flex items-center gap-3 mb-6">
-        <span className="kn-section-icon"><Info className="w-4 h-4" /></span>
-        <h2 className="text-lg sm:text-xl font-bold text-white">О сериале</h2>
+        <span className="kn-section-icon" aria-hidden="true"><Info className="w-4 h-4" /></span>
+        <h2 id="about-title" className="text-white">О сериале</h2>
       </div>
 
       <div className="flex flex-col md:flex-row gap-6 lg:gap-10">
         <div className="hidden md:block w-[200px] lg:w-[230px] shrink-0">
           <div className="aspect-[2/3] rounded-2xl overflow-hidden border border-white/10 bg-surface-2">
             {series.posterPath && (
-              <img src={img(series.posterPath, 460)} alt={series.name} loading="lazy" className="w-full h-full object-cover" />
+              <img src={img(series.posterPath, 460)} alt={`Постер: ${series.name}`} width={460} height={690} loading="lazy" decoding="async" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} className="w-full h-full object-cover" />
             )}
           </div>
         </div>
@@ -55,29 +58,27 @@ export default function SeriesDetails({ series, franchiseItem }) {
 
           <div className="flex flex-wrap items-center gap-2 mt-4">
             {series.rating && (
-              <span className="flex items-center gap-1.5 bg-imdb text-black px-2 py-0.5 rounded-md text-xs font-black">
-                <span className="text-[10px]">IMDb</span>{series.rating}
+              <span className="flex items-center gap-1.5 bg-imdb text-black px-2 py-0.5 rounded-md text-xs font-black" title={`Рейтинг IMDb: ${series.rating} из 10`}>
+                <span className="text-[11px]">IMDb</span>{series.rating}
               </span>
             )}
-            <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-white/10 text-white">FULL HD 1080P</span>
             {(series.genres || []).map((g) => (
               <span key={g} className="px-2 py-0.5 rounded-md text-xs font-medium bg-white/[0.05] border border-white/[0.08] text-soft capitalize">{g}</span>
             ))}
           </div>
 
           <div className="mt-5 grid grid-cols-1 xl:grid-cols-2 gap-x-10">
-            <div>
+            <dl className="m-0">
               <Row label="Создатели">{CREATORS[series.slug] || CREATORS.dexter}</Row>
               <Row label="Канал">{CHANNEL[series.slug] || 'Showtime'}</Row>
               <Row label="Страна">США</Row>
               <Row label="Сезоны">{franchiseItem?.seasons} · {franchiseItem?.episodes}</Row>
-            </div>
-            <div>
+            </dl>
+            <dl className="m-0">
               <Row label="В главных ролях">{castNames || '—'}</Row>
-              <Row label="Озвучка">TVShows, HDRezka Studio, LostFilm, NovaFilm, Fox, оригинал</Row>
-              <Row label="Субтитры">Русские, английские</Row>
+              <Row label="Озвучка">{voices}</Row>
               <Row label="Статус">{franchiseItem?.status || series.status}</Row>
-            </div>
+            </dl>
           </div>
 
           <p className="mt-5 text-sm text-body leading-relaxed">{series.overview}</p>

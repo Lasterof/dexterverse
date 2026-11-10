@@ -256,7 +256,7 @@ export default function DexterNativePlayer({
       aspectRatio: false,
       settings,
       controls,
-      subtitle: { ...SUBTITLE_OPTIONS, url: firstSub?.url || '', name: firstSub?.label },
+      subtitle: firstSub ? { ...SUBTITLE_OPTIONS, url: firstSub.url, name: firstSub.label } : { ...SUBTITLE_OPTIONS, url: '' },
       icons: {
         state: '',
         loading: '<svg viewBox="0 0 24 24" fill="#c8102e" width="48" height="48" style="animation:bloodBeat 1.2s ease-in-out infinite"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>'
@@ -346,6 +346,10 @@ export default function DexterNativePlayer({
 
     art.on('ready', () => {
       art.subtitle.show = Boolean(firstSub);
+      // Artplayer labels its controls but builds them from <div>/<i>: without a role the label is ignored
+      for (const el of art.template.$player.querySelectorAll('.art-control[aria-label], .art-icon[aria-label]')) {
+        el.setAttribute('role', 'button');
+      }
       if (autoStartRef?.current) {
         autoStartRef.current = false;
         setIsPlaying(true);
@@ -523,7 +527,7 @@ export default function DexterNativePlayer({
   const showCover = !isPlaying && !loading && !failure && streamInfo;
 
   return (
-    <div className={`relative aspect-video w-full bg-ink-deep overflow-hidden select-none ${!isPlaying ? 'cover-active' : ''}`}>
+    <div className={`relative w-full h-full bg-ink-deep overflow-hidden select-none ${!isPlaying ? 'cover-active' : ''}`}>
       {loading && (
         <div role="status" className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-ink/95">
           <svg viewBox="0 0 24 24" fill="#c8102e" className="w-12 h-12 mb-3" style={{ animation: 'bloodBeat 1.2s ease-in-out infinite' }} aria-hidden="true">
@@ -575,8 +579,8 @@ export default function DexterNativePlayer({
           className="group absolute inset-0 z-[1000] overflow-hidden"
           style={{ backgroundImage: poster ? `url(${poster})` : 'none', backgroundSize: 'cover', backgroundPosition: 'center' }}
         >
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/65" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(200,16,46,0.14)_0%,rgba(0,0,0,0.8)_100%)]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/50" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(200,16,46,0.10)_0%,rgba(0,0,0,0.55)_100%)]" />
 
           <div className="absolute top-4 left-4 sm:top-6 sm:left-6 max-sm:hidden flex items-center gap-2 px-3 py-1.5 rounded-lg bg-black/70 border border-blood/30" aria-hidden="true">
             <span className="w-2 h-2 rounded-full bg-blood" />
@@ -587,7 +591,7 @@ export default function DexterNativePlayer({
           <button
             type="button"
             onClick={() => startPlay(false)}
-            aria-label={savedProgress ? `Продолжить: ${episodeLabel}, с ${formatTime(savedProgress.currentTime)}` : `Смотреть: ${episodeLabel}`}
+            data-cover={savedProgress ? 'resume' : 'play'}
             className="absolute inset-0 flex flex-col items-center justify-center p-4 max-sm:pt-6 max-sm:pb-2 text-center cursor-pointer"
           >
             <span
@@ -597,6 +601,7 @@ export default function DexterNativePlayer({
               <Play className="w-6 h-6 sm:w-11 sm:h-11 fill-white ml-1 sm:ml-1.5" aria-hidden="true" />
             </span>
             <span className="block text-[15px] leading-tight sm:text-2xl font-black text-white drop-shadow-md">
+              <span className="sr-only">{savedProgress ? 'Продолжить' : 'Смотреть'}: {title}, </span>
               {season} сезон, {episode} серия{episodeName ? <span className="max-sm:hidden"> · {episodeName}</span> : null}
             </span>
             {voiceInfo && (
@@ -628,7 +633,8 @@ export default function DexterNativePlayer({
         </div>
       )}
 
-      <div ref={containerRef} className="w-full h-full" />
+      {/* Hidden from the keyboard and screen readers while something covers it */}
+      <div ref={containerRef} className="w-full h-full" inert={!isPlaying || Boolean(failure)} />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Play, RotateCw, Film, ChevronLeft, ChevronRight, Maximize2, Volume2, Clock, Keyboard } from 'lucide-react';
 import { track } from '@/lib/track';
 import { qualityLabel } from '@/lib/playerHelpers';
+import { img } from '@/lib/img';
 import { getPlayerServers } from '@/lib/player';
 import DexterNativePlayer from '@/components/DexterNativePlayer';
 import PlayerControls, { DEXTER_VOICES } from '@/components/PlayerControls';
@@ -231,10 +232,9 @@ export default function PlayerSection({
     <section
       id="player"
       className={`scroll-mt-28 w-full mb-12 max-sm:-order-1 ${
-        theatreMode ? 'fixed inset-0 z-[60] bg-black/95 p-3 sm:p-8 overflow-y-auto' : 'relative max-sm:-mx-[14px] max-sm:w-auto'
+        theatreMode ? 'fixed inset-0 z-[60] bg-black/95 p-3 sm:p-8 overflow-y-auto' : 'relative max-sm:-mx-[var(--page-edge)] max-sm:w-auto'
       }`}
     >
-      {/* Phones: the video goes first so it fits on the first screen */}
       <div className={`${theatreMode ? 'max-w-6xl mx-auto' : 'w-full'} kn-surface rounded-3xl max-sm:rounded-none max-sm:border-x-0 relative z-20 flex flex-col`}>
 
         {/* Header: what is playing + servers */}
@@ -268,7 +268,7 @@ export default function PlayerSection({
                       isCurrent ? 'bg-blood text-white shadow-md shadow-blood/30' : 'text-muted hover:text-white'
                     }`}
                   >
-                    {label.short} <span className={isCurrent ? 'text-white/70' : 'text-dim'}>• {label.tag}</span>
+                    {label.short} <span className={isCurrent ? 'text-white/95 font-medium' : 'text-muted'}>• {label.tag}</span>
                   </button>
                 );
               })}
@@ -305,8 +305,8 @@ export default function PlayerSection({
           />
         </div>
 
-        {/* Video */}
-        <div className="relative isolate z-0 aspect-video w-full bg-black max-sm:-order-1">
+        {/* Video. First in the card on every screen, and never taller than the window: the controls stay in view. */}
+        <div className={`relative isolate z-0 -order-1 w-full bg-black overflow-hidden sm:rounded-t-3xl aspect-video ${theatreMode ? 'max-h-[calc(100dvh-13rem)]' : 'lg:max-h-[calc(100dvh-var(--header-h)-11.5rem)] lg:min-h-[360px]'}`}>
           {showTrailer && trailerUrl ? (
             <iframe
               src={trailerUrl}
@@ -352,7 +352,7 @@ export default function PlayerSection({
               episodeName={episodeName}
               seasons={seasons}
               voice={selectedVoice}
-              poster={poster}
+              poster={img(poster, 1280)}
               onVoiceChange={handleVoiceChange}
               onPlay={reportPlay}
               onQuality={setVideoHeight}
@@ -384,7 +384,7 @@ export default function PlayerSection({
                 : !currentEpStatus.isReleased
                   ? <span className="text-amber-400/90 font-medium">Серия выйдет {currentEpStatus.fullReleaseDate}</span>
                   : activeServer === 'dexter_clean'
-                    ? <>Озвучка: <b className="text-soft">{currentVoiceObj.name}</b> · субтитры — кнопка CC в плеере</>
+                    ? <>Озвучка: <b className="text-soft">{currentVoiceObj.name}</b></>
                     : currentServerObj.desc}
             </span>
           </div>

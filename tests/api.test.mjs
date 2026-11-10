@@ -20,12 +20,14 @@ function verifiedUser(email) {
   return user;
 }
 
-const post = (url, body, cookie) => fetch(BASE + url, {
+const post = (url, body, cookie, headers = {}) => fetch(BASE + url, {
   method: 'POST',
-  headers: { 'Content-Type': 'application/json', ...(cookie ? { cookie } : {}) },
+  headers: { 'Content-Type': 'application/json', ...(cookie ? { cookie } : {}), ...headers },
   body: JSON.stringify(body)
 });
-const login = (email, password = 'correct horse') => post('/api/auth/login', { email, password });
+// Each login comes from its own address: the per-IP limit (20 per 15 minutes) is for one visitor, not for the whole suite.
+let lastIp = 0;
+const login = (email, password = 'correct horse') => post('/api/auth/login', { email, password }, null, { 'x-real-ip': `10.1.0.${++lastIp}` });
 const cookieOf = (res) => res.headers.getSetCookie().find((c) => c.startsWith('dexterverse_session=')).split(';')[0];
 
 before(async () => {

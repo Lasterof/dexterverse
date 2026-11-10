@@ -20,7 +20,7 @@ function releasedCount(slug) {
 }
 
 const row = 'flex items-center gap-2 p-3 rounded-xl bg-surface border border-white/[0.07]';
-const rowLink = 'min-w-0 flex-1 text-white hover:text-blood-text hover:no-underline';
+const rowLink = 'min-w-0 flex-1 !text-white hover:!text-blood-text !no-underline';
 const iconBtn = 'shrink-0 w-10 h-10 grid place-items-center rounded-full text-muted hover:text-white hover:bg-white/[0.08] cursor-pointer transition-colors';
 
 export default function ProfileView() {

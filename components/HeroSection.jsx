@@ -87,7 +87,7 @@ export default function HeroSection({ series, franchiseItem, onWatchClick, onTra
             <span>{seasonsLabel(series.numberOfSeasons || 1)}</span>
             {genres.length > 0 && (
               <>
-                <span className="text-white/30" aria-hidden="true">•</span>
+                <span className="text-white/30 max-sm:hidden" aria-hidden="true">•</span>
                 <span className="capitalize">{genres.join(', ')}</span>
               </>
             )}

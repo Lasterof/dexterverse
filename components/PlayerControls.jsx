@@ -320,7 +320,7 @@ function VoicePicker({ seriesSlug, selectedSeason, selectedVoice, onSelect, disa
           <span className="block text-[13px] font-semibold text-white truncate leading-tight">{current.name}</span>
           <span className="block text-[11px] text-muted truncate leading-tight">{current.kind}</span>
         </span>
-        <span className="hidden sm:inline lg:hidden xl:inline text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/[0.08] text-soft shrink-0">{current.badge}</span>
+        {current.badge && <span className="hidden sm:inline lg:hidden xl:inline text-[11px] font-bold px-1.5 py-0.5 rounded bg-white/[0.08] text-soft shrink-0">{current.badge}</span>}
         <ChevronDown className={`w-4 h-4 text-muted shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
@@ -349,9 +349,11 @@ function VoicePicker({ seriesSlug, selectedSeason, selectedVoice, onSelect, disa
                       <span className={`block text-[13px] font-semibold truncate ${active ? 'text-white' : 'text-soft'}`}>{v.name}</span>
                       <span className="block text-[11px] text-muted truncate">{v.note}</span>
                     </span>
-                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${active ? 'bg-blood text-white' : 'bg-white/[0.06] text-muted'}`}>
-                      {v.badge}
-                    </span>
+                    {v.badge && (
+                      <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded shrink-0 ${active ? 'bg-blood text-white' : 'bg-white/[0.06] text-muted'}`}>
+                        {v.badge}
+                      </span>
+                    )}
                   </button>
                 );
               })}

@@ -286,7 +286,7 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
           seasons={currentSeries.seasons || {}}
           trailerKey={currentSeries.trailerKey}
           trailerSignal={trailerSignal}
-          poster={currentSeries.backdropPath || currentSeries.posterPath}
+          poster={currentEpisode?.still_path || currentSeries.backdropPath || currentSeries.posterPath}
         />
 
         {upNextRef && upNext && (
