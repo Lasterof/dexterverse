@@ -45,7 +45,7 @@ export default function Header({
               <img src="/dexter-avatar-64.webp" alt="" width={36} height={36} className="w-full h-full object-cover" />
             </div>
             <Logo className="h-[34px] min-[400px]:h-[40px] sm:h-[50px]" />
-            <span className="dx-slide-label hidden sm:inline-flex">без рекламы</span>
+            <span className="dx-slide-label hidden sm:inline-flex xl:max-2xl:hidden">без рекламы</span>
           </a>
 
           <nav aria-label="Сериалы" className="hidden xl:flex items-center gap-7">

@@ -213,7 +213,12 @@ html, body {
   to { opacity: 0.9; transform: scale(1); }
 }
 @media (max-width: 767px) {
-  .dx-room { background-size: 30vw 100%, 30vw 100%; opacity: 0.75; }
+  /* Narrow strips on phones: a quarter-size file is enough */
+  .dx-room {
+    background-image: url(/room/plastic-left-sm.webp), url(/room/plastic-right-sm.webp);
+    background-size: 30vw 100%, 30vw 100%;
+    opacity: 0.75;
+  }
   .dx-room::after { background-size: 36vw 100%, 36vw 100%; }
 }
 

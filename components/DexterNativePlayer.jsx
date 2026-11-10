@@ -41,6 +41,15 @@ function loadScript(src) {
   return loaded.get(src);
 }
 
+/** Resolves once the page has loaded and the browser has a spare moment (at most ~1.5 s after load). */
+function pageSettled() {
+  return new Promise((resolve) => {
+    const idle = () => (window.requestIdleCallback ? window.requestIdleCallback(() => resolve(), { timeout: 1500 }) : setTimeout(resolve, 200));
+    if (document.readyState === 'complete') idle();
+    else window.addEventListener('load', idle, { once: true });
+  });
+}
+
 const ccButton = (on) => `<span class="art-cc-btn" data-on="${on}">CC</span>`;
 
 export default function DexterNativePlayer({
@@ -99,8 +108,9 @@ export default function DexterNativePlayer({
           if (alive) setLoading(false);
           return;
         }
-        if (!window.Hls) await loadScript('/vendor/hls.min.js');
-        if (!window.Artplayer) await loadScript('/vendor/artplayer.js?v=2'); // bump v after editing the vendored file: it is cached 4h by browsers/Cloudflare
+        // The player is not needed to paint the page: let the first render finish before fetching it
+        await pageSettled();
+        if (!alive) return;
 
         const res = await fetch(
           `/api/stream?imdb=${encodeURIComponent(imdbId)}&series=${encodeURIComponent(seriesSlug)}&season=${season}&episode=${episode}&voice=${encodeURIComponent(voice)}`
@@ -108,6 +118,15 @@ export default function DexterNativePlayer({
         status = res.status;
         const data = await res.json();
         if (!data.success || !(data.hls || data.mp4)) throw new Error(data.error || 'no stream');
+
+        // hls.js is the heavy one (190 KB): fetch it only for an HLS stream
+        // hls.js wherever Media Source Extensions exist — also in browsers that can play HLS themselves:
+        // only hls.js lets us switch the audio track (voice) and the quality. Without MSE the browser plays it natively.
+        const needsHls = !data.mp4 && data.hls && Boolean(window.MediaSource || window.ManagedMediaSource);
+        await Promise.all([
+          window.Artplayer ? null : loadScript('/vendor/artplayer.js?v=2'), // bump v after editing the vendored file: it is cached 4h by browsers/Cloudflare
+          needsHls && !window.Hls ? loadScript('/vendor/hls.min.js?v=2') : null
+        ]);
         if (!alive) return;
 
         setStreamInfo(data);
@@ -116,7 +135,8 @@ export default function DexterNativePlayer({
       } catch (err) {
         if (!alive) return;
         console.warn('Stream lookup failed:', err);
-        setFailure(describeFailure({ status, offline: navigator.onLine === false }));
+        const scriptFailed = String(err?.message || '').startsWith('script ');
+        setFailure(describeFailure({ kind: scriptFailed ? 'setup' : undefined, status: scriptFailed ? undefined : status, offline: navigator.onLine === false }));
         setLoading(false);
       }
     })();
@@ -342,7 +362,7 @@ export default function DexterNativePlayer({
 
     const reportQuality = () => cb.current.onQuality?.(art.video.videoHeight || 0);
     art.on('video:loadedmetadata', reportQuality);
-    art.on('video:resize', reportQuality);
+    art.video.addEventListener('resize', reportQuality); // fires when the rendition changes; not among the events Artplayer relays
 
     art.on('ready', () => {
       art.subtitle.show = Boolean(firstSub);
@@ -363,7 +383,10 @@ export default function DexterNativePlayer({
     art.on('video:canplay', () => {
       if (resumed) return;
       resumed = true;
-      if (!startOverRef.current && resumeAt && resumeAt.currentTime > 10 && !resumeAt.isCompleted) {
+      // Not past the end: another cut of the episode can be shorter, and a seek there would
+      // "finish" it and start the next-episode countdown before the viewer pressed play.
+      const fits = !art.duration || resumeAt?.currentTime < art.duration - 5;
+      if (!startOverRef.current && resumeAt && resumeAt.currentTime > 10 && !resumeAt.isCompleted && fits) {
         art.currentTime = resumeAt.currentTime;
         art.notice.show = `Продолжаем с ${formatTime(resumeAt.currentTime)}`;
       }
@@ -385,6 +408,7 @@ export default function DexterNativePlayer({
 
     // "Next episode in 10…" — a player layer, not React UI: it has to stay visible in fullscreen
     let nextTimer = null;
+    let started = false;
     const stopNextCountdown = () => {
       clearInterval(nextTimer);
       nextTimer = null;
@@ -396,6 +420,7 @@ export default function DexterNativePlayer({
     };
 
     art.on('video:ended', () => {
+      if (!started) return; // a browser may report "ended" for a seek on a broken file; only a watched episode counts
       save(art.duration);
       if (!next || !cb.current.onAutoNext || getPlayerPrefs().autoNext === false) return;
       let left = 10;
@@ -426,6 +451,7 @@ export default function DexterNativePlayer({
     });
 
     art.on('play', () => {
+      started = true;
       stopNextCountdown(); // the viewer restarted or rewound the episode
       setIsPlaying(true);
       cb.current.onPlay?.();
