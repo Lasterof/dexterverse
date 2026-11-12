@@ -20,6 +20,10 @@ export default function robots() {
         allow: '/',
         disallow: ['/api/', '/admin'],
       },
+      {
+        userAgent: 'Googlebot-Image',
+        allow: '/',
+      },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
     host: baseUrl,
