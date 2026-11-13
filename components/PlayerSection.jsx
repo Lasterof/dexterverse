@@ -8,7 +8,8 @@ import { img } from '@/lib/img';
 import { getPlayerServers } from '@/lib/player';
 import DexterNativePlayer from '@/components/DexterNativePlayer';
 import PlayerControls, { DEXTER_VOICES } from '@/components/PlayerControls';
-import { getAvailableVoices, isSeasonReleased, getDefaultVoice, getEpisodeStatus } from '@/lib/voices';
+import { getAvailableVoices, isSeasonReleased, getDefaultVoice, getEpisodeStatus, setLiveReleasedThrough } from '@/lib/voices';
+import { useEpisodeSchedule } from '@/lib/useSchedule';
 import { getLastSeriesState, saveSeriesState } from '@/lib/watchHistory';
 
 const PLAYER_KEYS = [
@@ -58,6 +59,7 @@ export default function PlayerSection({
     }
     return getDefaultVoice(seriesSlug, selectedSeason);
   });
+  useEpisodeSchedule();
   const [uploadedVoices, setUploadedVoices] = useState(null);
   // shortcut: Original Sin and Dexter seasons 2-8 are not uploaded to our server yet, so they open on the mirror; edit this line as seasons get uploaded.
   const defaultServer = seriesSlug === 'original-sin' || (seriesSlug === 'dexter' && selectedSeason > 1) ? 'dexter_mirror' : 'dexter_clean';
@@ -131,15 +133,20 @@ export default function PlayerSection({
       try {
         const res = await fetch(`/api/stream?action=voices&series=${encodeURIComponent(seriesSlug)}&season=${selectedSeason}`);
         const data = await res.json();
-        if (active && data.success && Array.isArray(data.voices) && data.voices.length > 0) {
-          setUploadedVoices(data.voices);
-          // If current voice is not among uploaded voices, check saved voice or fallback
-          if (!data.voices.includes(selectedVoice)) {
-            const saved = getLastSeriesState(seriesSlug);
-            if (saved?.voice && data.voices.includes(saved.voice)) {
-              setSelectedVoice(saved.voice);
-            } else {
-              setSelectedVoice(data.voices[0]);
+        if (active && data.success) {
+          if (typeof data.releasedThrough === 'number') {
+            setLiveReleasedThrough(seriesSlug, selectedSeason, data.releasedThrough);
+          }
+          if (Array.isArray(data.voices) && data.voices.length > 0) {
+            setUploadedVoices(data.voices);
+            // If current voice is not among uploaded voices, check saved voice or fallback
+            if (!data.voices.includes(selectedVoice)) {
+              const saved = getLastSeriesState(seriesSlug);
+              if (saved?.voice && data.voices.includes(saved.voice)) {
+                setSelectedVoice(saved.voice);
+              } else {
+                setSelectedVoice(data.voices[0]);
+              }
             }
           }
         }

@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { RotateCw, AlertCircle, Play, Volume2, Server, RotateCcw } from 'lucide-react';
 import { getEpisodeProgress, saveEpisodeProgress, formatTime } from '@/lib/watchHistory';
 import { ALL_VOICES, getEpisodeStatus, nextEpisode } from '@/lib/voices';
+import { useEpisodeSchedule } from '@/lib/useSchedule';
 import { getPlayerPrefs, setPlayerPref } from '@/lib/playerPrefs';
 import {
   PLAYER_I18N_RU,
@@ -78,6 +79,7 @@ export default function DexterNativePlayer({
   const cb = useRef({});
   useEffect(() => { cb.current = { onVoiceChange, onPlay, onAutoNext, onPrevEpisode, onQuality }; });
 
+  useEpisodeSchedule();
   const [retryCount, setRetryCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [isPlaying, setIsPlaying] = useState(false);

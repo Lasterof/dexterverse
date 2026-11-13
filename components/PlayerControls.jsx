@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Mic, ChevronDown, Check, Clock, Lock } from 'lucide-react';
 import { img } from '@/lib/img';
 import { ALL_VOICES, getAvailableVoices, isSeasonReleased, getEpisodeStatus, RELEASE_SCHEDULE } from '@/lib/voices';
+import { useEpisodeSchedule } from '@/lib/useSchedule';
 
 export const DEXTER_VOICES = Object.values(ALL_VOICES);
 
@@ -80,6 +81,7 @@ function SeasonPicker({ totalSeasons, selectedSeason, onSelect, seriesSlug }) {
 
 // ---------------- Episode ----------------
 function EpisodePicker({ episodes, totalEpisodes, selectedSeason, selectedEpisode, onSelect, seriesSlug }) {
+  useEpisodeSchedule();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   const listRef = useRef(null);

@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
-import { getEpisodeStatus } from '@/lib/voices';
+import { getEpisodeStatus, RELEASE_SCHEDULE } from '@/lib/voices';
 import { episodePath, findEpisode } from '@/lib/seo';
 import { SITE_URL } from '@/lib/site';
 import { rateLimit, getClientIp } from '@/lib/rateLimit';
@@ -26,6 +26,29 @@ function readJsonCached(file) {
   const data = JSON.parse(fs.readFileSync(file, 'utf8'));
   jsonCache.set(file, { mtimeMs: stat.mtimeMs, size: stat.size, data });
   return data;
+}
+
+function getLiveReleasedThrough(series, season) {
+  let maxEp = 0;
+  try {
+    for (const p of TG_STREAM_FILES) {
+      const tgData = readJsonCached(p);
+      const seasonData = tgData?.[series]?.[String(season)];
+      if (seasonData) {
+        for (const [eStr, epObj] of Object.entries(seasonData)) {
+          if (epObj && typeof epObj === 'object') {
+            const hasVideo = Object.keys(epObj).some((k) => k !== 'subtitles');
+            if (hasVideo) {
+              const eNum = Number(eStr);
+              if (eNum > maxEp) maxEp = eNum;
+            }
+          }
+        }
+      }
+    }
+  } catch {}
+  const plan = RELEASE_SCHEDULE[series]?.[Number(season)];
+  return Math.max(plan?.releasedThrough || 0, maxEp);
 }
 
 const bad = (error, status = 400) => NextResponse.json({ success: false, error }, { status });
@@ -52,6 +75,20 @@ export async function GET(request) {
 
     if (!rateLimit(`stream:${getClientIp(request)}`, 120, 60_000)) return bad('Too many requests', 429);
 
+    // Action: return live schedule for all ongoing series/seasons
+    if (action === 'schedule') {
+      const schedule = {};
+      for (const [sSlug, sData] of Object.entries(RELEASE_SCHEDULE)) {
+        schedule[sSlug] = {};
+        for (const seasonStr of Object.keys(sData)) {
+          schedule[sSlug][seasonStr] = {
+            releasedThrough: getLiveReleasedThrough(sSlug, seasonStr)
+          };
+        }
+      }
+      return NextResponse.json({ success: true, schedule });
+    }
+
     // Resurrection episodes a viewer can really open: uploaded and past the release gate.
     // The admin bot polls this, so it follows the site's current code without a restart.
     if (action === 'released') {
@@ -60,7 +97,7 @@ export async function GET(request) {
       const seasons = file ? readJsonCached(file)?.[slug] || {} : {};
       const episodes = Object.entries(seasons).flatMap(([s, eps]) =>
         Object.entries(eps || {})
-          .filter(([e, data]) => Object.keys(data || {}).some((k) => k !== 'subtitles') && getEpisodeStatus(slug, Number(s), Number(e)).isReleased)
+          .filter(([e, data]) => Object.keys(data || {}).some((k) => k !== 'subtitles') && getEpisodeStatus(slug, Number(s), Number(e), getLiveReleasedThrough(slug, s)).isReleased)
           .map(([e]) => ({
             id: `${s}x${e}`,
             season: Number(s),
@@ -95,12 +132,14 @@ export async function GET(request) {
         success: true,
         series,
         season,
-        voices: Array.from(voicesSet)
+        voices: Array.from(voicesSet),
+        releasedThrough: getLiveReleasedThrough(series, season)
       });
     }
 
     if (!findEpisode(series, season, episode)) return bad('Episode not found', 404);
-    if (!getEpisodeStatus(series, season, episode).isReleased) return bad('Episode is not released yet', 404);
+    const liveThrough = getLiveReleasedThrough(series, season);
+    if (!getEpisodeStatus(series, season, episode, liveThrough).isReleased) return bad('Episode is not released yet', 404);
 
     // 1. Check Telegram Streams (TG-Streamer) first
     try {

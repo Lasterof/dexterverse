@@ -20,7 +20,7 @@ import EpisodeHeader, { EpisodeBreadcrumbs } from '@/components/EpisodeHeader';
 import { img } from '@/lib/img';
 import { pathForSeries, seriesTitle, episodePath, episodeTitle } from '@/lib/seo';
 import { getLastSeriesState, saveSeriesState } from '@/lib/watchHistory';
-import { nextEpisode } from '@/lib/voices';
+import { nextEpisode, updateReleaseSchedule } from '@/lib/voices';
 import { track } from '@/lib/track';
 
 // Opened by a few visitors: its code is fetched on first use
@@ -50,6 +50,17 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
   const [selectedEpisode, setSelectedEpisode] = useState(initialEpisode || 1);
   const [isCodeOpen, setIsCodeOpen] = useState(false);
   const [trailerSignal, setTrailerSignal] = useState(0);
+
+  useEffect(() => {
+    fetch('/api/stream?action=schedule')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.success && data?.schedule) {
+          updateReleaseSchedule(data.schedule);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (episodeMode) {

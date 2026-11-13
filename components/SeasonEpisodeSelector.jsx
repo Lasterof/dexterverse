@@ -7,6 +7,7 @@ import { setEpisodeWatched } from '@/lib/watchHistory';
 import { toggleFavorite, favKey } from '@/lib/favorites';
 import { useProgressMap, useFavoriteEpisodes } from '@/lib/useStored';
 import { getEpisodeStatus, RELEASE_SCHEDULE } from '@/lib/voices';
+import { useEpisodeSchedule } from '@/lib/useSchedule';
 import { episodePath, isPlainClick } from '@/lib/seo';
 import { toast } from '@/components/Toaster';
 import EpisodeCard, { EpisodeThumb } from '@/components/EpisodeCard';
@@ -24,6 +25,7 @@ export default function SeasonEpisodeSelector({
   backdropFallback = '',
   allSeries = {}
 }) {
+  useEpisodeSchedule();
   const progressMap = useProgressMap();
   const favorites = useFavoriteEpisodes();
   const [query, setQuery] = useState('');

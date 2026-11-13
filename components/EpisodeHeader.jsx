@@ -7,6 +7,7 @@ import { toggleFavorite, favKey } from '@/lib/favorites';
 import { setEpisodeWatched } from '@/lib/watchHistory';
 import { useFavoriteEpisodes, useProgressMap } from '@/lib/useStored';
 import { formatReleaseDate, getEpisodeStatus } from '@/lib/voices';
+import { useEpisodeSchedule } from '@/lib/useSchedule';
 import { toast } from '@/components/Toaster';
 
 const action = 'h-11 px-4 rounded-xl border text-[13px] font-semibold flex items-center gap-2 cursor-pointer transition-colors';
@@ -33,6 +34,7 @@ export function EpisodeBreadcrumbs({ series, seriesSlug, season, episode, onSele
 
 /** Title, facts and actions of the episode on its own page, right under the player. */
 export default function EpisodeHeader({ series, seriesSlug, season, episode, data }) {
+  useEpisodeSchedule();
   const favorite = useFavoriteEpisodes().includes(favKey(seriesSlug, season, episode));
   const watched = Boolean(useProgressMap()[`${seriesSlug}_s${season}_e${episode}`]?.isCompleted);
   const aired = data?.air_date ? formatReleaseDate(data.air_date).full : '';
