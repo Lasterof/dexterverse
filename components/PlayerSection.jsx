@@ -27,7 +27,8 @@ const PLAYER_KEYS = [
 const SERVER_LABELS = {
   dexter_clean: { short: 'Сервер 1', tag: 'Наш плеер' },
   dexter_mirror: { short: 'Сервер 2', tag: 'Зеркало' },
-  kodik: { short: 'Сервер 3', tag: 'Озвучки' }
+  hdrezka: { short: 'Сервер 3', tag: 'HDRezka' },
+  kodik: { short: 'Сервер 3', tag: 'HDRezka' }
 };
 
 export default function PlayerSection({
