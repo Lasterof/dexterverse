@@ -82,17 +82,23 @@ export async function GET(request) {
 
     let html = await cinemarRes.text();
 
-    // 1. Add base href
+    // 1. Remove Cloudflare Rocket Loader attributes & telemetry scripts
+    html = html.replace(/\stype="[a-f0-9]+-text\/javascript"/gi, '');
+    html = html.replace(/<script[^>]*rocket-loader\.min\.js[^>]*><\/script>/gi, '');
+    html = html.replace(/<script[^>]*temptcdn\.com[^>]*><\/script>/gi, '');
+    html = html.replace(/<a\s+href="https:\/\/cinemar\.cc\/cdn-cgi\/content[^>]*><\/a>/gi, '');
+
+    // 2. Add base href
     if (!html.includes('<base')) {
       html = html.replace('<head>', '<head><base href="https://cinemar.cc/">');
     }
 
-    // 2. Rewrite relative URLs
+    // 3. Rewrite relative URLs
     html = html.replace(/href="\/assets\//g, 'href="https://cinemar.cc/assets/');
     html = html.replace(/src="\/assets\//g, 'src="https://cinemar.cc/assets/');
     html = html.replace(/src="\/cdn-cgi\//g, 'src="https://cinemar.cc/cdn-cgi/');
 
-    // 3. Strip ads from Cinemar config
+    // 4. Strip ads from Cinemar config while keeping valid vastConfig object so script does not crash on resetTime
     let cuid = '';
     const cinemarMatch = html.match(/Cinemar\(([\s\S]*?)\)\s*<\/script>/);
     if (cinemarMatch) {
@@ -102,7 +108,7 @@ export async function GET(request) {
         config.preroll = [];
         config.midroll = [];
         config.dp_vast = false;
-        config.vastConfig = null;
+        config.vastConfig = { resetTime: 18000, prerollCount: 0, midrollCount: 0 };
         config.dp = null;
         html = html.replace(cinemarMatch[0], `Cinemar(${JSON.stringify(config)})</script>`);
       } catch (e) {
