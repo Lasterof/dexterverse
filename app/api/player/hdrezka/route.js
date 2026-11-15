@@ -88,17 +88,16 @@ export async function GET(request) {
     html = html.replace(/<script[^>]*temptcdn\.com[^>]*><\/script>/gi, '');
     html = html.replace(/<a\s+href="https:\/\/cinemar\.cc\/cdn-cgi\/content[^>]*><\/a>/gi, '');
 
-    // 2. Add base href
-    if (!html.includes('<base')) {
-      html = html.replace('<head>', '<head><base href="https://cinemar.cc/">');
-    }
-
-    // 3. Rewrite relative URLs
+    // 2. Do NOT add <base href>, make sure all relative asset links point to cinemar.cc
+    // This allows /api/playlist/load to route to our own domain (/api/playlist/load) without CORS issues!
+    html = html.replace(/<base[^>]*>/gi, '');
     html = html.replace(/href="\/assets\//g, 'href="https://cinemar.cc/assets/');
     html = html.replace(/src="\/assets\//g, 'src="https://cinemar.cc/assets/');
+    html = html.replace(/src="\/flags\//g, 'src="https://cinemar.cc/flags/');
+    html = html.replace(/src="\/static\//g, 'src="https://cinemar.cc/static/');
     html = html.replace(/src="\/cdn-cgi\//g, 'src="https://cinemar.cc/cdn-cgi/');
 
-    // 4. Strip ads from Cinemar config while keeping valid vastConfig object so script does not crash on resetTime
+    // 3. Strip ads from Cinemar config while keeping valid vastConfig object so script does not crash on resetTime
     let cuid = '';
     const cinemarMatch = html.match(/Cinemar\(([\s\S]*?)\)\s*<\/script>/);
     if (cinemarMatch) {
@@ -152,7 +151,7 @@ export async function GET(request) {
       status: 200,
       headers: {
         'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': 'public, max-age=300, s-maxage=1800'
+        'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate'
       }
     });
   } catch (error) {
