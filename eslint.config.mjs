@@ -3,8 +3,9 @@ import nextVitals from 'eslint-config-next/core-web-vitals';
 
 export default defineConfig([
   ...nextVitals,
-  globalIgnores(['.next/**', 'public/vendor/**', 'dexter-website-audit/**', 'data/**', 'tests/fixtures/**', 'scripts/**']),
+  globalIgnores(['.next/**', 'public/vendor/**', 'dexter-website-audit/**', 'data/**', 'tests/fixtures/**', 'scripts/**', 'scratch/**']),
   {
+    plugins: nextVitals[0].plugins,
     rules: {
       // Posters and stills come from an image CDN that already resizes and converts them (lib/img.js);
       // next/image would proxy them through this server a second time.

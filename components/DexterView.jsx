@@ -15,6 +15,7 @@ import Reveal from '@/components/Reveal';
 import WatchOrder from '@/components/WatchOrder';
 import { FRANCHISE_INFO } from '@/data/dexterExtra';
 import dexterData from '@/data/dexterSeries.json';
+import { applyRatingsToDexterData } from '@/lib/ratingsHelper';
 import UpNextCard from '@/components/UpNextCard';
 import EpisodeHeader, { EpisodeBreadcrumbs } from '@/components/EpisodeHeader';
 import { img } from '@/lib/img';
@@ -50,6 +51,34 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
   const [selectedEpisode, setSelectedEpisode] = useState(initialEpisode || 1);
   const [isCodeOpen, setIsCodeOpen] = useState(false);
   const [trailerSignal, setTrailerSignal] = useState(0);
+  const [seriesData, setSeriesData] = useState(dexterData);
+
+  useEffect(() => {
+    let mounted = true;
+    const fetchRatings = async () => {
+      try {
+        const res = await fetch('/api/ratings');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (mounted && data?.success && data?.ratings) {
+          setSeriesData((prev) => applyRatingsToDexterData(prev, data.ratings));
+        }
+      } catch {}
+    };
+
+    fetchRatings();
+    const interval = setInterval(fetchRatings, 3 * 60 * 1000);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') fetchRatings();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      mounted = false;
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
 
   useEffect(() => {
     fetch('/api/stream?action=schedule')
@@ -121,11 +150,11 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
     } catch {}
   }, []);
 
-  const currentSeries = dexterData[currentSlug] || dexterData['dexter'];
+  const currentSeries = seriesData[currentSlug] || seriesData['dexter'] || dexterData['dexter'];
 
   // Handle switching franchise series
   const handleSelectSeries = (slug) => {
-    if (!dexterData[slug]) return;
+    if (!seriesData[slug] && !dexterData[slug]) return;
     setCurrentSlug(slug);
 
     const saved = getLastSeriesState(slug);
@@ -186,7 +215,7 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
   const handleSelectEpisode = (seasonNum, episodeNum, slugOverride) => {
     // When the series was switched in the same tick, currentSlug in this closure is still the old one.
     const slug = slugOverride || currentSlug;
-    const seriesName = (dexterData[slug] || currentSeries).name;
+    const seriesName = (seriesData[slug] || currentSeries).name;
     setSelectedSeason(seasonNum);
     setSelectedEpisode(episodeNum);
     saveSeriesState(slug, { season: seasonNum, episode: episodeNum });
@@ -238,7 +267,7 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
   const discoveryRows = (
     <>
           <ContinueWatchingRow
-            allSeries={dexterData}
+            allSeries={seriesData}
             currentSlug={currentSlug}
             onOpen={(slug, seasonNum, episodeNum) => {
               if (slug !== currentSlug) handleSelectSeries(slug);
@@ -247,7 +276,7 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
           />
           <FranchiseBanner
             seriesList={FRANCHISE_INFO}
-            seriesData={dexterData}
+            seriesData={seriesData}
             currentSlug={currentSlug}
             onSelectSeries={handleSelectSeries}
           />
@@ -334,7 +363,7 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
           onSelectEpisode={handleSelectEpisode}
           onSelectSeason={handleSelectSeason}
           backdropFallback={currentSeries.backdropPath}
-          allSeries={dexterData}
+          allSeries={seriesData}
         />
 
         {episodeMode && <div className="w-full">{discoveryRows}</div>}
@@ -344,7 +373,7 @@ export default function DexterView({ initialSlug = 'dexter', initialSeason = nul
         </Reveal>
 
         <Reveal className="w-full">
-          <WatchOrder seriesList={FRANCHISE_INFO} seriesData={dexterData} currentSlug={currentSlug} onSelectSeries={handleSelectSeries} />
+          <WatchOrder seriesList={FRANCHISE_INFO} seriesData={seriesData} currentSlug={currentSlug} onSelectSeries={handleSelectSeries} />
         </Reveal>
 
         <Reveal className="w-full">

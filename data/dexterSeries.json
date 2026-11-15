@@ -80,7 +80,7 @@
           "air_date": "2006-10-01",
           "still_path": "https://image.tmdb.org/t/p/w500/70rjTrItEJCyr6u8zmAVQrdmcrP.jpg",
           "runtime": 53,
-          "vote_average": "8.0"
+          "vote_average": "8.7"
         },
         {
           "episode_number": 2,
@@ -90,7 +90,7 @@
           "air_date": "2006-10-08",
           "still_path": "https://image.tmdb.org/t/p/w500/wjPgswUSATVeGEftPKWnF4Czzpz.jpg",
           "runtime": 54,
-          "vote_average": "7.8"
+          "vote_average": "8.1"
         },
         {
           "episode_number": 3,
@@ -100,7 +100,7 @@
           "air_date": "2006-10-15",
           "still_path": "https://image.tmdb.org/t/p/w500/8yzGYMSNL0v3ke7ZhMVwLQ1EJjU.jpg",
           "runtime": 50,
-          "vote_average": "7.7"
+          "vote_average": "8.2"
         },
         {
           "episode_number": 4,
@@ -110,7 +110,7 @@
           "air_date": "2006-10-22",
           "still_path": "https://image.tmdb.org/t/p/w500/e6ZiRNeHCFuXRJdwoQJORA9q9nl.jpg",
           "runtime": 57,
-          "vote_average": "8.2"
+          "vote_average": "8.6"
         },
         {
           "episode_number": 5,
@@ -120,7 +120,7 @@
           "air_date": "2006-10-29",
           "still_path": "https://image.tmdb.org/t/p/w500/fpLBlBrhOSqUHXDEiiTRh9k7zPj.jpg",
           "runtime": 55,
-          "vote_average": "7.9"
+          "vote_average": "8.3"
         },
         {
           "episode_number": 6,
@@ -130,7 +130,7 @@
           "air_date": "2006-11-05",
           "still_path": "https://image.tmdb.org/t/p/w500/fg5uVRanMihJ184Za4UqwYjumBE.jpg",
           "runtime": 52,
-          "vote_average": "8.2"
+          "vote_average": "8.9"
         },
         {
           "episode_number": 7,
@@ -140,7 +140,7 @@
           "air_date": "2006-11-12",
           "still_path": "https://image.tmdb.org/t/p/w500/gpqFeUvCSMNWFd4IJbtY2FH6noD.jpg",
           "runtime": 52,
-          "vote_average": "8.0"
+          "vote_average": "8.6"
         },
         {
           "episode_number": 8,
@@ -150,7 +150,7 @@
           "air_date": "2006-11-19",
           "still_path": "https://image.tmdb.org/t/p/w500/dVgkD1GnbZWrDballxqiGE3Yh3H.jpg",
           "runtime": 53,
-          "vote_average": "8.2"
+          "vote_average": "8.9"
         },
         {
           "episode_number": 9,
@@ -160,7 +160,7 @@
           "air_date": "2006-11-26",
           "still_path": "https://image.tmdb.org/t/p/w500/8IUBoErgGbboihLAuPDhN5IsO2s.jpg",
           "runtime": 55,
-          "vote_average": "7.9"
+          "vote_average": "8.5"
         },
         {
           "episode_number": 10,
@@ -170,7 +170,7 @@
           "air_date": "2006-12-03",
           "still_path": "https://image.tmdb.org/t/p/w500/6USM3E9TrAGfUk5mrBqhIFZ8CZ9.jpg",
           "runtime": 56,
-          "vote_average": "8.4"
+          "vote_average": "9.1"
         },
         {
           "episode_number": 11,
@@ -180,7 +180,7 @@
           "air_date": "2006-12-10",
           "still_path": "https://image.tmdb.org/t/p/w500/u1zo83Ak8pOC8q1znDyrBxESYe3.jpg",
           "runtime": 53,
-          "vote_average": "8.6"
+          "vote_average": "9.3"
         },
         {
           "episode_number": 12,
@@ -190,7 +190,7 @@
           "air_date": "2006-12-17",
           "still_path": "https://image.tmdb.org/t/p/w500/1ObZDLK3f7BucdgtmAlHZRYN3IB.jpg",
           "runtime": 56,
-          "vote_average": "8.9"
+          "vote_average": "9.6"
         }
       ],
       "2": [
@@ -202,7 +202,7 @@
           "air_date": "2007-09-30",
           "still_path": "https://image.tmdb.org/t/p/w500/2jtzefZ7yIcaZoJxcOkuM4YEBHU.jpg",
           "runtime": 53,
-          "vote_average": "7.8"
+          "vote_average": "8.6"
         },
         {
           "episode_number": 2,
@@ -212,7 +212,7 @@
           "air_date": "2007-10-07",
           "still_path": "https://image.tmdb.org/t/p/w500/ha7i2p27VVdWY9wN9bkpQvmPmFv.jpg",
           "runtime": 56,
-          "vote_average": "8.0"
+          "vote_average": "8.4"
         },
         {
           "episode_number": 3,
@@ -222,7 +222,7 @@
           "air_date": "2007-10-14",
           "still_path": "https://image.tmdb.org/t/p/w500/nhddI1zisRZtGUxJIZwKGFhDqoz.jpg",
           "runtime": 52,
-          "vote_average": "8.2"
+          "vote_average": "8.5"
         },
         {
           "episode_number": 4,
@@ -232,7 +232,7 @@
           "air_date": "2007-10-21",
           "still_path": "https://image.tmdb.org/t/p/w500/omBmf4Gxu8HPpnciDs6dUTYAiN3.jpg",
           "runtime": 53,
-          "vote_average": "7.9"
+          "vote_average": "8.2"
         },
         {
           "episode_number": 5,
@@ -242,7 +242,7 @@
           "air_date": "2007-10-28",
           "still_path": "https://image.tmdb.org/t/p/w500/nEWrXNNIhOCx5AGy7PZonRXjtCN.jpg",
           "runtime": 56,
-          "vote_average": "7.9"
+          "vote_average": "8.6"
         },
         {
           "episode_number": 6,
@@ -252,7 +252,7 @@
           "air_date": "2007-11-04",
           "still_path": "https://image.tmdb.org/t/p/w500/tB4fuDRHzQTRlfszvMAoNxgoKz6.jpg",
           "runtime": 53,
-          "vote_average": "7.9"
+          "vote_average": "8.5"
         },
         {
           "episode_number": 7,
@@ -262,7 +262,7 @@
           "air_date": "2007-11-11",
           "still_path": "https://image.tmdb.org/t/p/w500/nwgxVpwiReDOtnBg0dMA9L4rcI8.jpg",
           "runtime": 55,
-          "vote_average": "8.1"
+          "vote_average": "8.7"
         },
         {
           "episode_number": 8,
@@ -272,7 +272,7 @@
           "air_date": "2007-11-18",
           "still_path": "https://image.tmdb.org/t/p/w500/15WfX35RWngveAdYNCsruo12tpa.jpg",
           "runtime": 49,
-          "vote_average": "8.6"
+          "vote_average": "9.1"
         },
         {
           "episode_number": 9,
@@ -282,7 +282,7 @@
           "air_date": "2007-11-25",
           "still_path": "https://image.tmdb.org/t/p/w500/gL34Xku1eO413hIcqWrnb69yw0r.jpg",
           "runtime": 50,
-          "vote_average": "8.7"
+          "vote_average": "9.5"
         },
         {
           "episode_number": 10,
@@ -292,7 +292,7 @@
           "air_date": "2007-12-02",
           "still_path": "https://image.tmdb.org/t/p/w500/8PMgRRi6NysXyXSypwdaJiomiCM.jpg",
           "runtime": 55,
-          "vote_average": "8.2"
+          "vote_average": "8.9"
         },
         {
           "episode_number": 11,
@@ -302,7 +302,7 @@
           "air_date": "2007-12-09",
           "still_path": "https://image.tmdb.org/t/p/w500/echl9nui9uAPgjX8sqU0vfNYmvh.jpg",
           "runtime": 51,
-          "vote_average": "8.4"
+          "vote_average": "9.0"
         },
         {
           "episode_number": 12,
@@ -312,7 +312,7 @@
           "air_date": "2007-12-16",
           "still_path": "https://image.tmdb.org/t/p/w500/4uOSnM1yV7azULevXV29lcCNXAt.jpg",
           "runtime": 51,
-          "vote_average": "8.5"
+          "vote_average": "9.2"
         }
       ],
       "3": [
@@ -324,7 +324,7 @@
           "air_date": "2008-09-28",
           "still_path": "https://image.tmdb.org/t/p/w500/97VmyFgGYJECb76lxvbARLU17kk.jpg",
           "runtime": 58,
-          "vote_average": "7.5"
+          "vote_average": "8.0"
         },
         {
           "episode_number": 2,
@@ -334,7 +334,7 @@
           "air_date": "2008-10-05",
           "still_path": "https://image.tmdb.org/t/p/w500/gaKRlCQcuiSRjJwst4HPoUvrGWv.jpg",
           "runtime": 49,
-          "vote_average": "7.6"
+          "vote_average": "8.3"
         },
         {
           "episode_number": 3,
@@ -344,7 +344,7 @@
           "air_date": "2008-10-12",
           "still_path": "https://image.tmdb.org/t/p/w500/2HNU4LQ9db6iDlz3QqniyNXWbaS.jpg",
           "runtime": 49,
-          "vote_average": "7.8"
+          "vote_average": "8.0"
         },
         {
           "episode_number": 4,
@@ -354,7 +354,7 @@
           "air_date": "2008-10-19",
           "still_path": "https://image.tmdb.org/t/p/w500/2WszcqVwyn9MU8uSAD9CWR9pXZy.jpg",
           "runtime": 54,
-          "vote_average": "7.7"
+          "vote_average": "8.0"
         },
         {
           "episode_number": 5,
@@ -364,7 +364,7 @@
           "air_date": "2008-10-26",
           "still_path": "https://image.tmdb.org/t/p/w500/xzg0wTQNR1IjlqeCLPC8teyJwQ3.jpg",
           "runtime": 48,
-          "vote_average": "7.9"
+          "vote_average": "8.3"
         },
         {
           "episode_number": 6,
@@ -374,7 +374,7 @@
           "air_date": "2008-11-02",
           "still_path": "https://image.tmdb.org/t/p/w500/nRxCveqjRzd1L7tMnmlaKKUmxXO.jpg",
           "runtime": 54,
-          "vote_average": "7.5"
+          "vote_average": "8.1"
         },
         {
           "episode_number": 7,
@@ -384,7 +384,7 @@
           "air_date": "2008-11-09",
           "still_path": "https://image.tmdb.org/t/p/w500/bb4eTOgQoiukJWMQ92yoykjqtc6.jpg",
           "runtime": 57,
-          "vote_average": "8.0"
+          "vote_average": "8.4"
         },
         {
           "episode_number": 8,
@@ -394,7 +394,7 @@
           "air_date": "2008-11-16",
           "still_path": "https://image.tmdb.org/t/p/w500/tR2cMweg59bfOvNbD1yWhLTii19.jpg",
           "runtime": 54,
-          "vote_average": "8.0"
+          "vote_average": "8.5"
         },
         {
           "episode_number": 9,
@@ -404,7 +404,7 @@
           "air_date": "2008-11-23",
           "still_path": "https://image.tmdb.org/t/p/w500/2KawUqC77Z7BONLI1NSsUZeTByk.jpg",
           "runtime": 51,
-          "vote_average": "8.3"
+          "vote_average": "8.7"
         },
         {
           "episode_number": 10,
@@ -414,7 +414,7 @@
           "air_date": "2008-11-30",
           "still_path": "https://image.tmdb.org/t/p/w500/rVBE0V97W4ZdFjZjnOyQWWPdxkz.jpg",
           "runtime": 50,
-          "vote_average": "8.1"
+          "vote_average": "9.0"
         },
         {
           "episode_number": 11,
@@ -424,7 +424,7 @@
           "air_date": "2008-12-07",
           "still_path": "https://image.tmdb.org/t/p/w500/kz2SS1ryWW3mVNnzdHWjeFxXOap.jpg",
           "runtime": 50,
-          "vote_average": "8.3"
+          "vote_average": "8.9"
         },
         {
           "episode_number": 12,
@@ -434,7 +434,7 @@
           "air_date": "2008-12-14",
           "still_path": "https://image.tmdb.org/t/p/w500/eA7iCZXyED1D7GSiJHwzc2iTj4l.jpg",
           "runtime": 51,
-          "vote_average": "8.1"
+          "vote_average": "8.8"
         }
       ],
       "4": [
@@ -446,7 +446,7 @@
           "air_date": "2009-09-27",
           "still_path": "https://image.tmdb.org/t/p/w500/4dJnt4To4wrM9QX0cMA7EQ0ZSM3.jpg",
           "runtime": 54,
-          "vote_average": "7.8"
+          "vote_average": "8.6"
         },
         {
           "episode_number": 2,
@@ -456,7 +456,7 @@
           "air_date": "2009-10-04",
           "still_path": "https://image.tmdb.org/t/p/w500/wLVHnCNEcAc4c7OTwxBX4Or567k.jpg",
           "runtime": 49,
-          "vote_average": "8.1"
+          "vote_average": "8.6"
         },
         {
           "episode_number": 3,
@@ -466,7 +466,7 @@
           "air_date": "2009-10-11",
           "still_path": "https://image.tmdb.org/t/p/w500/fyUv2iXYpKSpWqq8psrV8dT7p5y.jpg",
           "runtime": 51,
-          "vote_average": "7.8"
+          "vote_average": "8.2"
         },
         {
           "episode_number": 4,
@@ -476,7 +476,7 @@
           "air_date": "2009-10-18",
           "still_path": "https://image.tmdb.org/t/p/w500/1pBP6NIWBlbbSppmePj08aAkepS.jpg",
           "runtime": 54,
-          "vote_average": "8.6"
+          "vote_average": "9.2"
         },
         {
           "episode_number": 5,
@@ -486,7 +486,7 @@
           "air_date": "2009-10-25",
           "still_path": "https://image.tmdb.org/t/p/w500/kmkkP8AtKIN9Knsdq4Ct9j1nTxo.jpg",
           "runtime": 49,
-          "vote_average": "8.5"
+          "vote_average": "9.0"
         },
         {
           "episode_number": 6,
@@ -496,7 +496,7 @@
           "air_date": "2009-11-01",
           "still_path": "https://image.tmdb.org/t/p/w500/o7QS9elByQgYGRAimw2TI8vdKP3.jpg",
           "runtime": 55,
-          "vote_average": "8.2"
+          "vote_average": "8.6"
         },
         {
           "episode_number": 7,
@@ -506,7 +506,7 @@
           "air_date": "2009-11-08",
           "still_path": "https://image.tmdb.org/t/p/w500/cCUipEG71f7dVwCb6vnpPrx8fge.jpg",
           "runtime": 52,
-          "vote_average": "8.1"
+          "vote_average": "8.4"
         },
         {
           "episode_number": 8,
@@ -516,7 +516,7 @@
           "air_date": "2009-11-15",
           "still_path": "https://image.tmdb.org/t/p/w500/9B2ykyALH7ZaUMGQQlYbvYc8pw9.jpg",
           "runtime": 54,
-          "vote_average": "8.2"
+          "vote_average": "8.4"
         },
         {
           "episode_number": 9,
@@ -526,7 +526,7 @@
           "air_date": "2009-11-22",
           "still_path": "https://image.tmdb.org/t/p/w500/c0MAgpJXH5TkNxShkPjDHz5WXf9.jpg",
           "runtime": 51,
-          "vote_average": "8.8"
+          "vote_average": "9.5"
         },
         {
           "episode_number": 10,
@@ -536,7 +536,7 @@
           "air_date": "2009-11-29",
           "still_path": "https://image.tmdb.org/t/p/w500/8zYOWNOB76BeTgsZYEhyjDCDLFS.jpg",
           "runtime": 57,
-          "vote_average": "8.6"
+          "vote_average": "9.2"
         },
         {
           "episode_number": 11,
@@ -546,7 +546,7 @@
           "air_date": "2009-12-06",
           "still_path": "https://image.tmdb.org/t/p/w500/wDLYbem5WVkncXCOmmzTMPa1o8A.jpg",
           "runtime": 51,
-          "vote_average": "9.1"
+          "vote_average": "9.6"
         },
         {
           "episode_number": 12,
@@ -556,7 +556,7 @@
           "air_date": "2009-12-13",
           "still_path": "https://image.tmdb.org/t/p/w500/4ikoyXM8YIwLJFkiZdmwsx7yGc5.jpg",
           "runtime": 51,
-          "vote_average": "9.2"
+          "vote_average": "9.8"
         }
       ],
       "5": [
@@ -568,7 +568,7 @@
           "air_date": "2010-09-26",
           "still_path": "https://image.tmdb.org/t/p/w500/lNMSOuA1LTp71hSFsb25G6w9Gxq.jpg",
           "runtime": 54,
-          "vote_average": "8.3"
+          "vote_average": "8.9"
         },
         {
           "episode_number": 2,
@@ -578,7 +578,7 @@
           "air_date": "2010-10-03",
           "still_path": "https://image.tmdb.org/t/p/w500/yqTBpVchb5WndUMXkbRlYKpSg1A.jpg",
           "runtime": 49,
-          "vote_average": "7.8"
+          "vote_average": "8.1"
         },
         {
           "episode_number": 3,
@@ -588,7 +588,7 @@
           "air_date": "2010-10-10",
           "still_path": "https://image.tmdb.org/t/p/w500/mS2DyP1K7MbA1IybP68umiXsFeW.jpg",
           "runtime": 49,
-          "vote_average": "8.1"
+          "vote_average": "8.2"
         },
         {
           "episode_number": 4,
@@ -598,7 +598,7 @@
           "air_date": "2010-10-17",
           "still_path": "https://image.tmdb.org/t/p/w500/82SPJjIJP7xvViWD0xOgDLezdOs.jpg",
           "runtime": 50,
-          "vote_average": "8.0"
+          "vote_average": "8.2"
         },
         {
           "episode_number": 5,
@@ -608,7 +608,7 @@
           "air_date": "2010-10-24",
           "still_path": "https://image.tmdb.org/t/p/w500/eR3jzZ6WKD09ocsxq5fRGHuGqMX.jpg",
           "runtime": 51,
-          "vote_average": "7.7"
+          "vote_average": "7.8"
         },
         {
           "episode_number": 6,
@@ -618,7 +618,7 @@
           "air_date": "2010-10-31",
           "still_path": "https://image.tmdb.org/t/p/w500/kpa3E6ynZdFORmEJzvjzMnEukOM.jpg",
           "runtime": 50,
-          "vote_average": "8.1"
+          "vote_average": "8.7"
         },
         {
           "episode_number": 7,
@@ -628,7 +628,7 @@
           "air_date": "2010-11-07",
           "still_path": "https://image.tmdb.org/t/p/w500/yWmgJkvzS1zx7YhqCfgVf1r1Ovq.jpg",
           "runtime": 48,
-          "vote_average": "7.8"
+          "vote_average": "8.2"
         },
         {
           "episode_number": 8,
@@ -638,7 +638,7 @@
           "air_date": "2010-11-14",
           "still_path": "https://image.tmdb.org/t/p/w500/sxQcDzAseVJkiUXqIXfWaTiRYYw.jpg",
           "runtime": 52,
-          "vote_average": "8.3"
+          "vote_average": "8.8"
         },
         {
           "episode_number": 9,
@@ -648,7 +648,7 @@
           "air_date": "2010-11-21",
           "still_path": "https://image.tmdb.org/t/p/w500/eoxBiNdnAxI1mTcIdHXcn6jSoN0.jpg",
           "runtime": 55,
-          "vote_average": "8.4"
+          "vote_average": "8.9"
         },
         {
           "episode_number": 10,
@@ -658,7 +658,7 @@
           "air_date": "2010-11-28",
           "still_path": "https://image.tmdb.org/t/p/w500/s9xVM0xayQbGaGD6ttARrSVsySm.jpg",
           "runtime": 54,
-          "vote_average": "8.4"
+          "vote_average": "8.9"
         },
         {
           "episode_number": 11,
@@ -668,7 +668,7 @@
           "air_date": "2010-12-05",
           "still_path": "https://image.tmdb.org/t/p/w500/xJw2WiS3uHpMaFmwv90oY7Mq6qC.jpg",
           "runtime": 47,
-          "vote_average": "8.3"
+          "vote_average": "8.8"
         },
         {
           "episode_number": 12,
@@ -678,7 +678,7 @@
           "air_date": "2010-12-12",
           "still_path": "https://image.tmdb.org/t/p/w500/fbAGakIEtwPpqi573MsseIDXE9s.jpg",
           "runtime": 55,
-          "vote_average": "8.4"
+          "vote_average": "8.8"
         }
       ],
       "6": [
@@ -690,7 +690,7 @@
           "air_date": "2011-10-02",
           "still_path": "https://image.tmdb.org/t/p/w500/3J0Swm0EUVur5vL8NddP2iYlZRS.jpg",
           "runtime": 53,
-          "vote_average": "7.6"
+          "vote_average": "8.3"
         },
         {
           "episode_number": 2,
@@ -700,7 +700,7 @@
           "air_date": "2011-10-09",
           "still_path": "https://image.tmdb.org/t/p/w500/5jm0bu5yAOEDpUuwGYmyvEeaO0.jpg",
           "runtime": 53,
-          "vote_average": "7.7"
+          "vote_average": "7.9"
         },
         {
           "episode_number": 3,
@@ -710,7 +710,7 @@
           "air_date": "2011-10-16",
           "still_path": "https://image.tmdb.org/t/p/w500/zEYmKykAr8cjTuzvNJS7O8Qzb1u.jpg",
           "runtime": 50,
-          "vote_average": "7.8"
+          "vote_average": "8.0"
         },
         {
           "episode_number": 4,
@@ -720,7 +720,7 @@
           "air_date": "2011-10-23",
           "still_path": "https://image.tmdb.org/t/p/w500/s4RtEYi17L5Q1ltZo2GJVhtniKZ.jpg",
           "runtime": 52,
-          "vote_average": "7.9"
+          "vote_average": "8.3"
         },
         {
           "episode_number": 5,
@@ -730,7 +730,7 @@
           "air_date": "2011-10-30",
           "still_path": "https://image.tmdb.org/t/p/w500/nqEs9ZNXzwDpTJyGqQ4DLEERuUT.jpg",
           "runtime": 51,
-          "vote_average": "7.7"
+          "vote_average": "7.8"
         },
         {
           "episode_number": 6,
@@ -740,7 +740,7 @@
           "air_date": "2011-11-06",
           "still_path": "https://image.tmdb.org/t/p/w500/xkagSIG0cWXfzwI1QO1B4d8YrLy.jpg",
           "runtime": 54,
-          "vote_average": "7.8"
+          "vote_average": "8.4"
         },
         {
           "episode_number": 7,
@@ -750,7 +750,7 @@
           "air_date": "2011-11-13",
           "still_path": "https://image.tmdb.org/t/p/w500/1QSX0cANrmBaSh33vW5BElbfuE2.jpg",
           "runtime": 52,
-          "vote_average": "7.4"
+          "vote_average": "7.8"
         },
         {
           "episode_number": 8,
@@ -760,7 +760,7 @@
           "air_date": "2011-11-20",
           "still_path": "https://image.tmdb.org/t/p/w500/bqNoJcR57Of84oXnrUO9ljzjnpJ.jpg",
           "runtime": 52,
-          "vote_average": "7.4"
+          "vote_average": "7.7"
         },
         {
           "episode_number": 9,
@@ -770,7 +770,7 @@
           "air_date": "2011-11-27",
           "still_path": "https://image.tmdb.org/t/p/w500/6PwAsx7Lkn8qngruabjK0zl9Wlr.jpg",
           "runtime": 50,
-          "vote_average": "7.9"
+          "vote_average": "8.4"
         },
         {
           "episode_number": 10,
@@ -780,7 +780,7 @@
           "air_date": "2011-12-04",
           "still_path": "https://image.tmdb.org/t/p/w500/vMNxVlrjnNDvdangm2w3ZS8o8NM.jpg",
           "runtime": 49,
-          "vote_average": "7.6"
+          "vote_average": "7.9"
         },
         {
           "episode_number": 11,
@@ -790,7 +790,7 @@
           "air_date": "2011-12-11",
           "still_path": "https://image.tmdb.org/t/p/w500/cTvPiVOaxZ6IQFOUZr0elDHqpW8.jpg",
           "runtime": 48,
-          "vote_average": "7.8"
+          "vote_average": "8.2"
         },
         {
           "episode_number": 12,
@@ -800,7 +800,7 @@
           "air_date": "2011-12-18",
           "still_path": "https://image.tmdb.org/t/p/w500/j2L0qniodfmIV3KcT0Wnll5yMII.jpg",
           "runtime": 51,
-          "vote_average": "8.5"
+          "vote_average": "9.1"
         }
       ],
       "7": [
@@ -812,7 +812,7 @@
           "air_date": "2012-09-30",
           "still_path": "https://image.tmdb.org/t/p/w500/6I9tGOb5dLVBOBPEv39ipwtYwNs.jpg",
           "runtime": 55,
-          "vote_average": "8.2"
+          "vote_average": "9.4"
         },
         {
           "episode_number": 2,
@@ -822,7 +822,7 @@
           "air_date": "2012-10-07",
           "still_path": "https://image.tmdb.org/t/p/w500/jduaZpGaX9px1truLCy7FJrHdob.jpg",
           "runtime": 58,
-          "vote_average": "7.9"
+          "vote_average": "8.7"
         },
         {
           "episode_number": 3,
@@ -832,7 +832,7 @@
           "air_date": "2012-10-14",
           "still_path": "https://image.tmdb.org/t/p/w500/lggXg0Kj79ULd9D2vPmSm90KqIA.jpg",
           "runtime": 56,
-          "vote_average": "7.8"
+          "vote_average": "8.5"
         },
         {
           "episode_number": 4,
@@ -842,7 +842,7 @@
           "air_date": "2012-10-21",
           "still_path": "https://image.tmdb.org/t/p/w500/zB3LE61qzBC1e7WhZ5E0MJcDZxY.jpg",
           "runtime": 53,
-          "vote_average": "8.0"
+          "vote_average": "8.8"
         },
         {
           "episode_number": 5,
@@ -852,7 +852,7 @@
           "air_date": "2012-10-28",
           "still_path": "https://image.tmdb.org/t/p/w500/bInn82KQiRP8toc30EQyexzuKm0.jpg",
           "runtime": 57,
-          "vote_average": "7.8"
+          "vote_average": "8.4"
         },
         {
           "episode_number": 6,
@@ -862,7 +862,7 @@
           "air_date": "2012-11-04",
           "still_path": "https://image.tmdb.org/t/p/w500/rzPaHebEgx3tRIRdB2ZnhuAfivR.jpg",
           "runtime": 54,
-          "vote_average": "7.4"
+          "vote_average": "8.1"
         },
         {
           "episode_number": 7,
@@ -872,7 +872,7 @@
           "air_date": "2012-11-11",
           "still_path": "https://image.tmdb.org/t/p/w500/GrtPrmlX1ltTpvES66baLLWjlj.jpg",
           "runtime": 53,
-          "vote_average": "7.7"
+          "vote_average": "8.3"
         },
         {
           "episode_number": 8,
@@ -882,7 +882,7 @@
           "air_date": "2012-11-18",
           "still_path": "https://image.tmdb.org/t/p/w500/94fPHDTzIa6nNZ3ZMfFVad4TZKS.jpg",
           "runtime": 57,
-          "vote_average": "8.0"
+          "vote_average": "8.8"
         },
         {
           "episode_number": 9,
@@ -892,7 +892,7 @@
           "air_date": "2012-11-25",
           "still_path": "https://image.tmdb.org/t/p/w500/4flIoRhKeSWl4u6aRsPubO3TVTl.jpg",
           "runtime": 57,
-          "vote_average": "7.8"
+          "vote_average": "8.6"
         },
         {
           "episode_number": 10,
@@ -902,7 +902,7 @@
           "air_date": "2012-12-02",
           "still_path": "https://image.tmdb.org/t/p/w500/xKol1I04dpSJRn5CajDGES2GpSl.jpg",
           "runtime": 54,
-          "vote_average": "7.9"
+          "vote_average": "8.3"
         },
         {
           "episode_number": 11,
@@ -912,7 +912,7 @@
           "air_date": "2012-12-09",
           "still_path": "https://image.tmdb.org/t/p/w500/qKxIRwbaKsxNyGSOmTecBWXdKVt.jpg",
           "runtime": 57,
-          "vote_average": "8.1"
+          "vote_average": "8.9"
         },
         {
           "episode_number": 12,
@@ -922,7 +922,7 @@
           "air_date": "2012-12-16",
           "still_path": "https://image.tmdb.org/t/p/w500/Arx36RnxTeUZT1lRhdHviLXOhll.jpg",
           "runtime": 56,
-          "vote_average": "8.5"
+          "vote_average": "9.4"
         }
       ],
       "8": [
@@ -934,7 +934,7 @@
           "air_date": "2013-06-30",
           "still_path": "https://image.tmdb.org/t/p/w500/zfWChkrhM2yAFEy3hxqeNsirH0h.jpg",
           "runtime": 53,
-          "vote_average": "7.7"
+          "vote_average": "8.3"
         },
         {
           "episode_number": 2,
@@ -944,7 +944,7 @@
           "air_date": "2013-07-07",
           "still_path": "https://image.tmdb.org/t/p/w500/zSXKPVeW1mZ1rhBE6OG2ICXXnvo.jpg",
           "runtime": 57,
-          "vote_average": "7.2"
+          "vote_average": "7.8"
         },
         {
           "episode_number": 3,
@@ -954,7 +954,7 @@
           "air_date": "2013-07-14",
           "still_path": "https://image.tmdb.org/t/p/w500/Ar1RTbPvDSdDUc33V49QX5lcRxo.jpg",
           "runtime": 49,
-          "vote_average": "7.4"
+          "vote_average": "7.9"
         },
         {
           "episode_number": 4,
@@ -964,7 +964,7 @@
           "air_date": "2013-07-21",
           "still_path": "https://image.tmdb.org/t/p/w500/vUhpyOERYLVC49P450zmDeGWMtx.jpg",
           "runtime": 50,
-          "vote_average": "7.2"
+          "vote_average": "7.9"
         },
         {
           "episode_number": 5,
@@ -974,7 +974,7 @@
           "air_date": "2013-07-28",
           "still_path": "https://image.tmdb.org/t/p/w500/mBB7UV5Qb9ZD76RZLYXEMavmVBP.jpg",
           "runtime": 48,
-          "vote_average": "7.3"
+          "vote_average": "7.7"
         },
         {
           "episode_number": 6,
@@ -984,7 +984,7 @@
           "air_date": "2013-08-04",
           "still_path": "https://image.tmdb.org/t/p/w500/jhcF6qbj3qJNnAqZ6J5URGkI4TW.jpg",
           "runtime": 55,
-          "vote_average": "7.2"
+          "vote_average": "7.6"
         },
         {
           "episode_number": 7,
@@ -994,7 +994,7 @@
           "air_date": "2013-08-11",
           "still_path": "https://image.tmdb.org/t/p/w500/5q68Iy9MB0l1osSi404MePZ1xEx.jpg",
           "runtime": 53,
-          "vote_average": "7.2"
+          "vote_average": "7.4"
         },
         {
           "episode_number": 8,
@@ -1004,7 +1004,7 @@
           "air_date": "2013-08-18",
           "still_path": "https://image.tmdb.org/t/p/w500/zzJy8KWJqQPhjMA3uG2h8SbjO81.jpg",
           "runtime": 52,
-          "vote_average": "7.3"
+          "vote_average": "7.9"
         },
         {
           "episode_number": 9,
@@ -1014,7 +1014,7 @@
           "air_date": "2013-08-25",
           "still_path": "https://image.tmdb.org/t/p/w500/9yRjrK62A8nyzJCNICt19k4LKXL.jpg",
           "runtime": 55,
-          "vote_average": "6.9"
+          "vote_average": "7.2"
         },
         {
           "episode_number": 10,
@@ -1024,7 +1024,7 @@
           "air_date": "2013-09-08",
           "still_path": "https://image.tmdb.org/t/p/w500/7rtNUEydPUGyoUu4AM2hpJW3S5W.jpg",
           "runtime": 53,
-          "vote_average": "6.6"
+          "vote_average": "6.9"
         },
         {
           "episode_number": 11,
@@ -1034,7 +1034,7 @@
           "air_date": "2013-09-15",
           "still_path": "https://image.tmdb.org/t/p/w500/3MefgmO0eYWlXUFSic7Dn45UUur.jpg",
           "runtime": 52,
-          "vote_average": "6.5"
+          "vote_average": "7.1"
         },
         {
           "episode_number": 12,
@@ -1044,7 +1044,7 @@
           "air_date": "2013-09-22",
           "still_path": "https://image.tmdb.org/t/p/w500/eej5sOpA2A73O6SudZxFsw2oB5n.jpg",
           "runtime": 56,
-          "vote_average": "5.3"
+          "vote_average": "4.9"
         }
       ]
     }
@@ -1060,7 +1060,7 @@
     "overview": "Главный тв-маньяк возвращается. Теперь Декстер Морган живёт под вымышленным именем в северной части штата Нью-Йорк. Он пытается забыть своё тёмное прошлое, но в городе происходит ряд загадочных похищений и убийств. Эти мрачные события заставляют Декстера снова вернуться к своему невесёлому ремеслу.",
     "posterPath": "https://image.tmdb.org/t/p/w500/6Dlx8ck7zRKIxnFNJ1G1tXZ6p9D.jpg",
     "backdropPath": "https://image.tmdb.org/t/p/original/e6v08948EZVvLrx0sWpmglguY9e.jpg",
-    "rating": "8.1",
+    "rating": "8.0",
     "voteCount": 125000,
     "numberOfSeasons": 1,
     "totalEpisodes": 10,
@@ -1123,7 +1123,7 @@
           "air_date": "2021-11-07",
           "still_path": "https://image.tmdb.org/t/p/w500/igyYWp2f69LIMMLFZzuMvoSdA8n.jpg",
           "runtime": 58,
-          "vote_average": "7.8"
+          "vote_average": "8.5"
         },
         {
           "episode_number": 2,
@@ -1133,7 +1133,7 @@
           "air_date": "2021-11-14",
           "still_path": "https://image.tmdb.org/t/p/w500/funjgS9pqlbXALjrsEvJV7tB9Oj.jpg",
           "runtime": 53,
-          "vote_average": "7.5"
+          "vote_average": "8.1"
         },
         {
           "episode_number": 3,
@@ -1143,7 +1143,7 @@
           "air_date": "2021-11-21",
           "still_path": "https://image.tmdb.org/t/p/w500/lRlETSK9vPyZTM9xHYZlhxcMObv.jpg",
           "runtime": 52,
-          "vote_average": "7.5"
+          "vote_average": "8.2"
         },
         {
           "episode_number": 4,
@@ -1153,7 +1153,7 @@
           "air_date": "2021-11-28",
           "still_path": "https://image.tmdb.org/t/p/w500/a3bU98DH7BMkz4IBUn0tLPzxA0E.jpg",
           "runtime": 45,
-          "vote_average": "7.7"
+          "vote_average": "8.5"
         },
         {
           "episode_number": 5,
@@ -1163,7 +1163,7 @@
           "air_date": "2021-12-05",
           "still_path": "https://image.tmdb.org/t/p/w500/p2tMZI0j0petqFxYBtjTZ3BhW4g.jpg",
           "runtime": 58,
-          "vote_average": "7.5"
+          "vote_average": "8.6"
         },
         {
           "episode_number": 6,
@@ -1173,7 +1173,7 @@
           "air_date": "2021-12-12",
           "still_path": "https://image.tmdb.org/t/p/w500/3MQoJGTLPxmguUpx1ES0mN3pE5.jpg",
           "runtime": 59,
-          "vote_average": "8.1"
+          "vote_average": "9.0"
         },
         {
           "episode_number": 7,
@@ -1183,7 +1183,7 @@
           "air_date": "2021-12-19",
           "still_path": "https://image.tmdb.org/t/p/w500/tn9cIOOLnZ3ZYzfJ0evcxL7YQSp.jpg",
           "runtime": 46,
-          "vote_average": "7.5"
+          "vote_average": "8.7"
         },
         {
           "episode_number": 8,
@@ -1193,7 +1193,7 @@
           "air_date": "2021-12-26",
           "still_path": "https://image.tmdb.org/t/p/w500/z6rlhY7HPjqfgxRtBqhTA3JRMFm.jpg",
           "runtime": 44,
-          "vote_average": "7.8"
+          "vote_average": "8.9"
         },
         {
           "episode_number": 9,
@@ -1203,7 +1203,7 @@
           "air_date": "2022-01-02",
           "still_path": "https://image.tmdb.org/t/p/w500/AcSxq6Imehetwwj8dkr33CTNeGq.jpg",
           "runtime": 58,
-          "vote_average": "8.1"
+          "vote_average": "9.3"
         },
         {
           "episode_number": 10,
@@ -1213,7 +1213,7 @@
           "air_date": "2022-01-09",
           "still_path": "https://image.tmdb.org/t/p/w500/uXOcTNfG6okOpBpQgkSknyHNGhg.jpg",
           "runtime": 58,
-          "vote_average": "5.1"
+          "vote_average": "4.9"
         }
       ]
     }
@@ -1229,7 +1229,7 @@
     "overview": "В 1991-м году в Майами Декстер Морган превращается из студента в мстительного серийного убийцу. Когда кровожадные побуждения больше нельзя игнорировать, Декстер должен научиться направлять свою внутреннюю тьму. Под руководством своего отца Гарри он принимает Кодекс, разработанный, чтобы помочь ему находить и убивать людей, которые заслуживают быть устраненными из общества, не попадая при этом на радары правоохранительных органов. Это особый вызов для молодого Декстера, когда он начинает стажировку по криминалистике в полицейском управлении Майами.",
     "posterPath": "https://image.tmdb.org/t/p/w500/dSIlT4WFGwDyISM14t45A53EAcz.jpg",
     "backdropPath": "https://image.tmdb.org/t/p/original/7f2bZ9TdBOlnKpdiir8xWDv6yOi.jpg",
-    "rating": "8.4",
+    "rating": "8.1",
     "voteCount": 45000,
     "numberOfSeasons": 1,
     "totalEpisodes": 10,
@@ -1305,7 +1305,7 @@
           "air_date": "2024-12-15",
           "still_path": "https://image.tmdb.org/t/p/w500/6wL9yVHep3RK77BzBKRZbnOqJqe.jpg",
           "runtime": 50,
-          "vote_average": "7.9"
+          "vote_average": "8.2"
         },
         {
           "episode_number": 2,
@@ -1315,7 +1315,7 @@
           "air_date": "2024-12-22",
           "still_path": "https://image.tmdb.org/t/p/w500/7sJQZ2IP1mDTF4CB2HRKJbHrUTW.jpg",
           "runtime": 47,
-          "vote_average": "7.4"
+          "vote_average": "7.7"
         },
         {
           "episode_number": 3,
@@ -1325,7 +1325,7 @@
           "air_date": "2024-12-22",
           "still_path": "https://image.tmdb.org/t/p/w500/ss59jsTS17HKBmDR9Gy2LB0jj8E.jpg",
           "runtime": 59,
-          "vote_average": "7.6"
+          "vote_average": "8.2"
         },
         {
           "episode_number": 4,
@@ -1335,7 +1335,7 @@
           "air_date": "2024-12-29",
           "still_path": "https://image.tmdb.org/t/p/w500/m9KRuzFkATE5NdFYFjkwBXdCTMt.jpg",
           "runtime": 50,
-          "vote_average": "7.7"
+          "vote_average": "7.9"
         },
         {
           "episode_number": 5,
@@ -1345,7 +1345,7 @@
           "air_date": "2025-01-05",
           "still_path": "https://image.tmdb.org/t/p/w500/zP1l39X2vVFL00bSHZD9rHTs1bg.jpg",
           "runtime": 52,
-          "vote_average": "7.7"
+          "vote_average": "8.0"
         },
         {
           "episode_number": 6,
@@ -1355,7 +1355,7 @@
           "air_date": "2025-01-12",
           "still_path": "https://image.tmdb.org/t/p/w500/1LWJ4yNSievzjugKFVaB83TVfc3.jpg",
           "runtime": 50,
-          "vote_average": "7.6"
+          "vote_average": "8.2"
         },
         {
           "episode_number": 7,
@@ -1365,7 +1365,7 @@
           "air_date": "2025-01-26",
           "still_path": "https://image.tmdb.org/t/p/w500/oYI3nQSY5tBohvC4fQceb3r6XjG.jpg",
           "runtime": 49,
-          "vote_average": "7.4"
+          "vote_average": "8.5"
         },
         {
           "episode_number": 8,
@@ -1375,7 +1375,7 @@
           "air_date": "2025-02-02",
           "still_path": "https://image.tmdb.org/t/p/w500/u3fZPIXISDYPEniEkR0VrStK2w2.jpg",
           "runtime": 52,
-          "vote_average": "8.0"
+          "vote_average": "8.9"
         },
         {
           "episode_number": 9,
@@ -1385,7 +1385,7 @@
           "air_date": "2025-02-09",
           "still_path": "https://image.tmdb.org/t/p/w500/laq8ljks21Yl5HGUoxbxW2bFlMS.jpg",
           "runtime": 51,
-          "vote_average": "8.0"
+          "vote_average": "8.9"
         },
         {
           "episode_number": 10,
@@ -1395,7 +1395,7 @@
           "air_date": "2025-02-16",
           "still_path": "https://image.tmdb.org/t/p/w500/oQv6EFPLSG3j5PHr9xy852Nq7rq.jpg",
           "runtime": 50,
-          "vote_average": "8.4"
+          "vote_average": "9.0"
         }
       ]
     }
@@ -1607,7 +1607,7 @@
           "air_date": "2026-11-01",
           "still_path": "https://image.tmdb.org/t/p/w500/iOxWqj1jM5ROPvlfKYHqvONdqVi.jpg",
           "runtime": 50,
-          "vote_average": "9.1"
+          "vote_average": "8.8"
         },
         {
           "episode_number": 2,
@@ -1617,7 +1617,7 @@
           "air_date": "2026-11-06",
           "still_path": "https://image.tmdb.org/t/p/w500/oRr8xKcJvgFihuQWRmrszL85kt7.jpg",
           "runtime": 58,
-          "vote_average": "9.0"
+          "vote_average": "8.7"
         },
         {
           "episode_number": 3,
@@ -1627,7 +1627,7 @@
           "air_date": "2026-11-13",
           "still_path": "https://image.tmdb.org/t/p/w500/kbfPiCofpWEnWM9fK8tlZ2YcRvt.jpg",
           "runtime": 50,
-          "vote_average": "9.0"
+          "vote_average": "9.2"
         },
         {
           "episode_number": 4,
@@ -1637,7 +1637,7 @@
           "air_date": "2026-11-20",
           "still_path": "https://image.tmdb.org/t/p/w500/tAX9ecuUfYMwoJZsQlx7yua5yDw.jpg",
           "runtime": 50,
-          "vote_average": "9.0"
+          "vote_average": null
         },
         {
           "episode_number": 5,
@@ -1647,7 +1647,7 @@
           "air_date": "2026-11-27",
           "still_path": "https://image.tmdb.org/t/p/w500/a7Ofz6lgowoSVajts2FhhQOpNJK.jpg",
           "runtime": 50,
-          "vote_average": "9.0"
+          "vote_average": null
         },
         {
           "episode_number": 6,
@@ -1657,7 +1657,7 @@
           "air_date": "2026-12-04",
           "still_path": "https://image.tmdb.org/t/p/w500/7mkEnm06lbOAYgWUb04gTJTgKUI.jpg",
           "runtime": 50,
-          "vote_average": "9.0"
+          "vote_average": null
         },
         {
           "episode_number": 7,
@@ -1667,7 +1667,7 @@
           "air_date": "2026-12-11",
           "still_path": null,
           "runtime": 50,
-          "vote_average": "9.0"
+          "vote_average": null
         },
         {
           "episode_number": 8,
@@ -1677,7 +1677,7 @@
           "air_date": "2026-12-18",
           "still_path": null,
           "runtime": 50,
-          "vote_average": "9.0"
+          "vote_average": null
         },
         {
           "episode_number": 9,
@@ -1687,7 +1687,7 @@
           "air_date": "2026-12-25",
           "still_path": null,
           "runtime": 50,
-          "vote_average": "9.0"
+          "vote_average": null
         },
         {
           "episode_number": 10,
@@ -1697,7 +1697,7 @@
           "air_date": "2027-01-01",
           "still_path": "https://image.tmdb.org/t/p/w500/e08ZoQpSWCraTQlwYBKJo6sdwmj.jpg",
           "runtime": 50,
-          "vote_average": "9.0"
+          "vote_average": null
         }
       ]
     }

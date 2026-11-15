@@ -127,6 +127,7 @@ const HELP = [
   '/today — статистика за сегодня на текущий момент',
   '/yesterday — итоги за вчера',
   '/week — таблица за 7 дней',
+  '/ratings — синхронизировать и показать оценки с IMDb',
   '/help — эта справка'
 ].join('\n');
 
@@ -164,6 +165,29 @@ async function handleUpdate(u) {
   if (cmd === '/today' || cmd === '/stats') return void (await send(chatId, reportFor('today')));
   if (cmd === '/yesterday') return void (await send(chatId, reportFor('yesterday')));
   if (cmd === '/week') return void (await send(chatId, reportFor('week')));
+  if (cmd === '/ratings' || cmd === '/sync_ratings') {
+    await send(chatId, '⏳ <i>Синхронизирую оценки с IMDb...</i>');
+    try {
+      const res = await fetch(`${SITE_URL}/api/ratings?refresh=1`, { signal: AbortSignal.timeout(20000) });
+      const json = await res.json();
+      if (!res.ok || !json.success) throw new Error(json.error || 'Ошибка API');
+      const r = json.ratings?.resurrection;
+      const lines = [
+        '⭐️ <b>Оценки IMDb успешно синхронизированы!</b>',
+        '',
+        `🎬 <b>Воскрешение (сериал):</b> ${r?.rating || '—'} (голосов: ${r?.voteCount ? Number(r.voteCount).toLocaleString('ru-RU') : '—'})`,
+        `• 2 сезон, 1 серия: <b>${r?.episodes?.['2_1'] || '—'}</b>`,
+        `• 2 сезон, 2 серия: <b>${r?.episodes?.['2_2'] || '—'}</b>`,
+        `• 2 сезон, 3 серия: <b>${r?.episodes?.['2_3'] || '—'}</b>`,
+        `• 2 сезон, 4 серия: <b>${r?.episodes?.['2_4'] || 'ещё нет'}</b>`,
+        '',
+        `🕒 <i>Обновлено: ${new Date(json.updatedAt).toLocaleTimeString('ru-RU')}</i>`
+      ];
+      return void (await send(chatId, lines.join('\n')));
+    } catch (e) {
+      return void (await send(chatId, `⚠️ Не удалось обновить оценки: ${e.message}`));
+    }
+  }
   await send(chatId, HELP);
 }
 
@@ -258,6 +282,21 @@ async function maybeAnnounce() {
   }
 }
 
+// ---------- ratings sync ----------
+let syncingRatings = false;
+async function maybeSyncRatings() {
+  if (syncingRatings) return;
+  syncingRatings = true;
+  try {
+    const res = await fetch(`${SITE_URL}/api/ratings?refresh=1`, { signal: AbortSignal.timeout(20000) });
+    if (res.ok) log('synced IMDb ratings');
+  } catch (e) {
+    log('sync ratings error:', e.message);
+  } finally {
+    syncingRatings = false;
+  }
+}
+
 // ---------- start ----------
 async function main() {
   const me = await tg('getMe');
@@ -271,6 +310,7 @@ async function main() {
       { command: 'today', description: 'Статистика за сегодня' },
       { command: 'yesterday', description: 'Итоги за вчера' },
       { command: 'week', description: 'Последние 7 дней' },
+      { command: 'ratings', description: 'Синхронизация оценок IMDb' },
       { command: 'help', description: 'Справка' }
     ]
   }).catch((err) => log('setMyCommands failed:', err.message));
@@ -285,6 +325,8 @@ async function main() {
   maybeSendDaily().catch((e) => log('scheduler error:', e.message));
   setInterval(() => { maybeAnnounce().catch((e) => log('announce error:', e.message)); }, 5 * 60000);
   maybeAnnounce().catch((e) => log('announce error:', e.message));
+  setInterval(() => { maybeSyncRatings().catch((e) => log('sync ratings error:', e.message)); }, 15 * 60000);
+  maybeSyncRatings().catch((e) => log('sync ratings error:', e.message));
   await pollLoop();
 }
 

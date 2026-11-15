@@ -227,3 +227,17 @@ test('pages: home, series, episode, sitemap and a 404', async () => {
   assert.match(episode, /"@type":"TVEpisode"/);
   assert.match(episode, /rel="canonical" href="[^"]*\/dexter\/season-1\/episode-1"/);
 });
+
+test('ratings API returns imdb ratings for series and episodes', async () => {
+  const res = await fetch(`${BASE}/api/ratings`);
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.equal(data.success, true);
+  assert.ok(data.ratings);
+  assert.ok(data.ratings.resurrection);
+  assert.ok(data.ratings.resurrection.episodes);
+  assert.equal(data.ratings.resurrection.episodes['2_1'], '8.8');
+  assert.equal(data.ratings.resurrection.episodes['2_2'], '8.7');
+  assert.equal(data.ratings.resurrection.episodes['2_3'], '9.2');
+  assert.equal(data.ratings.resurrection.episodes['2_4'], null);
+});
