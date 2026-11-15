@@ -24,11 +24,11 @@ const PLAYER_KEYS = [
   ['0–9', 'перейти к 0–90% серии']
 ];
 
-const SERVER_LABELS = {
-  dexter_clean: { short: 'Сервер 1', tag: 'Наш плеер' },
-  dexter_mirror: { short: 'Сервер 2', tag: 'Зеркало' },
-  hdrezka: { short: 'Сервер 3', tag: 'HDRezka' },
-  kodik: { short: 'Сервер 3', tag: 'HDRezka' }
+const SERVER_TAGS = {
+  dexter_clean: 'Наш плеер',
+  dexter_mirror: 'Зеркало',
+  hdrezka: 'HDRezka',
+  kodik: 'HDRezka'
 };
 
 export default function PlayerSection({
@@ -62,8 +62,7 @@ export default function PlayerSection({
   });
   useEpisodeSchedule();
   const [uploadedVoices, setUploadedVoices] = useState(null);
-  // shortcut: Original Sin and Dexter seasons 2-8 are not uploaded to our server yet, so they open on the mirror; edit this line as seasons get uploaded.
-  const defaultServer = seriesSlug === 'original-sin' || (seriesSlug === 'dexter' && selectedSeason > 1) ? 'dexter_mirror' : 'dexter_clean';
+  const defaultServer = seriesSlug === 'resurrection' ? 'dexter_clean' : 'hdrezka';
   const [activeServer, setActiveServer] = useState(defaultServer);
   useEffect(() => { setActiveServer(defaultServer); }, [defaultServer]);
   const [showTrailer, setShowTrailer] = useState(false);
@@ -78,6 +77,7 @@ export default function PlayerSection({
   const autoStartRef = useRef(false); // next episode was chosen by the auto-next countdown
 
   const servers = getPlayerServers({
+    seriesSlug,
     imdbId,
     tmdbId,
     season: selectedSeason,
@@ -266,9 +266,10 @@ export default function PlayerSection({
 
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-1 px-1">
             <div className="flex items-center gap-1 p-1 rounded-xl bg-well border border-white/[0.06] shrink-0">
-              {servers.map((s) => {
+              {servers.map((s, idx) => {
                 const isCurrent = activeServer === s.id && !showTrailer;
-                const label = SERVER_LABELS[s.id] || { short: s.name, tag: s.badge };
+                const short = `Сервер ${idx + 1}`;
+                const tag = SERVER_TAGS[s.id] || s.tag || s.badge;
                 return (
                   <button
                     key={s.id}
@@ -278,7 +279,7 @@ export default function PlayerSection({
                       isCurrent ? 'bg-blood text-white shadow-md shadow-blood/30' : 'text-muted hover:text-white'
                     }`}
                   >
-                    {label.short} <span className={isCurrent ? 'text-white/95 font-medium' : 'text-muted'}>• {label.tag}</span>
+                    {short} <span className={isCurrent ? 'text-white/95 font-medium' : 'text-muted'}>• {tag}</span>
                   </button>
                 );
               })}
@@ -366,7 +367,7 @@ export default function PlayerSection({
               onVoiceChange={handleVoiceChange}
               onPlay={reportPlay}
               onQuality={setVideoHeight}
-              onSwitchServer={() => setActiveServer('dexter_mirror')}
+              onSwitchServer={() => setActiveServer(servers.find(s => s.id !== 'dexter_clean')?.id || 'hdrezka')}
               onPrevEpisode={hasPrev ? () => onEpisodeChange(selectedSeason, selectedEpisode - 1) : null}
               autoStartRef={autoStartRef}
               onAutoNext={(s, e) => { autoStartRef.current = true; onEpisodeChange?.(s, e); }}
