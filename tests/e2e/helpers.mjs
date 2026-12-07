@@ -74,7 +74,8 @@ function serveFile(route, file) {
  * stream: 'mp4' | 'hls' | { status } for a failing lookup. subtitles: whether the stream has tracks.
  * The real /api/stream is not called for episodes: it would go to an upstream host.
  */
-export async function mockMedia(page, { stream = 'mp4', subtitles = true } = {}) {
+export async function mockMedia(page, { stream = 'mp4', subtitles = true, rezka = 'challenge' } = {}) {
+  await mockRezka(page, rezka);
   await page.route('**/__media/**', (route) => serveFile(route, path.join(MEDIA, new URL(route.request().url()).pathname.replace('/__media/', ''))));
   const still = fs.readFileSync(path.join(MEDIA, 'still.jpg'));
   const image = (route) => route.fulfill({ status: 200, headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'max-age=3600' }, body: still });
@@ -92,6 +93,27 @@ export async function mockMedia(page, { stream = 'mp4', subtitles = true } = {})
     else body.mp4 = '/__media/video.mp4';
     body.cc = subtitles ? [{ lang: 'Русские субтитры', url: '/__media/ru.vtt' }, { lang: 'English Subtitles', url: '/__media/en.vtt' }] : [];
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+  });
+}
+
+/**
+ * The HDRezka route, without the real source behind it.
+ * 'up': answers and serves a frame. 'challenge' / 'unavailable': the probe says the source is closed.
+ * 'late': the probe says yes but the frame itself reports that the source closed since.
+ * 'hang': the probe never answers.
+ */
+export async function mockRezka(page, mode = 'challenge') {
+  await page.route('**/api/player/hdrezka**', (route) => {
+    const url = new URL(route.request().url());
+    if (url.searchParams.get('probe') === '1') {
+      if (mode === 'hang') return; // left open on purpose: the page must give up by itself
+      if (mode === 'up' || mode === 'late') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) });
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: false, reason: mode, message: 'stub' }) });
+    }
+    const body = mode === 'late'
+      ? '<title>closed</title><script>parent.postMessage({event:"unavailable",source:"hdrezka",reason:"challenge"},location.origin)</script>'
+      : '<title>hdrezka stub</title><body style="background:#123">HDRezka stub</body>';
+    return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body });
   });
 }
 

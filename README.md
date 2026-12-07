@@ -41,6 +41,8 @@ npm run test:all   # всё по порядку
 
 ## Плеер
 
+**HDRezka — чужой источник.** Сервер «HDRezka» не хранит видео: на каждую серию маршрут `/api/player/hdrezka` забирает страницу с `lv.hdrezka.inc`, а оттуда плеер Cinemar. Если источник закрылся (защита Cloudflare от ботов, смена зеркала, 5xx, таймаут), страница сама включает «Наш плеер» (а если он недоступен, зеркало) и пишет причину под плеером. Причина видна в логах сервера: `[HDRezka Player] <причина>: <хост> answered <код>`. Отказ запоминается на 2 минуты на сервере и на 5 минут в браузере, источник не засыпают запросами. При смене зеркала достаточно задать `HDREZKA_ORIGIN`, код править не нужно.
+
 Сервер 1 это встроенный плеер (видео из Telegram или HLS). Сервер 2 это зеркало, Сервер 3 это HDRezka Studio. Если серия не открывается на первом сервере, плеер объясняет причину и предлагает кнопку «Открыть Сервер 2».
 
 Меню качества и субтитров строится из того, что есть у потока: у видео с одним качеством меню качества нет, у видео без субтитров нет кнопки CC.
@@ -55,6 +57,6 @@ npm run test:all   # всё по порядку
 git pull && npm install && npm run build && pm2 reload dexterverse && pm2 restart dexter-bot
 ```
 
-Настройка бота описана в [bot/README.md](bot/README.md). Переменные окружения: `AUTH_SECRET`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `NEXT_PUBLIC_SITE_URL`, `DATA_DIR`, `ADMIN_EMAILS` (администраторы через запятую).
+Настройка бота описана в [bot/README.md](bot/README.md). Переменные окружения: `AUTH_SECRET`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `NEXT_PUBLIC_SITE_URL`, `DATA_DIR`, `ADMIN_EMAILS` (администраторы через запятую), `HDREZKA_ORIGIN` (адрес зеркала HDRezka, по умолчанию `https://lv.hdrezka.inc`).
 
 Аудит, список изменений и оценки: папка [dexter-website-audit](dexter-website-audit).

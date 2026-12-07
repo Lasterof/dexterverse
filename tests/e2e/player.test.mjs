@@ -173,7 +173,7 @@ for (const [status, expected, canRetry] of [[502, 'не отвечает', true]
     assert.ok(text.includes(expected), text);
     assert.ok(!/upstream|returned|\d{3}/i.test(text), 'the upstream error text stays out of the page');
     assert.equal((await alert.locator('button:has-text("Повторить")').count()) > 0, canRetry);
-    await alert.locator('button:has-text("Открыть Сервер 2")').click();
+    await alert.locator('button:has-text("Открыть зеркало")').click();
     await page.locator('#player iframe[src*="mirror=1"]').waitFor({ timeout: 5000 });
     await close();
   });
@@ -205,5 +205,80 @@ test('an unreleased episode shows its premiere date instead of a player', { skip
   assert.equal(await card.locator('video').count(), 0);
   await card.locator('button:has-text("Смотреть 1 серию")').click();
   await page.waitForURL('**/resurrection/season-2/episode-1');
+  await close();
+});
+
+// ---- HDRezka is a third-party source: when it closes, the page must not leave the viewer on a dead frame
+
+async function openRezka(path, rezka) {
+  const context = await browser.newContext({ viewport: DESKTOP });
+  const page = await context.newPage();
+  const errors = watchErrors(page);
+  await mockMedia(page, { rezka });
+  await page.goto(site.base + path, { waitUntil: 'domcontentloaded' });
+  return { page, errors, context, close: () => context.close() };
+}
+const activeTab = (page) => page.locator('#player button.bg-blood', { hasText: /Сервер \d/ }).first();
+
+test('HDRezka answers: its frame is shown and nothing is switched', { skip }, async () => {
+  const { page, close } = await openRezka('/dexter/season-1/episode-3', 'up');
+  await page.locator('#player iframe[src*="/api/player/hdrezka"]').waitFor({ timeout: 15000 });
+  assert.match(await activeTab(page).innerText(), /HDRezka/);
+  assert.equal(await page.locator('#player [role="status"]', { hasText: 'включили' }).count(), 0);
+  await close();
+});
+
+for (const reason of ['challenge', 'unavailable']) {
+  test(`HDRezka closed (${reason}): the page opens our player by itself and says why`, { skip }, async () => {
+    const { page, errors, close } = await openRezka('/dexter/season-1/episode-3', reason);
+    await page.locator('#player button[data-cover="play"]').waitFor({ timeout: 15000 });
+    assert.match(await activeTab(page).innerText(), /Наш плеер/);
+    assert.equal(await page.locator('#player iframe[src*="/api/player/hdrezka"]').count(), 0, 'no frame of the closed source');
+    assert.match(await page.locator('#player').innerText(), /включили «Наш плеер»/);
+    await page.locator('#player button[data-cover="play"]').click();
+    await playing(page);
+    assert.deepEqual(errors, []);
+    await close();
+  });
+}
+
+test('HDRezka closes after the check: the frame reports it and the page moves on', { skip }, async () => {
+  const { page, close } = await openRezka('/dexter/season-1/episode-3', 'late');
+  await page.locator('#player button[data-cover="play"]').waitFor({ timeout: 15000 });
+  assert.match(await activeTab(page).innerText(), /Наш плеер/);
+  await close();
+});
+
+test('a closed HDRezka is not asked again on the next episode, and a click on its tab tries it once more', { skip }, async () => {
+  const { page, context, close } = await openRezka('/dexter/season-1/episode-3', 'challenge');
+  await page.locator('#player button[data-cover="play"]').waitFor({ timeout: 15000 });
+  let probes = 0;
+  await page.route('**/api/player/hdrezka?probe=1**', (route) => { probes += 1; route.fallback(); });
+  await page.locator('a', { hasText: 'Следующая серия' }).first().click();
+  await page.waitForURL('**/episode-4');
+  await page.waitForTimeout(800);
+  assert.equal(probes, 0, 'no new request to a source that just refused');
+
+  // the source is back: choosing its tab asks again and shows it
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
+  await mockMedia(page, { rezka: 'up' });
+  await page.locator('#player button', { hasText: 'HDRezka' }).first().click();
+  await page.locator('#player iframe[src*="/api/player/hdrezka"]').waitFor({ timeout: 15000 });
+  await context.close();
+});
+
+test('HDRezka that never answers: the page gives up and opens our player', { skip, timeout: 60000 }, async () => {
+  const { page, close } = await openRezka('/dexter/season-1/episode-3', 'hang');
+  await page.locator('#player button[data-cover="play"]').waitFor({ timeout: 40000 });
+  assert.match(await activeTab(page).innerText(), /Наш плеер/);
+  await close();
+});
+
+test('Resurrection starts on our player and never asks HDRezka first', { skip }, async () => {
+  const { page, close } = await openRezka('/resurrection/season-1/episode-2', 'challenge');
+  let probed = false;
+  await page.route('**/api/player/hdrezka?probe=1**', (route) => { probed = true; route.fallback(); });
+  await page.locator('#player button[data-cover="play"]').waitFor({ timeout: 15000 });
+  assert.equal(probed, false);
   await close();
 });

@@ -2,6 +2,7 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -13,6 +14,24 @@ process.env.DATA_DIR = dir;
 const db = await import('../lib/db.js');
 
 let server;
+let upstream;
+
+// A stand-in for HDRezka and Cinemar: the site is pointed at it with HDREZKA_ORIGIN, so these
+// tests never touch the real sources. Each series answers differently.
+const UPSTREAM_PORT = 3299;
+function startUpstream() {
+  return new Promise((resolve) => {
+    upstream = http.createServer((req, res) => {
+      const send = (status, body, headers = {}) => { res.writeHead(status, { 'Content-Type': 'text/html', ...headers }); res.end(body); };
+      if (req.url.startsWith('/serialy/6979-')) return send(200, `<html><iframe data-src="http://127.0.0.1:${UPSTREAM_PORT}/player"></iframe></html>`);
+      if (req.url.startsWith('/serialy/54895-')) return send(403, '<title>Just a moment...</title>', { 'cf-mitigated': 'challenge' });
+      if (req.url.startsWith('/serialy/106344-')) return send(503, 'Service Temporarily Unavailable');
+      if (req.url.startsWith('/serialy/106700-')) return send(200, '<html>the page lost its player</html>');
+      if (req.url === '/player') return send(200, '<html><head></head><body>Cinemar player</body></html>');
+      return send(404, 'not found');
+    }).listen(UPSTREAM_PORT, '127.0.0.1', resolve);
+  });
+}
 
 function verifiedUser(email) {
   const user = db.createUser({ email, password: 'correct horse', name: email.split('@')[0] });
@@ -32,9 +51,10 @@ const cookieOf = (res) => res.headers.getSetCookie().find((c) => c.startsWith('d
 
 before(async () => {
   assert.ok(fs.existsSync('.next/BUILD_ID'), 'run `npm run build` first');
+  await startUpstream();
   server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', String(PORT)], {
     // No mail key: an unverified login must not send a real letter from a test.
-    env: { ...process.env, RESEND_API_KEY: '' },
+    env: { ...process.env, RESEND_API_KEY: '', HDREZKA_ORIGIN: `http://127.0.0.1:${UPSTREAM_PORT}` },
     stdio: 'ignore'
   });
   for (let i = 0; i < 120; i++) {
@@ -44,6 +64,7 @@ before(async () => {
 });
 
 after(async () => {
+  upstream?.close();
   server?.kill();
   await new Promise((r) => setTimeout(r, 1000));
   db.getDb().close();
@@ -240,4 +261,44 @@ test('ratings API returns imdb ratings for series and episodes', async () => {
   assert.equal(data.ratings.resurrection.episodes['2_2'], '8.7');
   assert.equal(data.ratings.resurrection.episodes['2_3'], '9.2');
   assert.equal(data.ratings.resurrection.episodes['2_4'], null);
+});
+
+test('HDRezka route: says why the source is closed, never answers 5xx, remembers the refusal', async () => {
+  const probe = (imdb) => fetch(`${BASE}/api/player/hdrezka?probe=1&imdb=${imdb}`);
+
+  const up = await probe('tt0773262');
+  assert.equal(up.status, 200);
+  assert.deepEqual(await up.json(), { ok: true });
+
+  const cases = [['tt14164730', 'challenge'], ['tt32252772', 'unavailable'], ['tt33043892', 'parse']];
+  for (const [imdb, reason] of cases) {
+    const res = await probe(imdb);
+    assert.equal(res.status, 200, `${reason}: 200, because Cloudflare would hide any 5xx`);
+    const body = await res.json();
+    assert.equal(body.ok, false);
+    assert.equal(body.reason, reason);
+    assert.ok(body.message.length > 10);
+  }
+
+  // the frame itself: an explanation and a message to the page, in a normal response
+  const frame = await fetch(`${BASE}/api/player/hdrezka?imdb=tt14164730&season=1&episode=1`);
+  assert.equal(frame.status, 200);
+  const html = await frame.text();
+  assert.match(html, /"event":"unavailable"/);
+  assert.match(html, /"reason":"challenge"/);
+
+  // the working frame is the source's player with our interception in front of it
+  const ok = await (await fetch(`${BASE}/api/player/hdrezka?imdb=tt0773262&season=1&episode=1`)).text();
+  assert.match(ok, /Cinemar player/);
+  assert.match(ok, /\/api\/playlist\/load/);
+
+  // unknown ids are not cache keys: they fall back to the main series
+  const unknown = await (await probe('x'.repeat(5000))).json();
+  assert.equal(unknown.ok, true);
+});
+
+test('HDRezka route answers a refusal from memory, not by asking the source again', async () => {
+  const t0 = Date.now();
+  for (let i = 0; i < 5; i++) await fetch(`${BASE}/api/player/hdrezka?probe=1&imdb=tt14164730`);
+  assert.ok(Date.now() - t0 < 1500, 'five repeats are quick');
 });
