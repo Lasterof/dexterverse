@@ -585,7 +585,7 @@ export default function DexterNativePlayer({
                 className="dx-cta h-11 px-5 rounded-xl text-[13px] font-bold flex items-center gap-2 cursor-pointer"
               >
                 <Server className="w-4 h-4" aria-hidden="true" />
-                Открыть Сервер 2
+                Открыть зеркало
               </button>
             )}
             {failure.canRetry && (

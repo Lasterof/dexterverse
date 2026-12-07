@@ -10,6 +10,9 @@ import DexterNativePlayer from '@/components/DexterNativePlayer';
 import PlayerControls, { DEXTER_VOICES } from '@/components/PlayerControls';
 import { getAvailableVoices, isSeasonReleased, getDefaultVoice, getEpisodeStatus, setLiveReleasedThrough } from '@/lib/voices';
 import { useEpisodeSchedule } from '@/lib/useSchedule';
+import { isServerDown, markServerDown, clearServerDown, pickFallback } from '@/lib/serverHealth';
+import { reasonMessage } from '@/lib/hdrezkaHealth';
+import { toast } from '@/components/Toaster';
 import { getLastSeriesState, saveSeriesState } from '@/lib/watchHistory';
 
 const PLAYER_KEYS = [
@@ -23,6 +26,9 @@ const PLAYER_KEYS = [
   ['N', 'следующая серия'],
   ['0–9', 'перейти к 0–90% серии']
 ];
+
+// Where to go when HDRezka (a third-party source) does not answer: our own player first, then the mirror
+const FALLBACK_ORDER = ['dexter_clean', 'dexter_mirror'];
 
 const SERVER_TAGS = {
   dexter_clean: 'Наш плеер',
@@ -65,6 +71,10 @@ export default function PlayerSection({
   const defaultServer = seriesSlug === 'resurrection' ? 'dexter_clean' : 'hdrezka';
   const [activeServer, setActiveServer] = useState(defaultServer);
   useEffect(() => { setActiveServer(defaultServer); }, [defaultServer]);
+  // HDRezka is somebody else's site: ask whether it answers before showing its frame
+  const [rezkaState, setRezkaState] = useState('idle'); // idle | checking | ok
+  const [serverNotice, setServerNotice] = useState('');
+  const [retryRezka, setRetryRezka] = useState(0);
   const [showTrailer, setShowTrailer] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [theatreMode, setTheatreMode] = useState(false);
@@ -84,6 +94,7 @@ export default function PlayerSection({
     episode: selectedEpisode
   });
 
+  const serverIds = servers.map((s) => s.id).join(',');
   const currentServerObj = servers.find((s) => s.id === activeServer) || servers[0];
   const currentVoiceObj = DEXTER_VOICES.find((v) => v.id === selectedVoice) || DEXTER_VOICES[0];
 
@@ -172,6 +183,24 @@ export default function PlayerSection({
     }
   }, [seriesSlug, selectedSeason, uploadedVoices, selectedVoice]);
 
+  // A server did not answer: remember it for a few minutes and open the next one that should work
+  const failOver = (failedId, reason) => {
+    markServerDown(failedId);
+    const next = pickFallback(FALLBACK_ORDER, serverIds.split(','), failedId);
+    if (!next) {
+      setRezkaState('idle');
+      setServerNotice(`${reasonMessage(reason)}. Выберите другой сервер над плеером.`);
+      return;
+    }
+    const name = SERVER_TAGS[next] || next;
+    setServerNotice(`${reasonMessage(reason)}: включили «${name}».`);
+    toast(`${reasonMessage(reason)}. Включили «${name}»`);
+    setActiveServer(next);
+  };
+  // Effects below outlive a render: they call the latest version through this ref
+  const failOverRef = useRef(failOver);
+  useEffect(() => { failOverRef.current = failOver; });
+
   // Count a "play" only when playback really starts (once per episode/server),
   // not on every page load as before.
   const reportPlay = useCallback(() => {
@@ -196,6 +225,10 @@ export default function PlayerSection({
     const onMessage = (ev) => {
       if (!iframeRef.current || ev.source !== iframeRef.current.contentWindow) return;
       const d = ev.data;
+      if (d && typeof d === 'object' && d.event === 'unavailable' && d.source === 'hdrezka') {
+        failOverRef.current('hdrezka', d.reason);
+        return;
+      }
       const isPlay = d && typeof d === 'object'
         ? (d.event === 'play' || d.type === 'play' || d.key === 'kodik_player_play')
         : (typeof d === 'string' && /play/i.test(d));
@@ -226,6 +259,37 @@ export default function PlayerSection({
 
   const currentEpStatus = getEpisodeStatus(seriesSlug, selectedSeason, selectedEpisode);
   const nextEpStatus = getEpisodeStatus(seriesSlug, selectedSeason, selectedEpisode + 1);
+  const released = currentEpStatus.isReleased;
+
+  useEffect(() => {
+    if (activeServer !== 'hdrezka' || showTrailer || !released) {
+      setRezkaState('idle');
+      return;
+    }
+    if (isServerDown('hdrezka')) {
+      failOverRef.current('hdrezka', 'unavailable');
+      return;
+    }
+    let alive = true;
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 15000);
+    setRezkaState('checking');
+    fetch(`/api/player/hdrezka?probe=1&imdb=${encodeURIComponent(imdbId)}`, { signal: ctl.signal, cache: 'no-store' })
+      .then((res) => res.json())
+      .then((data) => {
+        if (!alive) return;
+        if (data?.ok) {
+          setServerNotice('');
+          setRezkaState('ok');
+        } else {
+          failOverRef.current('hdrezka', data?.reason);
+        }
+      })
+      .catch(() => { if (alive) failOverRef.current('hdrezka', 'timeout'); })
+      .finally(() => clearTimeout(timer));
+    return () => { alive = false; ctl.abort(); clearTimeout(timer); };
+  }, [activeServer, showTrailer, released, imdbId, retryRezka]);
+
   const hasPrev = selectedEpisode > 1;
   const hasNext = selectedEpisode < totalEpisodesInSeason && nextEpStatus.isReleased;
 
@@ -273,7 +337,12 @@ export default function PlayerSection({
                 return (
                   <button
                     key={s.id}
-                    onClick={() => { setShowTrailer(false); setActiveServer(s.id); }}
+                    onClick={() => {
+                      setShowTrailer(false);
+                      setServerNotice('');
+                      if (s.id === 'hdrezka') { clearServerDown('hdrezka'); setRetryRezka((n) => n + 1); }
+                      setActiveServer(s.id);
+                    }}
                     title={s.desc}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                       isCurrent ? 'bg-blood text-white shadow-md shadow-blood/30' : 'text-muted hover:text-white'
@@ -367,11 +436,18 @@ export default function PlayerSection({
               onVoiceChange={handleVoiceChange}
               onPlay={reportPlay}
               onQuality={setVideoHeight}
-              onSwitchServer={() => setActiveServer(servers.find(s => s.id !== 'dexter_clean')?.id || 'hdrezka')}
+              onSwitchServer={servers.some((s) => s.id === 'dexter_mirror') ? () => { setServerNotice(''); setActiveServer('dexter_mirror'); } : undefined}
               onPrevEpisode={hasPrev ? () => onEpisodeChange(selectedSeason, selectedEpisode - 1) : null}
               autoStartRef={autoStartRef}
               onAutoNext={(s, e) => { autoStartRef.current = true; onEpisodeChange?.(s, e); }}
             />
+          ) : activeServer === 'hdrezka' && rezkaState !== 'ok' ? (
+            <div role="status" className="absolute inset-0 flex flex-col items-center justify-center bg-ink-deep text-center px-6">
+              <svg viewBox="0 0 24 24" fill="#c8102e" className="w-12 h-12 mb-3" style={{ animation: 'bloodBeat 1.2s ease-in-out infinite' }} aria-hidden="true">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+              </svg>
+              <div className="text-[13px] font-bold text-white">Подключаемся к HDRezka…</div>
+            </div>
           ) : (
             <iframe
               key={`${activeServer}-${selectedSeason}-${selectedEpisode}-${reloadKey}`}
@@ -394,9 +470,11 @@ export default function PlayerSection({
                 ? <span className="text-amber-400/90 font-medium">Серии {selectedSeason} сезона ещё не вышли · Ожидаются скоро</span>
                 : !currentEpStatus.isReleased
                   ? <span className="text-amber-400/90 font-medium">Серия выйдет {currentEpStatus.fullReleaseDate}</span>
-                  : activeServer === 'dexter_clean'
-                    ? <>Озвучка: <b className="text-soft">{currentVoiceObj.name}</b></>
-                    : currentServerObj.desc}
+                  : serverNotice
+                    ? <span role="status" className="text-amber-300 font-medium">{serverNotice}</span>
+                    : activeServer === 'dexter_clean'
+                      ? <>Озвучка: <b className="text-soft">{currentVoiceObj.name}</b></>
+                      : currentServerObj.desc}
             </span>
           </div>
 
