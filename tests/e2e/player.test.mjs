@@ -1,7 +1,7 @@
 // The player on real (tiny) video files, in a real browser. Needs `npm run build` and Playwright.
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadPlaywright, startSite, mockMedia, watchErrors, video, playing, DESKTOP } from './helpers.mjs';
+import { loadPlaywright, startSite, mockMedia, mockMirrorUpstream, watchErrors, video, playing, DESKTOP } from './helpers.mjs';
 
 const pw = await loadPlaywright();
 const skip = pw ? false : 'Playwright is not installed';
@@ -280,5 +280,19 @@ test('Resurrection starts on our player and never asks HDRezka first', { skip },
   await page.route('**/api/player/hdrezka?probe=1**', (route) => { probed = true; route.fallback(); });
   await page.locator('#player button[data-cover="play"]').waitFor({ timeout: 15000 });
   assert.equal(probed, false);
+  await close();
+});
+
+test('mirror (Server 2): the fullscreen button of its player works', { skip }, async () => {
+  // The mirror page runs in a CSP sandbox, i.e. with an opaque origin. A bare allow="fullscreen" on the
+  // frame only covers the frame's own address, so the browser answered "Disallowed by permissions policy".
+  const { page, close } = await open('/dexter/season-1/episode-3');
+  await mockMirrorUpstream(page);
+  const answer = page.evaluate(() => new Promise((resolve) => window.addEventListener('message', (e) => { if (e.data?.fs) resolve(e.data); })));
+  await page.locator('#player button', { hasText: 'Зеркало' }).first().click();
+  const frame = page.frameLocator('#player iframe[src*="mirror=1"]');
+  await frame.locator('#fs').click({ timeout: 20000 });
+  assert.deepEqual(await answer, { fs: 'ok' });
+  assert.equal(await page.evaluate(() => document.fullscreenElement?.tagName), 'IFRAME');
   await close();
 });

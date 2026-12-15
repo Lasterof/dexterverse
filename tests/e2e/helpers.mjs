@@ -117,6 +117,27 @@ export async function mockRezka(page, mode = 'challenge') {
   });
 }
 
+/**
+ * The mirror's upstream player (fetched by the browser from api.kinogram.best and friends), replaced by a page
+ * with a button that asks for fullscreen and reports the browser's answer to the parent.
+ */
+export async function mockMirrorUpstream(page) {
+  const html = `<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#123">
+<script>var makePlayer = 1;</script><video width="640" height="360"></video>
+<button id="fs" style="font-size:30px">FULLSCREEN</button>
+<script>
+document.getElementById('fs').addEventListener('click', function () {
+  var el = document.documentElement;
+  Promise.resolve((el.requestFullscreen || el.webkitRequestFullscreen).call(el)).then(
+    function () { parent.postMessage({ fs: 'ok' }, '*'); },
+    function (e) { parent.postMessage({ fs: 'fail', why: String(e && e.message) }, '*'); });
+});
+</script></body></html>`;
+  await page.route(/https:\/\/api\.(kinogram\.best|embess\.ws|delivembd\.ws)\/.*/, (route) => route.fulfill({
+    status: 200, contentType: 'text/html', headers: { 'access-control-allow-origin': '*' }, body: html
+  }));
+}
+
 /** Collects what would show up as a red line in DevTools, minus requests the test itself blocks. */
 export function watchErrors(page) {
   const errors = [];
