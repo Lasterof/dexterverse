@@ -455,7 +455,10 @@ export default function PlayerSection({
               src={currentServerObj.url}
               title={`${title} — сезон ${selectedSeason}, серия ${selectedEpisode}`}
               className="w-full h-full border-0 absolute inset-0"
-              allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+              // "*": the mirror page runs in a sandbox (CSP) and so has an opaque origin. A bare
+              // "fullscreen" only covers the frame's own address, which that origin never matches,
+              // so the browser refused fullscreen ("Disallowed by permissions policy").
+              allow="autoplay *; fullscreen *; picture-in-picture *; encrypted-media *"
               allowFullScreen
             />
           )}
